@@ -52,6 +52,13 @@ from lms.lms.ai.quiz_generator import (
 	regenerate_single_question,
 	save_ai_quiz_to_database,
 )
+from lms.lms.ai.mcq_quality_generator import (
+	check_ollama_availability,
+	generate_mcqs_with_validation_and_retry,
+	save_validated_mcqs_to_question_bank,
+	validate_mcq_structure,
+	run_independent_quality_validation,
+)
 
 
 def _check_teacher_or_admin_permission():
@@ -345,6 +352,52 @@ def api_generate_quiz(
 		include_explanations=inc_exp,
 		randomize=rand,
 		mode=mode,
+	)
+
+
+@frappe.whitelist()
+def api_check_ollama_status(url: str | None = None, model: str | None = None):
+	"""Checks Ollama server connectivity and model availability."""
+	is_online, message = check_ollama_availability(url=url, model=model)
+	return {"is_online": is_online, "message": message}
+
+
+@frappe.whitelist()
+def api_generate_mcqs_with_quality_validation(
+	course: str,
+	lesson: str,
+	num_questions: int = 5,
+	difficulty: str = "Medium",
+	pattern: str = "MCQ",
+):
+	"""Generates lesson-grounded MCQs using Ollama 3.2 with automatic quality validation and regeneration (max 2 retries)."""
+	_check_teacher_or_admin_permission()
+	return generate_mcqs_with_validation_and_retry(
+		course=course,
+		lesson=lesson,
+		num_questions=cint(num_questions) or 5,
+		difficulty=difficulty,
+		pattern=pattern,
+		allow_offline_fallback=True,
+	)
+
+
+@frappe.whitelist()
+def api_save_validated_mcqs_to_bank(
+	questions: str | list,
+	course: str,
+	lesson: str | None = None,
+	chapter: str | None = None,
+):
+	"""Saves quality-validated MCQs into the existing Question Bank."""
+	_check_teacher_or_admin_permission()
+	if isinstance(questions, str):
+		questions = json.loads(questions)
+	return save_validated_mcqs_to_question_bank(
+		questions=questions,
+		course=course,
+		lesson=lesson,
+		chapter=chapter,
 	)
 
 

@@ -25,7 +25,21 @@ def search_question_bank(
 	"""Queries and filters questions stored in LMS Question table."""
 	filters = {}
 
-	if course:
+	# Student Course Isolation: Enforce course-level enrollment check for students
+	user = frappe.session.user if frappe.session else "Administrator"
+	roles = frappe.get_roles(user) if user else []
+	is_privileged = any(r in roles for r in ["System Manager", "Administrator", "Course Creator", "Moderator", "Instructor"])
+
+	if not is_privileged and user and user != "Guest":
+		enrolled_courses = frappe.get_all("LMS Enrollment", filters={"member": user}, pluck="course")
+		if course:
+			if course not in enrolled_courses:
+				# Student is attempting to view questions from a course they are not enrolled in
+				return {"questions": [], "total_count": 0}
+			filters["course"] = course
+		else:
+			filters["course"] = ["in", enrolled_courses]
+	elif course:
 		filters["course"] = course
 	if chapter:
 		filters["chapter"] = chapter

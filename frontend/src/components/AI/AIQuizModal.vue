@@ -39,6 +39,34 @@
 
 				<!-- STEP 1: CONFIGURATION FORM -->
 				<div v-if="step === 1" class="space-y-4">
+					<!-- Progress & Attempt Card During Generation -->
+					<div
+						v-if="loading"
+						class="rounded-xl border border-violet-200 bg-violet-50/70 p-4 dark:bg-violet-950/30 dark:border-violet-800 space-y-3"
+					>
+						<div class="flex items-center justify-between">
+							<div class="flex items-center gap-2">
+								<span class="lucide-sparkles size-4 text-violet-600 animate-spin"></span>
+								<span class="font-bold text-sm text-violet-950 dark:text-violet-100">{{ __('AI MCQ Generation with Ollama 3.2') }}</span>
+							</div>
+							<Badge theme="violet" variant="solid" size="sm">
+								{{ __('Generation Attempt: {0} of 3').format(generationAttempt) }}
+							</Badge>
+						</div>
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+							<div
+								v-for="(stg, sIdx) in generationStages"
+								:key="sIdx"
+								class="flex items-center gap-2"
+								:class="sIdx === currentStageIdx ? 'text-violet-700 font-bold dark:text-violet-300' : (sIdx < currentStageIdx ? 'text-emerald-700 dark:text-emerald-400 font-medium' : 'text-ink-gray-4')"
+							>
+								<span v-if="sIdx < currentStageIdx" class="lucide-check-circle size-3.5 text-emerald-600">✓</span>
+								<span v-else-if="sIdx === currentStageIdx" class="lucide-loader-2 size-3.5 text-violet-600 font-bold">&bull;</span>
+								<span v-else class="lucide-circle size-3.5 text-gray-300 dark:text-gray-600">&bull;</span>
+								<span>{{ stg }}</span>
+							</div>
+						</div>
+					</div>
 					<!-- Generation Mode Banner -->
 					<div class="rounded-lg border bg-surface-base p-3.5 shadow-sm">
 						<label class="block text-xs font-semibold text-ink-gray-7 uppercase tracking-wider mb-2">
@@ -259,6 +287,10 @@
 							{{ __('Reviewing') }} {{ generatedQuestions.length }} {{ __('Generated Questions') }}
 						</div>
 						<div class="flex items-center gap-2">
+							<Button size="sm" variant="subtle" theme="green" :loading="savingToBank" @click="saveToQuestionBank">
+								<template #prefix><span class="lucide-database size-3.5"></span></template>
+								{{ __('Save to Question Bank') }}
+							</Button>
 							<Button size="sm" variant="outline" @click="addManualQuestion">
 								<template #prefix><span class="lucide-plus size-3.5"></span></template>
 								{{ __('Add Manual Question') }}
@@ -305,6 +337,12 @@
 								</Badge>
 								<Badge v-if="q.validation_status" variant="subtle" :theme="q.validation_status === 'Approved' ? 'green' : 'amber'" size="sm">
 									✓ {{ q.validation_status }}
+								</Badge>
+								<Badge v-if="q.quality_status" variant="subtle" :theme="q.quality_status === 'PASS' ? 'green' : 'orange'" size="sm">
+									{{ q.quality_status === 'PASS' ? __('✓ Quality Passed') : __('Audit Issue') }}
+								</Badge>
+								<Badge v-if="q.topic" variant="subtle" theme="gray" size="sm">
+									{{ q.topic }}
 								</Badge>
 							</div>
 
@@ -453,6 +491,16 @@
 					<!-- Step 2 Actions -->
 					<template v-else>
 						<Button
+							variant="subtle"
+							theme="green"
+							:loading="savingToBank"
+							@click="saveToQuestionBank"
+						>
+							<template #prefix><span class="lucide-database size-4"></span></template>
+							{{ __('Save to Question Bank') }}
+						</Button>
+
+						<Button
 							variant="outline"
 							:loading="saving"
 							@click="saveQuiz('Draft')"
@@ -507,6 +555,19 @@ const isOpen = computed({
 const step = ref(1)
 const loading = ref(false)
 const saving = ref(false)
+const savingToBank = ref(false)
+const generationAttempt = ref(1)
+const currentStageIdx = ref(0)
+const generationStages = [
+	__('1. Retrieving lesson content'),
+	__('2. Generating MCQs with Ollama 3.2'),
+	__('3. Validating question format'),
+	__('4. Checking content relevance'),
+	__('5. Checking answer correctness'),
+	__('6. Performing duplicate detection'),
+	__('7. Regenerating failed questions if required'),
+	__('8. Final quality verification'),
+]
 const contentStats = ref(null)
 const generationUsage = ref(null)
 
@@ -676,37 +737,103 @@ async function handleGenerate() {
 	}
 
 	loading.value = true
-	try {
-		const res = await call('lms.lms.ai.ai_assessment_api.api_generate_quiz', {
-			course: form.course || undefined,
-			chapter: form.chapter || undefined,
-			lesson: form.lesson || undefined,
-			difficulty: form.difficulty,
-			num_questions: form.num_questions,
-			total_marks: form.total_marks,
-			marks_per_question: form.marks_per_question,
-			language: form.language,
-			question_types: JSON.stringify(form.question_types),
-			include_explanations: form.include_explanations ? 1 : 0,
-			randomize: form.randomize ? 1 : 0,
-			mode: form.mode,
-		})
+	generationAttempt.value = 1
+	currentStageIdx.value = 0
 
-		if (res && res.questions) {
-			generatedQuestions.value = res.questions
-			generationUsage.value = res.usage
-			step.value = 2
-			toast.success(__('Generated {0} questions successfully!').format(res.questions.length))
-			if (res.warning) {
-				toast.warning(res.warning)
+	const stageInterval = setInterval(() => {
+		if (currentStageIdx.value < generationStages.length - 1) {
+			currentStageIdx.value++
+		}
+	}, 650)
+
+	try {
+		const isMcqOnly = form.question_types && form.question_types.length === 1 && form.question_types[0] === 'MCQ'
+		let res
+
+		if (form.lesson && isMcqOnly) {
+			res = await call('lms.lms.ai.ai_assessment_api.api_generate_mcqs_with_quality_validation', {
+				course: form.course,
+				lesson: form.lesson,
+				num_questions: form.num_questions,
+				difficulty: form.difficulty,
+				pattern: 'MCQ',
+			})
+
+			if (res && res.status === 'success') {
+				generatedQuestions.value = res.questions
+				generationAttempt.value = res.attempt || 1
+				step.value = 2
+				toast.success(__('Generated {0} quality-verified MCQs on attempt {1}!').format(res.total_questions || res.questions.length, res.attempt || 1))
+			} else if (res && res.status === 'failed') {
+				const errMsg = res.message || __('Quality validation failed after maximum retries.')
+				toast.error(errMsg)
+				if (res.failure_reasons && res.failure_reasons.length) {
+					toast.warning(__('Audit Issues: {0}').format(res.failure_reasons.slice(0, 2).join('; ')))
+				}
+			} else if (res && res.status === 'error') {
+				toast.error(res.message || __('Error generating questions.'))
+			} else {
+				toast.error(__('Failed to generate valid questions.'))
 			}
 		} else {
-			toast.error(__('Failed to generate questions.'))
+			res = await call('lms.lms.ai.ai_assessment_api.api_generate_quiz', {
+				course: form.course || undefined,
+				chapter: form.chapter || undefined,
+				lesson: form.lesson || undefined,
+				difficulty: form.difficulty,
+				num_questions: form.num_questions,
+				total_marks: form.total_marks,
+				marks_per_question: form.marks_per_question,
+				language: form.language,
+				question_types: JSON.stringify(form.question_types),
+				include_explanations: form.include_explanations ? 1 : 0,
+				randomize: form.randomize ? 1 : 0,
+				mode: form.mode,
+			})
+
+			if (res && res.questions) {
+				generatedQuestions.value = res.questions
+				generationUsage.value = res.usage
+				step.value = 2
+				toast.success(__('Generated {0} questions successfully!').format(res.questions.length))
+				if (res.warning) {
+					toast.warning(res.warning)
+				}
+			} else {
+				toast.error(__('Failed to generate questions.'))
+			}
 		}
 	} catch (e) {
 		toast.error(e.message || __('Error generating quiz with AI.'))
 	} finally {
+		clearInterval(stageInterval)
+		currentStageIdx.value = generationStages.length - 1
 		loading.value = false
+	}
+}
+
+async function saveToQuestionBank() {
+	if (!generatedQuestions.value.length) {
+		toast.error(__('No questions to save.'))
+		return
+	}
+
+	savingToBank.value = true
+	try {
+		const res = await call('lms.lms.ai.ai_assessment_api.api_save_validated_mcqs_to_bank', {
+			questions: JSON.stringify(generatedQuestions.value),
+			course: form.course || '',
+			lesson: form.lesson || undefined,
+			chapter: form.chapter || undefined,
+		})
+
+		if (res && res.length) {
+			toast.success(__('Saved {0} quality-verified questions to the Question Bank!').format(res.length))
+		}
+	} catch (e) {
+		toast.error(e.message || __('Failed to save questions to Question Bank.'))
+	} finally {
+		savingToBank.value = false
 	}
 }
 
