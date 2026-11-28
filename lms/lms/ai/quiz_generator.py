@@ -52,12 +52,32 @@ Output STRICT JSON format with this exact top-level schema:
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "answer_index": 0,
       "explanation": "Detailed pedagogical explanation grounded directly in the content",
-      "difficulty": "Easy" | "Medium" | "Hard",
-      "topic": "Specific concept or subtopic name"
+      "difficulty": "Easy, Medium, or Hard",
+      "topic": "Specific concept or subtopic name",
+      "source_passage": "1-2 sentence verbatim or near-verbatim quote from <content> proving the answer"
     }}
   ]
 }}
 """
+
+
+def _extract_supporting_passage(term: str, text: str, max_words: int = 40) -> str:
+	"""Extract supporting sentence from source content that mentions the target answer or concept."""
+	if not text:
+		return ""
+	sentences = re.split(r"(?<=[.!?])\s+", text)
+	clean_term = (term or "").lower().strip()
+	if clean_term:
+		for s in sentences:
+			if clean_term in s.lower() and len(s.split()) >= 4:
+				words = s.split()
+				return " ".join(words[:max_words]).strip()
+	# Fallback to first informative sentence
+	for s in sentences:
+		if len(s.split()) >= 6:
+			words = s.split()
+			return " ".join(words[:max_words]).strip()
+	return " ".join(text.split()[:max_words]).strip()
 
 
 def _is_duplicate_stem(new_q: str, existing_qs: list[str], threshold: int = 80) -> bool:
@@ -108,6 +128,17 @@ def generate_quiz(
 	stats = get_content_stats(clean_text or raw_content)
 
 	# If insufficient content in Chapter-Based mode, notify teacher
+	# Check if content is completely missing
+	if stats["is_insufficient"] and not (clean_text or raw_content).strip():
+		return {
+			"title": content_data.get("title") or "Assessment",
+			"questions": [],
+			"total_marks": 0,
+			"status": "insufficient_content",
+			"is_insufficient": True,
+			"warning": "The selected course or chapter has no learning material. Please upload or write content before generating questions.",
+		}
+
 	if stats["is_insufficient"] and mode == "Chapter-Based":
 		warning_msg = (
 			"Warning: The selected educational content is minimal or missing. "
@@ -165,6 +196,9 @@ Topic: {chunk.get('topic') or 'Core Curriculum'}
 		for q in res.get("questions", []):
 			q["_chunk_index"] = 0
 			q["_chunk_topic"] = chunk.get("topic")
+			q["_source_doc"] = chunk.get("source_doc") or content_data.get("title") or "Course Lesson"
+			q["_source_page"] = chunk.get("source_page") or "Page 1"
+			q["_chunk_text"] = chunk.get("text", "")
 			all_candidates.append(q)
 	else:
 		# Multi-chunk: generate 3-5 questions per chunk
@@ -194,6 +228,9 @@ Topic: {ch.get('topic') or 'Core Curriculum'}
 			for q in res.get("questions", []):
 				q["_chunk_index"] = ch["chunk_index"]
 				q["_chunk_topic"] = ch.get("topic")
+				q["_source_doc"] = ch.get("source_doc") or content_data.get("title") or "Course Material"
+				q["_source_page"] = ch.get("source_page") or "Page 1"
+				q["_chunk_text"] = ch.get("text", "")
 				all_candidates.append(q)
 
 	# 4. Normalize, validate, and deduplicate candidates
@@ -264,6 +301,12 @@ Topic: {ch.get('topic') or 'Core Curriculum'}
 		q_diff = q.get("difficulty") or (difficulty if difficulty != "Mixed" else "Medium")
 		q_topic = q.get("topic") or q.get("_chunk_topic") or "Core Curriculum"
 
+		src_doc = str(q.get("source_doc") or q.get("_source_doc") or content_data.get("title") or "Course Material").strip()
+		src_page = str(q.get("source_page") or q.get("_source_page") or "Page 1").strip()
+		src_passage = str(q.get("source_passage") or "").strip()
+		if not src_passage or len(src_passage) < 10:
+			src_passage = _extract_supporting_passage(resolved_correct, q.get("_chunk_text", ""))
+
 		item = {
 			"temp_id": f"gen_q_{len(existing_stems) + 1}_{int(now_datetime().timestamp())}",
 			"question": q_text,
@@ -281,6 +324,9 @@ Topic: {ch.get('topic') or 'Core Curriculum'}
 			"chapter": chapter_name or "",
 			"lesson": lesson_name or "",
 			"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
+			"source_doc": src_doc,
+			"source_page": src_page,
+			"source_passage": src_passage,
 		}
 
 		c_idx = q.get("_chunk_index", 0)

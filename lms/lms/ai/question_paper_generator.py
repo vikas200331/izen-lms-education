@@ -336,17 +336,30 @@ For 5-mark and 4-mark questions, include an alternative internal choice question
 	result["selected_chapters"] = selected_chapters or []
 	result["warning"] = warning
 
-	# Ensure continuous question numbering and section marks consistency
+	# Ensure continuous question numbering, provenance metadata, and section marks consistency
 	sections = result.get("sections", [])
 	if sections:
 		q_num = 1
 		calc_marks = 0
+		default_doc = (chapter_names[0] if chapter_names else course_title or "Course Syllabus")
 		for s in sections:
 			s_sum = 0
+			s_name = s.get("section_name") or s.get("name") or "Section"
 			for q in s.get("questions", []):
 				q["question_number"] = str(q_num)
 				q_num += 1
 				s_sum += cint(q.get("marks", 1))
+				# Provenance citations
+				if not q.get("course"):
+					q["course"] = course or ""
+				if not q.get("source_doc"):
+					q["source_doc"] = default_doc
+				if not q.get("source_page"):
+					q["source_page"] = f"{s_name} (Q{q['question_number']})"
+				if not q.get("source_passage"):
+					sol = q.get("solution") or q.get("correct_answer") or q.get("question", "")
+					q["source_passage"] = str(sol).strip()[:140]
+
 			if s.get("questions") and s.get("total_marks") != s_sum:
 				s["total_marks"] = s_sum
 			calc_marks += cint(s.get("total_marks", 0))

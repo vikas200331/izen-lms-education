@@ -72,105 +72,345 @@ def calculate_file_checksum(file_path: str) -> str:
 
 
 def extract_text_from_pdf(file_path: str) -> str:
-	"""Extract selectable text from PDF using pdfplumber or pypdf."""
-	extracted_text = []
+	"""Extract selectable text from PDF using pdfplumber or pypdf, preserving page numbers."""
+	res = extract_structured_pdf(file_path)
+	return res.get("text", "")
 
+
+def extract_structured_pdf(file_path: str) -> dict:
+	"""Extract structured pages and tables from PDF, preserving page metadata and detecting scanned files."""
+	if not os.path.exists(file_path):
+		return {"text": "", "pages": [], "tables": [], "is_scanned": False, "error": f"File not found: {file_path}"}
+
+	if os.path.getsize(file_path) == 0:
+		return {"text": "", "pages": [], "tables": [], "is_scanned": False, "error": "Document is empty (0 bytes)."}
+
+	pages = []
+	all_tables = []
+	is_scanned = False
+	total_chars = 0
+	has_images = False
+
+	# Primary: pdfplumber for high-fidelity text + table extraction
 	if pdfplumber:
 		try:
 			with pdfplumber.open(file_path) as pdf:
-				for page in pdf.pages:
-					txt = page.extract_text()
-					if txt:
-						extracted_text.append(txt)
-		except Exception as e:
-			frappe.logger("ai_assessment").warning(f"pdfplumber extraction failed: {e}")
+				for p_idx, page in enumerate(pdf.pages, 1):
+					txt = page.extract_text() or ""
+					p_tables = page.extract_tables() or []
 
-	if not extracted_text and pypdf:
+					# Format extracted tables as markdown
+					formatted_tables = []
+					for tbl in p_tables:
+						if not tbl or not any(tbl):
+							continue
+						valid_rows = [[str(cell or "").strip() for cell in row] for row in tbl if any(row)]
+						if valid_rows:
+							header = "| " + " | ".join(valid_rows[0]) + " |"
+							sep = "| " + " | ".join(["---"] * len(valid_rows[0])) + " |"
+							rows = ["| " + " | ".join(r) + " |" for r in valid_rows[1:]]
+							md_tbl = "\n".join([header, sep] + rows)
+							formatted_tables.append(md_tbl)
+							all_tables.append(md_tbl)
+
+					full_page_txt = txt.strip()
+					if formatted_tables:
+						full_page_txt = (full_page_txt + "\n\n" + "\n\n".join(formatted_tables)).strip()
+
+					total_chars += len(full_page_txt)
+					if getattr(page, "images", None):
+						has_images = True
+
+					if full_page_txt:
+						pages.append({
+							"page_number": p_idx,
+							"label": f"Page {p_idx}",
+							"text": full_page_txt,
+							"tables": formatted_tables,
+						})
+		except Exception as e:
+			frappe.logger("ai_assessment").warning(f"pdfplumber extraction failed on {file_path}: {e}")
+
+	# Secondary fallback: pypdf if pdfplumber didn't extract pages
+	if not pages and pypdf:
 		try:
 			reader = pypdf.PdfReader(file_path)
-			for page in reader.pages:
-				txt = page.extract_text()
+			for p_idx, page in enumerate(reader.pages, 1):
+				txt = (page.extract_text() or "").strip()
+				total_chars += len(txt)
+				if getattr(page, "images", None):
+					has_images = True
 				if txt:
-					extracted_text.append(txt)
+					pages.append({
+						"page_number": p_idx,
+						"label": f"Page {p_idx}",
+						"text": txt,
+						"tables": [],
+					})
 		except Exception as e:
-			frappe.logger("ai_assessment").warning(f"pypdf extraction failed: {e}")
+			frappe.logger("ai_assessment").warning(f"pypdf extraction failed on {file_path}: {e}")
 
-	return "\n\n".join(extracted_text).strip()
+	# Check for scanned PDF
+	if total_chars < 50 and (pages or has_images):
+		is_scanned = True
+
+	# Assemble annotated text
+	text_blocks = []
+	for p in pages:
+		text_blocks.append(f"[{p['label']}]\n{p['text']}")
+
+	combined_text = "\n\n".join(text_blocks).strip()
+
+	return {
+		"text": combined_text,
+		"pages": pages,
+		"tables": all_tables,
+		"is_scanned": is_scanned,
+		"error": "Scanned PDF detected without selectable text. OCR conversion recommended." if is_scanned else None,
+	}
 
 
 def extract_text_from_docx(file_path: str) -> str:
 	"""Extract text from DOCX natively using zipfile and xml.etree.ElementTree."""
+	res = extract_structured_docx(file_path)
+	return res.get("text", "")
+
+
+def extract_structured_docx(file_path: str) -> dict:
+	"""Extract structured paragraphs, headings, and tables from DOCX with metadata."""
 	if not os.path.exists(file_path):
-		return ""
+		return {"text": "", "sections": [], "tables": [], "error": f"File not found: {file_path}"}
+
+	if os.path.getsize(file_path) == 0:
+		return {"text": "", "sections": [], "tables": [], "error": "Document is empty (0 bytes)."}
 
 	extracted_paragraphs = []
+	all_tables = []
+	sections = []
+
 	try:
 		with zipfile.ZipFile(file_path) as docx:
 			xml_content = docx.read("word/document.xml")
 			tree = ET.fromstring(xml_content)
 
-			# Namespaces in docx xml
 			ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 
-			# Iterate over all paragraphs and table rows
-			for p in tree.iter(f"{{{ns['w']}}}p"):
-				texts = [node.text for node in p.iter(f"{{{ns['w']}}}t") if node.text]
-				if texts:
-					extracted_paragraphs.append("".join(texts).strip())
+			# Iterate over children of w:body to preserve sequence of paragraphs and tables
+			body = tree.find(f"{{{ns['w']}}}body")
+			if body is not None:
+				for elem in body:
+					tag = elem.tag.split("}")[-1] if "}" in elem.tag else elem.tag
+					if tag == "p":
+						# Check for heading style
+						p_style = elem.find(f".//{{{ns['w']}}}pStyle")
+						style_val = p_style.attrib.get(f"{{{ns['w']}}}val", "") if p_style is not None else ""
+						texts = [node.text for node in elem.iter(f"{{{ns['w']}}}t") if node.text]
+						p_text = "".join(texts).strip()
+						if not p_text:
+							continue
 
-			# Also capture table cells if any
-			for tbl in tree.iter(f"{{{ns['w']}}}tbl"):
-				for row in tbl.iter(f"{{{ns['w']}}}tr"):
-					row_texts = []
-					for cell in row.iter(f"{{{ns['w']}}}tc"):
-						c_texts = [node.text for node in cell.iter(f"{{{ns['w']}}}t") if node.text]
-						if c_texts:
-							row_texts.append(" ".join(c_texts).strip())
-					if row_texts:
-						extracted_paragraphs.append(" | ".join(row_texts))
+						prefix = ""
+						if "Heading1" in style_val or style_val == "1":
+							prefix = "# "
+						elif "Heading2" in style_val or style_val == "2":
+							prefix = "## "
+						elif "Heading3" in style_val or style_val == "3":
+							prefix = "### "
 
+						formatted = f"{prefix}{p_text}".strip()
+						extracted_paragraphs.append(formatted)
+						sections.append({"type": "paragraph", "text": formatted, "style": style_val})
+
+					elif tag == "tbl":
+						tbl_rows = []
+						for row in elem.iter(f"{{{ns['w']}}}tr"):
+							row_cells = []
+							for cell in row.iter(f"{{{ns['w']}}}tc"):
+								c_texts = [node.text for node in cell.iter(f"{{{ns['w']}}}t") if node.text]
+								row_cells.append(" ".join(c_texts).strip())
+							if any(row_cells):
+								tbl_rows.append(row_cells)
+
+						if tbl_rows:
+							header = "| " + " | ".join(tbl_rows[0]) + " |"
+							sep = "| " + " | ".join(["---"] * len(tbl_rows[0])) + " |"
+							body_rows = ["| " + " | ".join(r) + " |" for r in tbl_rows[1:]]
+							md_tbl = "\n".join([header, sep] + body_rows)
+							extracted_paragraphs.append(md_tbl)
+							all_tables.append(md_tbl)
+							sections.append({"type": "table", "text": md_tbl})
+
+	except zipfile.BadZipFile:
+		return {"text": "", "sections": [], "tables": [], "error": "Document is corrupted (invalid DOCX zip archive)."}
 	except Exception as e:
-		frappe.logger("ai_assessment").error(f"DOCX extraction failed: {e}")
-		return ""
+		frappe.logger("ai_assessment").error(f"DOCX extraction failed on {file_path}: {e}")
+		return {"text": "", "sections": [], "tables": [], "error": str(e)}
 
-	return "\n\n".join(extracted_paragraphs).strip()
+	combined_text = "\n\n".join(extracted_paragraphs).strip()
+	return {
+		"text": combined_text,
+		"sections": sections,
+		"tables": all_tables,
+		"error": None,
+	}
 
 
-def extract_text_from_image(file_path: str) -> str:
-	"""Extract text from image or scanned document using fallback optical recognition or AI vision."""
+def extract_text_from_pptx(file_path: str) -> str:
+	"""Extract text from PPTX presentations natively using zipfile and XML parsing."""
+	res = extract_structured_pptx(file_path)
+	return res.get("text", "")
+
+
+def extract_structured_pptx(file_path: str) -> dict:
+	"""Extract slide-by-slide text, titles, bullets, and speaker notes from PPTX."""
 	if not os.path.exists(file_path):
-		return ""
+		return {"text": "", "slides": [], "error": f"File not found: {file_path}"}
 
-	# Check if pytesseract is available
+	if os.path.getsize(file_path) == 0:
+		return {"text": "", "slides": [], "error": "Document is empty (0 bytes)."}
+
+	slides = []
 	try:
-		import pytesseract
-		img = Image.open(file_path)
-		return pytesseract.image_to_string(img).strip()
-	except Exception:
-		pass
+		with zipfile.ZipFile(file_path) as pptx:
+			# Find all slide xml files
+			slide_names = [f for f in pptx.namelist() if re.match(r"^ppt/slides/slide\d+\.xml$", f)]
+			# Sort numerically by slide number
+			slide_names.sort(key=lambda s: int(re.search(r"\d+", s).group(0)))
 
-	# Fallback: Call AI multimodal if available or notify clear message
-	return ""
+			ns_a = "http://schemas.openxmlformats.org/drawingml/2006/main"
+			ns_p = "http://schemas.openxmlformats.org/presentationml/2006/main"
+
+			for idx, s_name in enumerate(slide_names, 1):
+				s_xml = pptx.read(s_name)
+				s_tree = ET.fromstring(s_xml)
+
+				slide_title = ""
+				slide_texts = []
+
+				for sp in s_tree.iter(f"{{{ns_p}}}sp"):
+					# Check if this shape is the title
+					ph = sp.find(f".//{{{ns_p}}}ph")
+					is_title = False
+					if ph is not None:
+						ph_type = ph.attrib.get("type", "")
+						if ph_type in ("title", "ctrTitle"):
+							is_title = True
+
+					shape_lines = []
+					for p in sp.iter(f"{{{ns_a}}}p"):
+						p_tokens = [t.text for t in p.iter(f"{{{ns_a}}}t") if t.text]
+						if p_tokens:
+							p_line = "".join(p_tokens).strip()
+							if p_line:
+								shape_lines.append(p_line)
+
+					if shape_lines:
+						joined_shape = "\n".join(shape_lines)
+						if is_title and not slide_title:
+							slide_title = joined_shape
+						else:
+							slide_texts.append(joined_shape)
+
+				# Check for notes
+				notes_file = f"ppt/notesSlides/notesSlide{idx}.xml"
+				notes_text = ""
+				if notes_file in pptx.namelist():
+					try:
+						n_xml = pptx.read(notes_file)
+						n_tree = ET.fromstring(n_xml)
+						n_tokens = [t.text for t in n_tree.iter(f"{{{ns_a}}}t") if t.text]
+						notes_text = " ".join(n_tokens).strip()
+					except Exception:
+						pass
+
+				slide_content_parts = []
+				if slide_title:
+					slide_content_parts.append(f"### {slide_title}")
+				if slide_texts:
+					slide_content_parts.extend(slide_texts)
+				if notes_text and len(notes_text) > 10:
+					slide_content_parts.append(f"_Speaker Notes:_ {notes_text}")
+
+				slide_body = "\n".join(slide_content_parts).strip()
+				if slide_body:
+					slides.append({
+						"slide_number": idx,
+						"label": f"Slide {idx}" + (f": {slide_title}" if slide_title else ""),
+						"title": slide_title,
+						"text": slide_body,
+					})
+
+	except zipfile.BadZipFile:
+		return {"text": "", "slides": [], "error": "Document is corrupted (invalid PPTX zip archive)."}
+	except Exception as e:
+		frappe.logger("ai_assessment").error(f"PPTX extraction failed on {file_path}: {e}")
+		return {"text": "", "slides": [], "error": str(e)}
+
+	text_blocks = []
+	for s in slides:
+		text_blocks.append(f"[{s['label']}]\n{s['text']}")
+
+	combined_text = "\n\n".join(text_blocks).strip()
+	return {
+		"text": combined_text,
+		"slides": slides,
+		"error": None,
+	}
 
 
 def extract_raw_text(file_path: str) -> str:
-	"""Route file by extension to appropriate extractor."""
-	if not os.path.exists(file_path):
+	"""Route file by extension to appropriate extractor with robust error detection."""
+	res = validate_and_extract_document(file_path)
+	if res.get("error") and not res.get("text"):
+		raise ValueError(res["error"])
+	return res.get("text", "")
+
+
+def validate_and_extract_document(file_path: str) -> dict:
+	"""Unified document extractor for PDF, DOCX, PPTX, TXT, MD with validation."""
+	if not file_path or not os.path.exists(file_path):
 		raise FileNotFoundError(f"File not found: {file_path}")
 
+	if os.path.getsize(file_path) == 0:
+		raise ValueError("Document is empty (0 bytes).")
+
 	ext = os.path.splitext(file_path)[1].lower()
+
 	if ext == ".pdf":
-		text = extract_text_from_pdf(file_path)
-		if not text:
-			# Could be scanned PDF
-			text = extract_text_from_image(file_path)
-		return text
+		return extract_structured_pdf(file_path)
 	elif ext == ".docx":
-		return extract_text_from_docx(file_path)
+		return extract_structured_docx(file_path)
+	elif ext in (".pptx", ".ppt"):
+		if ext == ".ppt":
+			# Binary legacy ppt: attempt pptx zip or raise informative error
+			try:
+				return extract_structured_pptx(file_path)
+			except Exception:
+				return {"text": "", "error": "Legacy binary .ppt is unsupported. Please convert to modern .pptx format."}
+		return extract_structured_pptx(file_path)
+	elif ext in (".txt", ".md", ".csv"):
+		try:
+			with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+				content = f.read().strip()
+			return {
+				"text": content,
+				"pages": [{"page_number": 1, "label": "Document", "text": content}],
+				"tables": [],
+				"error": None,
+			}
+		except Exception as e:
+			return {"text": "", "error": f"Failed to read text file: {e}"}
 	elif ext in {".png", ".jpg", ".jpeg"}:
-		return extract_text_from_image(file_path)
+		text = extract_text_from_image(file_path)
+		return {
+			"text": text,
+			"pages": [{"page_number": 1, "label": "Image", "text": text}],
+			"tables": [],
+			"is_scanned": True if not text else False,
+			"error": "Image file requires OCR to extract text." if not text else None,
+		}
 	else:
-		raise ValueError(f"Unsupported file format '{ext}'")
+		raise ValueError(f"Unsupported file format '{ext}'. Supported formats: PDF, DOCX, PPTX, TXT, MD.")
 
 
 def parse_questions_from_text(raw_text: str, paper_meta: dict | None = None) -> list[dict]:

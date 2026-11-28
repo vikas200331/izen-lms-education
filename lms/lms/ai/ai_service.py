@@ -693,6 +693,29 @@ def test_ai_connection(
 	}
 
 
+def get_ollama_embedding(text: str, model: str | None = None) -> list[float] | None:
+	"""Fetch vector embedding for text using Ollama's embedding API."""
+	if not text:
+		return None
+	cfg = get_ai_settings()
+	ollama_url = cfg.get("ollama_base_url", "http://localhost:11434").rstrip("/")
+	embed_model = model or _read_env_value("OLLAMA_EMBED_MODEL") or cfg.get("ollama_embed_model", "nomic-embed-text")
+
+	for endpoint in ["/api/embed", "/api/embeddings"]:
+		try:
+			payload = {"model": embed_model, "prompt": text} if endpoint == "/api/embeddings" else {"model": embed_model, "input": text}
+			resp = requests.post(f"{ollama_url}{endpoint}", json=payload, timeout=15.0)
+			if resp.status_code == 200:
+				data = resp.json()
+				if "embedding" in data:
+					return data["embedding"]
+				if "embeddings" in data and data["embeddings"]:
+					return data["embeddings"][0]
+		except Exception:
+			continue
+	return None
+
+
 def _call_ollama_provider(
 	cfg: dict,
 	system_prompt: str,
@@ -710,82 +733,93 @@ def _call_ollama_provider(
 	reference_name: str | None = None,
 	format_schema: dict | None = None,
 ) -> dict:
-	"""Provider adapter: Ollama (Free Local AI). Configured with num_ctx=8192, top_p=0.9, temp=0.3."""
+	"""Provider adapter: Ollama (Free Local AI). Configured with num_ctx=8192, top_p=0.9, temp=0.2, and retry handling."""
 	temp = flt(temperature) if temperature is not None else flt(cfg.get("ollama_temperature", 0.3))
 	tokens_limit = max_tokens or cfg.get("max_tokens", 4000)
 	ollama_url = cfg.get("ollama_base_url", "http://localhost:11434").rstrip("/")
 	model_name = model or cfg.get("ollama_model", "qwen2.5:7b")
+	ctx_window = cint(cfg.get("ollama_num_ctx") or _read_env_value("OLLAMA_NUM_CTX") or 8192)
+	req_timeout = flt(cfg.get("ollama_timeout") or _read_env_value("OLLAMA_TIMEOUT") or 120.0)
 
-	try:
-		payload = {
-			"model": model_name,
-			"messages": [
-				{"role": "system", "content": system_prompt},
-				{"role": "user", "content": user_prompt},
-			],
-			"format": format_schema or "json",
-			"stream": False,
-			"options": {
-				"temperature": temp,
-				"top_p": 0.9,
-				"num_ctx": 8192,
-				"num_predict": tokens_limit,
-			},
-		}
+	payload = {
+		"model": model_name,
+		"messages": [
+			{"role": "system", "content": system_prompt},
+			{"role": "user", "content": user_prompt},
+		],
+		"format": format_schema or "json",
+		"stream": False,
+		"options": {
+			"temperature": temp,
+			"top_p": 0.9,
+			"num_ctx": ctx_window,
+			"num_predict": tokens_limit,
+		},
+	}
 
-		resp = requests.post(
-			f"{ollama_url}/api/chat",
-			json=payload,
-			timeout=120.0,
-		)
-
-		if resp.status_code == 200:
-			data = resp.json()
-			content_raw = data.get("message", {}).get("content", "").strip()
-			result = _parse_ai_json_response(content_raw, generation_type=generation_type)
-
-			prompt_tokens = data.get("prompt_eval_count", len(user_prompt.split()) * 2)
-			completion_tokens = data.get("eval_count", len(content_raw.split()) * 2)
-			total_tokens = prompt_tokens + completion_tokens
-
-			log_generation(
-				user=frappe.session.user,
-				generation_type=generation_type,
-				status="Success",
-				model=f"ollama:{model_name}",
-				mode=mode,
-				prompt_tokens=prompt_tokens,
-				completion_tokens=completion_tokens,
-				total_tokens=total_tokens,
-				estimated_cost=0.0,  # Free!
-				course=course,
-				chapter=chapter,
-				lesson=lesson,
-				reference_doctype=reference_doctype,
-				reference_name=reference_name,
-				request_payload=user_prompt[:5000],
-				response_payload=content_raw[:5000],
+	max_retries = 2
+	for attempt in range(max_retries):
+		try:
+			resp = requests.post(
+				f"{ollama_url}/api/chat",
+				json=payload,
+				timeout=req_timeout,
 			)
 
-			result["_usage"] = {
-				"provider": "Ollama",
-				"model": model_name,
-				"prompt_tokens": prompt_tokens,
-				"completion_tokens": completion_tokens,
-				"total_tokens": total_tokens,
-				"estimated_cost": 0.0,
-			}
-			return result
+			if resp.status_code == 200:
+				data = resp.json()
+				content_raw = data.get("message", {}).get("content", "").strip()
+				result = _parse_ai_json_response(content_raw, generation_type=generation_type)
 
-		else:
+				prompt_tokens = data.get("prompt_eval_count", len(user_prompt.split()) * 2)
+				completion_tokens = data.get("eval_count", len(content_raw.split()) * 2)
+				total_tokens = prompt_tokens + completion_tokens
+
+				log_generation(
+					user=frappe.session.user,
+					generation_type=generation_type,
+					status="Success",
+					model=f"ollama:{model_name}",
+					mode=mode,
+					prompt_tokens=prompt_tokens,
+					completion_tokens=completion_tokens,
+					total_tokens=total_tokens,
+					estimated_cost=0.0,  # Free!
+					course=course,
+					chapter=chapter,
+					lesson=lesson,
+					reference_doctype=reference_doctype,
+					reference_name=reference_name,
+					request_payload=user_prompt[:5000],
+					response_payload=content_raw[:5000],
+				)
+
+				result["_usage"] = {
+					"provider": "Ollama",
+					"model": model_name,
+					"prompt_tokens": prompt_tokens,
+					"completion_tokens": completion_tokens,
+					"total_tokens": total_tokens,
+					"estimated_cost": 0.0,
+				}
+				return result
+
+			else:
+				frappe.logger("ai_assessment").warning(
+					f"Ollama returned HTTP {resp.status_code}: {resp.text} (attempt {attempt + 1}/{max_retries})."
+				)
+
+		except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
 			frappe.logger("ai_assessment").warning(
-				f"Ollama returned HTTP {resp.status_code}: {resp.text}. Falling back to content-driven offline engine."
+				f"Ollama connection attempt {attempt + 1}/{max_retries} failed ({e})."
 			)
-
-	except Exception as e:
-		frappe.logger("ai_assessment").warning(
-			f"Ollama local API call failed ({e}). Falling back to content-driven offline engine."
-		)
+			if attempt == max_retries - 1:
+				break
+		except Exception as e:
+			frappe.logger("ai_assessment").warning(
+				f"Ollama local API call failed ({e}). Falling back to content-driven offline engine."
+			)
+			break
 
 	# Graceful local fallback if Ollama is not yet started or model is missing
 	return fallback_offline_engine(

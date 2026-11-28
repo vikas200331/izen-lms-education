@@ -95,42 +95,42 @@ def clean_html(raw_html: str) -> str:
 	return clean.strip()
 
 
-def extract_pdf_text_from_file_doc(file_name_or_url: str) -> str:
-	"""Extract plain text from an attached PDF document using pypdf."""
+def extract_document_text_from_file_doc(file_name_or_url: str) -> dict:
+	"""Extract plain text, structured pages, and tables from an attached document (PDF, DOCX, PPTX, TXT)."""
 	if not file_name_or_url:
-		return ""
+		return {"text": "", "pages": [], "tables": [], "error": "No file specified"}
 
 	try:
-		import pypdf
+		from lms.lms.ai.document_extractor import get_file_absolute_path, validate_and_extract_document
 
 		# Resolve local disk path
-		file_path = None
-		if file_name_or_url.startswith("/files/"):
-			site_path = frappe.get_site_path()
-			file_path = os.path.join(site_path, "public", file_name_or_url.lstrip("/"))
-		elif file_name_or_url.startswith("/private/files/"):
-			site_path = frappe.get_site_path()
-			file_path = os.path.join(site_path, file_name_or_url.lstrip("/"))
-		elif frappe.db.exists("File", file_name_or_url):
-			fdoc = frappe.get_doc("File", file_name_or_url)
-			file_path = fdoc.get_full_path()
+		file_path = get_file_absolute_path(file_name_or_url)
+		if not file_path or not os.path.exists(file_path):
+			# Secondary fallback resolution
+			if file_name_or_url.startswith("/files/"):
+				site_path = frappe.get_site_path()
+				file_path = os.path.join(site_path, "public", file_name_or_url.lstrip("/"))
+			elif file_name_or_url.startswith("/private/files/"):
+				site_path = frappe.get_site_path()
+				file_path = os.path.join(site_path, file_name_or_url.lstrip("/"))
+			elif frappe.db.exists("File", file_name_or_url):
+				fdoc = frappe.get_doc("File", file_name_or_url)
+				file_path = fdoc.get_full_path()
 
 		if not file_path or not os.path.exists(file_path):
-			return ""
+			return {"text": "", "pages": [], "tables": [], "error": f"File does not exist: {file_name_or_url}"}
 
-		reader = pypdf.PdfReader(file_path)
-		extracted_pages = []
-		# Cap at 50 pages to prevent memory exhaustion
-		max_pages = min(50, len(reader.pages))
-		for p_idx in range(max_pages):
-			page_text = reader.pages[p_idx].extract_text()
-			if page_text:
-				extracted_pages.append(page_text.strip())
-
-		return "\n\n".join(extracted_pages)
+		res = validate_and_extract_document(file_path)
+		return res
 	except Exception as e:
-		frappe.logger("ai_assessment").warning(f"Could not extract text from PDF {file_name_or_url}: {e}")
-		return ""
+		frappe.logger("ai_assessment").warning(f"Could not extract text from document {file_name_or_url}: {e}")
+		return {"text": "", "pages": [], "tables": [], "error": str(e)}
+
+
+def extract_pdf_text_from_file_doc(file_name_or_url: str) -> str:
+	"""Backward compatibility wrapper: extract text from an attached PDF or document."""
+	res = extract_document_text_from_file_doc(file_name_or_url)
+	return res.get("text", "")
 
 
 def extract_lesson_content(lesson_name: str) -> dict:
@@ -159,17 +159,29 @@ def extract_lesson_content(lesson_name: str) -> dict:
 	if lesson.instructor_content:
 		text_sections.append("## Additional Guidelines\n" + parse_editorjs_json(lesson.instructor_content))
 
-	# 4. Check for attached PDFs
+	# 4. Check for attached documents (PDF, DOCX, PPTX, TXT, MD)
 	files = frappe.get_all(
 		"File",
 		filters={"attached_to_doctype": "Course Lesson", "attached_to_name": lesson.name},
 		fields=["name", "file_url", "file_name"],
 	)
+	SUPPORTED_EXTS = (".pdf", ".docx", ".pptx", ".ppt", ".txt", ".md")
+	extracted_materials = []
 	for f in files:
-		if f.file_name and f.file_name.lower().endswith(".pdf"):
-			pdf_text = extract_pdf_text_from_file_doc(f.file_url or f.name)
-			if pdf_text:
-				text_sections.append(f"## Attached Material: {f.file_name}\n" + pdf_text[:15000])
+		fname = (f.file_name or "").lower()
+		if any(fname.endswith(ext) for ext in SUPPORTED_EXTS):
+			doc_res = extract_document_text_from_file_doc(f.file_url or f.name)
+			doc_text = doc_res.get("text", "")
+			if doc_text:
+				text_sections.append(f"## Attached Material: {f.file_name}\n" + doc_text[:25000])
+				extracted_materials.append({
+					"file_name": f.file_name,
+					"file_url": f.file_url,
+					"pages": doc_res.get("pages", []),
+					"slides": doc_res.get("slides", []),
+					"tables": doc_res.get("tables", []),
+					"is_scanned": doc_res.get("is_scanned", False),
+				})
 
 	# 5. Lesson Notes (lms_lesson_note)
 	if frappe.db.table_exists("LMS Lesson Note"):
@@ -251,17 +263,29 @@ def extract_chapter_content(chapter_name: str) -> dict:
 		if l_res["content"]:
 			text_sections.append(l_res["content"])
 
-	# Check for attached files directly on Course Chapter
+	# Check for attached files directly on Course Chapter (PDF, DOCX, PPTX, TXT, MD)
 	chapter_files = frappe.get_all(
 		"File",
 		filters={"attached_to_doctype": "Course Chapter", "attached_to_name": chapter.name},
 		fields=["name", "file_url", "file_name"],
 	)
+	SUPPORTED_EXTS = (".pdf", ".docx", ".pptx", ".ppt", ".txt", ".md")
+	chapter_materials = []
 	for f in chapter_files:
-		if f.file_name and f.file_name.lower().endswith(".pdf"):
-			pdf_text = extract_pdf_text_from_file_doc(f.file_url or f.name)
-			if pdf_text:
-				text_sections.append(f"## Chapter PDF Document: {f.file_name}\n" + pdf_text[:20000])
+		fname = (f.file_name or "").lower()
+		if any(fname.endswith(ext) for ext in SUPPORTED_EXTS):
+			doc_res = extract_document_text_from_file_doc(f.file_url or f.name)
+			doc_text = doc_res.get("text", "")
+			if doc_text:
+				text_sections.append(f"## Chapter Document: {f.file_name}\n" + doc_text[:30000])
+				chapter_materials.append({
+					"file_name": f.file_name,
+					"file_url": f.file_url,
+					"pages": doc_res.get("pages", []),
+					"slides": doc_res.get("slides", []),
+					"tables": doc_res.get("tables", []),
+					"is_scanned": doc_res.get("is_scanned", False),
+				})
 
 	full_text = "\n\n".join(text_sections).strip()
 
@@ -303,6 +327,21 @@ def extract_course_content(course_name: str, selected_chapters: list[str] | None
 		sections.append(f"## Course Overview\n{course.short_introduction}")
 	if course.description:
 		sections.append(f"## Course Description\n{clean_html(course.description)}")
+
+	# Check for attached documents directly on LMS Course (e.g. syllabus, textbook)
+	course_files = frappe.get_all(
+		"File",
+		filters={"attached_to_doctype": "LMS Course", "attached_to_name": course.name},
+		fields=["name", "file_url", "file_name"],
+	)
+	SUPPORTED_EXTS = (".pdf", ".docx", ".pptx", ".ppt", ".txt", ".md")
+	for f in course_files:
+		fname = (f.file_name or "").lower()
+		if any(fname.endswith(ext) for ext in SUPPORTED_EXTS):
+			doc_res = extract_document_text_from_file_doc(f.file_url or f.name)
+			doc_text = doc_res.get("text", "")
+			if doc_text:
+				sections.append(f"## Course Material: {f.file_name}\n" + doc_text[:30000])
 
 	# Get chapters
 	chapter_filters = {"course": course.name}
@@ -506,9 +545,9 @@ def clean_educational_text(raw_text: str) -> str:
 	# 2. Reconnect hyphenated words split across line breaks (e.g., 'trans-\nport' -> 'transport')
 	text = re.sub(r"(\b[a-zA-Z]{2,})-\n\s*([a-zA-Z]{2,}\b)", r"\1\2", text)
 
-	# 3. Strip page numbers, page boundaries, and repeated header/footer markers
+	# 3. Strip raw footer page numbers, boundaries, and repeated header/footer markers (preserve [Page X] / [Slide X] tags)
 	text = re.sub(
-		r"(?im)^\s*(page\s+\d+(\s+of\s+\d+)?|\d+\s+of\s+\d+|---+?\s*page\s*\d+\s*---+?|\[page\s*\d+\])\s*$",
+		r"(?im)^\s*(page\s+\d+(\s+of\s+\d+)?|\d+\s+of\s+\d+|---+?\s*page\s*\d+\s*---+?)\s*$",
 		"",
 		text,
 	)
