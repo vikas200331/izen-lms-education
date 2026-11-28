@@ -84,8 +84,12 @@
 		"meta_keywords",
 		"contact_us_tab",
 		"contact_us_email",
+		"institution_support_email",
+		"institution_support_assignee",
 		"column_break_gcgv",
 		"contact_us_url",
+		"izensphere_support_email",
+		"izensphere_support_assignee",
 		"jobs_tab",
 		"allow_job_posting",
 		"ai_assessment_tab",
@@ -457,6 +461,17 @@
 			"label": "Contact Us Email"
 		},
 		{
+			"fieldname": "institution_support_email",
+			"fieldtype": "Data",
+			"label": "Institution Support Email"
+		},
+		{
+			"fieldname": "institution_support_assignee",
+			"fieldtype": "Link",
+			"label": "Designated Institution Admin",
+			"options": "User"
+		},
+		{
 			"fieldname": "column_break_gcgv",
 			"fieldtype": "Column Break"
 		},
@@ -464,6 +479,17 @@
 			"fieldname": "contact_us_url",
 			"fieldtype": "Data",
 			"label": "Contact Us URL"
+		},
+		{
+			"fieldname": "izensphere_support_email",
+			"fieldtype": "Data",
+			"label": "iZensphere Technical Support Email"
+		},
+		{
+			"fieldname": "izensphere_support_assignee",
+			"fieldtype": "Link",
+			"label": "Designated Technical Support User",
+			"options": "User"
 		},
 		{
 			"default": "1",

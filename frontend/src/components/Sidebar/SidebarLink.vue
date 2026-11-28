@@ -121,6 +121,10 @@ function handleClick(): void {
 		toggleNotifications()
 		return
 	}
+	if (props.link.action === 'contactUs') {
+		showContactForm.value = true
+		return
+	}
 	if (props.link.to && router.hasRoute(props.link.to)) {
 		router.push({ name: props.link.to })
 	} else if (props.link.to?.includes('@')) {

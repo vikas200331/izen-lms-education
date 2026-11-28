@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "creation": "2026-11-28 06:24:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "comment_by",
+  "comment_by_name",
+  "is_internal",
+  "comment_timestamp",
+  "attachment",
+  "comment_text"
+ ],
+ "fields": [
+  {
+   "fieldname": "comment_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Comment By",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "comment_by_name",
+   "fieldtype": "Data",
+   "label": "Name"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_internal",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Internal Technical Note"
+  },
+  {
+   "fieldname": "comment_timestamp",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Timestamp"
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Attachment"
+  },
+  {
+   "fieldname": "comment_text",
+   "fieldtype": "Long Text",
+   "in_list_view": 1,
+   "label": "Comment",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-28 06:24:00.000000",
+ "modified_by": "Administrator",
+ "module": "LMS",
+ "name": "LMS Support Ticket Comment",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": []
+}
