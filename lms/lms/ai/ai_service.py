@@ -223,13 +223,53 @@ def _anthropic_post_with_retries(
 	raise requests.exceptions.RequestException("Anthropic API request failed after retries.")
 
 
+def _read_env_value(key: str) -> str | None:
+	"""Check process environment, bench .env, and app .env files for a given configuration key."""
+	val = os.environ.get(key)
+	if val is not None and str(val).strip():
+		return str(val).strip()
+
+	candidates = []
+	try:
+		candidates.append(os.path.join(frappe.get_site_path(), "..", "..", ".env"))
+	except Exception:
+		pass
+	try:
+		candidates.append(os.path.join(frappe.get_app_path("lms"), "..", "..", ".env"))
+		candidates.append(os.path.join(frappe.get_app_path("lms"), ".env"))
+	except Exception:
+		pass
+
+	for env_path in candidates:
+		try:
+			abs_path = os.path.abspath(env_path)
+			if os.path.exists(abs_path):
+				with open(abs_path, "r", encoding="utf-8") as f:
+					for line in f:
+						line = line.strip()
+						if not line or line.startswith("#") or "=" not in line:
+							continue
+						k, v = line.split("=", 1)
+						if k.strip() == key:
+							v_clean = v.strip().strip("'\"")
+							if v_clean:
+								return v_clean
+		except Exception:
+			continue
+	return None
+
+
 def get_ai_settings() -> dict:
-	"""Retrieve comprehensive AI Provider settings from LMS Settings and site config."""
+	"""Retrieve comprehensive AI Provider settings from LMS Settings, site config, and .env."""
+	env_ollama_model = _read_env_value("OLLAMA_MODEL")
+	env_ollama_url = _read_env_value("OLLAMA_BASE_URL")
+	default_ollama = env_ollama_model or "qwen2.5:7b"
+
 	settings = {
 		"enable_ai_assessment": 1,
 		"provider": "Ollama",
-		"ollama_base_url": "http://localhost:11434",
-		"ollama_model": "llama3.2",
+		"ollama_base_url": env_ollama_url or "http://localhost:11434",
+		"ollama_model": default_ollama,
 		"openai_api_key": None,
 		"openai_model": "gpt-4o-mini",
 		"openai_base_url": "https://api.openai.com/v1",
@@ -238,7 +278,7 @@ def get_ai_settings() -> dict:
 		"claude_model": DEFAULT_CLAUDE_MODEL,
 		"claude_max_tokens": 4096,
 		"claude_temperature": 0.7,
-		"temperature": 0.7,
+		"temperature": 0.3,
 		"max_tokens": 4000,
 		"school_name": "Izensphere International School",
 		"default_generation_mode": "Chapter-Based",
@@ -250,9 +290,11 @@ def get_ai_settings() -> dict:
 			settings["enable_ai_assessment"] = cint(doc.enable_ai_assessment)
 		if doc.get("ai_provider"):
 			settings["provider"] = normalize_provider(doc.ai_provider) or "Ollama"
-		if doc.get("ollama_base_url"):
+		if doc.get("ollama_base_url") and not env_ollama_url:
 			settings["ollama_base_url"] = doc.ollama_base_url.strip().rstrip("/")
-		if doc.get("ollama_model"):
+		if env_ollama_model:
+			settings["ollama_model"] = env_ollama_model
+		elif doc.get("ollama_model"):
 			settings["ollama_model"] = doc.ollama_model.strip()
 		if doc.get("openai_model"):
 			settings["openai_model"] = doc.openai_model.strip()
@@ -427,7 +469,7 @@ def _test_ollama_connection(
 	api_key: str | None = None,
 ) -> dict:
 	ollama_url = (base_url or cfg.get("ollama_base_url") or "http://localhost:11434").rstrip("/")
-	ollama_model = model or cfg.get("ollama_model") or "llama3.2"
+	ollama_model = model or cfg.get("ollama_model") or "qwen2.5:7b"
 
 	try:
 		# Query Ollama tags endpoint
@@ -666,12 +708,13 @@ def _call_ollama_provider(
 	batch: str | None = None,
 	reference_doctype: str | None = None,
 	reference_name: str | None = None,
+	format_schema: dict | None = None,
 ) -> dict:
-	"""Provider adapter: Ollama (Free Local AI)."""
-	temp = temperature if temperature is not None else cfg.get("temperature", 0.7)
+	"""Provider adapter: Ollama (Free Local AI). Configured with num_ctx=8192, top_p=0.9, temp=0.3."""
+	temp = flt(temperature) if temperature is not None else flt(cfg.get("ollama_temperature", 0.3))
 	tokens_limit = max_tokens or cfg.get("max_tokens", 4000)
 	ollama_url = cfg.get("ollama_base_url", "http://localhost:11434").rstrip("/")
-	model_name = model or cfg.get("ollama_model", "llama3.2")
+	model_name = model or cfg.get("ollama_model", "qwen2.5:7b")
 
 	try:
 		payload = {
@@ -680,10 +723,12 @@ def _call_ollama_provider(
 				{"role": "system", "content": system_prompt},
 				{"role": "user", "content": user_prompt},
 			],
-			"format": "json",
+			"format": format_schema or "json",
 			"stream": False,
 			"options": {
 				"temperature": temp,
+				"top_p": 0.9,
+				"num_ctx": 8192,
 				"num_predict": tokens_limit,
 			},
 		}
@@ -1101,6 +1146,7 @@ def call_ai_service(
 	batch: str | None = None,
 	reference_doctype: str | None = None,
 	reference_name: str | None = None,
+	format_schema: dict | None = None,
 ) -> dict:
 	"""Provider-independent AI generation entrypoint supporting Ollama, OpenAI, and Claude (Anthropic).
 	Dispatches to the active configured provider and returns a standardized dictionary output.
@@ -1110,22 +1156,25 @@ def call_ai_service(
 
 	handler = PROVIDER_HANDLERS.get(active_provider)
 	if handler:
-		return handler(
-			cfg=cfg,
-			system_prompt=system_prompt,
-			user_prompt=user_prompt,
-			model=model,
-			temperature=temperature,
-			max_tokens=max_tokens,
-			generation_type=generation_type,
-			mode=mode,
-			course=course,
-			chapter=chapter,
-			lesson=lesson,
-			batch=batch,
-			reference_doctype=reference_doctype,
-			reference_name=reference_name,
-		)
+		kwargs = {
+			"cfg": cfg,
+			"system_prompt": system_prompt,
+			"user_prompt": user_prompt,
+			"model": model,
+			"temperature": temperature,
+			"max_tokens": max_tokens,
+			"generation_type": generation_type,
+			"mode": mode,
+			"course": course,
+			"chapter": chapter,
+			"lesson": lesson,
+			"batch": batch,
+			"reference_doctype": reference_doctype,
+			"reference_name": reference_name,
+		}
+		if active_provider == "Ollama":
+			kwargs["format_schema"] = format_schema
+		return handler(**kwargs)
 
 	# Fallback for unknown provider
 	return fallback_offline_engine(

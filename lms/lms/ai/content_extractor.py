@@ -479,6 +479,150 @@ def get_content_stats(text: str) -> dict:
 	}
 
 
+def _extract_topic_hint(text: str) -> str:
+	"""Extract topic title from markdown headers or opening sentence."""
+	lines = [l.strip() for l in text.splitlines() if l.strip()]
+	for line in lines:
+		if line.startswith("#"):
+			cleaned = line.lstrip("#").strip()
+			if len(cleaned) > 2:
+				return cleaned[:80]
+	if lines:
+		first_line = re.sub(r"[^\w\s-]", "", lines[0])
+		return first_line[:60].strip() or "Core Concept"
+	return "General Topic"
+
+
+def clean_educational_text(raw_text: str) -> str:
+	"""Preprocess educational text: strip HTML, remove page numbers, headers/footers,
+	broken line breaks, and excessive blank lines.
+	"""
+	if not raw_text:
+		return ""
+
+	# 1. Strip HTML tags and entities
+	text = clean_html(raw_text)
+
+	# 2. Reconnect hyphenated words split across line breaks (e.g., 'trans-\nport' -> 'transport')
+	text = re.sub(r"(\b[a-zA-Z]{2,})-\n\s*([a-zA-Z]{2,}\b)", r"\1\2", text)
+
+	# 3. Strip page numbers, page boundaries, and repeated header/footer markers
+	text = re.sub(
+		r"(?im)^\s*(page\s+\d+(\s+of\s+\d+)?|\d+\s+of\s+\d+|---+?\s*page\s*\d+\s*---+?|\[page\s*\d+\])\s*$",
+		"",
+		text,
+	)
+	text = re.sub(r"(?m)^\s*\d{1,4}\s*$", "", text)
+
+	# 4. Fix broken line breaks inside sentences (join lines that break mid-sentence)
+	lines = text.split("\n")
+	cleaned_lines = []
+	for line in lines:
+		stripped = line.strip()
+		if not stripped:
+			cleaned_lines.append("")
+			continue
+
+		is_structural = (
+			stripped.startswith(("#", "-", "*", ">", "|", "```"))
+			or bool(re.match(r"^\d+\.\s+", stripped))
+		)
+
+		if (
+			not is_structural
+			and cleaned_lines
+			and cleaned_lines[-1]
+			and not cleaned_lines[-1].endswith((".", "!", "?", ":", ";", "--"))
+			and not cleaned_lines[-1].startswith(("#", "|", "```"))
+		):
+			cleaned_lines[-1] += " " + stripped
+		else:
+			cleaned_lines.append(stripped)
+
+	text = "\n".join(cleaned_lines)
+
+	# 5. Normalize whitespace: reduce multi-spaces and limit newlines to max 2
+	text = re.sub(r"[ \t]+", " ", text)
+	text = re.sub(r"\n{3,}", "\n\n", text)
+	return text.strip()
+
+
+def chunk_educational_content(
+	text: str,
+	chunk_size_words: int = 750,
+	overlap_words: int = 100,
+) -> list[dict]:
+	"""Split educational text into coherent chunks of about 500-1000 words with small overlap.
+	Respects paragraph and sentence boundaries.
+	"""
+	clean = clean_educational_text(text)
+	if not clean:
+		return []
+
+	words = clean.split()
+	total_words = len(words)
+
+	if total_words <= 1000:
+		topic = _extract_topic_hint(clean)
+		return [{
+			"chunk_index": 0,
+			"total_chunks": 1,
+			"text": clean,
+			"word_count": total_words,
+			"topic": topic,
+		}]
+
+	paragraphs = [p.strip() for p in clean.split("\n\n") if p.strip()]
+	chunks = []
+	current_words = []
+	current_paras = []
+
+	for para in paragraphs:
+		p_words = para.split()
+		if len(p_words) > 1000:
+			sentences = re.split(r"(?<=[.!?])\s+", para)
+			for sent in sentences:
+				s_words = sent.split()
+				if len(current_words) + len(s_words) > chunk_size_words and current_words:
+					chunk_text = " ".join(current_words)
+					chunks.append(chunk_text)
+					overlap = current_words[-overlap_words:] if overlap_words > 0 else []
+					current_words = overlap + s_words
+				else:
+					current_words.extend(s_words)
+			continue
+
+		if len(current_words) + len(p_words) > chunk_size_words and current_words:
+			chunk_text = "\n\n".join(current_paras) if current_paras else " ".join(current_words)
+			chunks.append(chunk_text)
+			overlap = current_words[-overlap_words:] if overlap_words > 0 else []
+			current_words = overlap + p_words
+			current_paras = [" ".join(overlap), para] if overlap else [para]
+		else:
+			current_words.extend(p_words)
+			current_paras.append(para)
+
+	if current_paras or current_words:
+		remaining_text = "\n\n".join(current_paras) if current_paras else " ".join(current_words)
+		if chunks and len(remaining_text.split()) < 150:
+			chunks[-1] = chunks[-1] + "\n\n" + remaining_text
+		else:
+			chunks.append(remaining_text)
+
+	result = []
+	n_chunks = len(chunks)
+	for idx, ch in enumerate(chunks):
+		ch_text = ch.strip()
+		result.append({
+			"chunk_index": idx,
+			"total_chunks": n_chunks,
+			"text": ch_text,
+			"word_count": len(ch_text.split()),
+			"topic": _extract_topic_hint(ch_text),
+		})
+	return result
+
+
 def chunk_content(text: str, max_chunk_tokens: int = 3500, overlap_tokens: int = 200) -> list[str]:
 	"""Splits long educational texts by header or paragraph boundaries to fit LLM context limits."""
 	paragraphs = text.split("\n\n")
