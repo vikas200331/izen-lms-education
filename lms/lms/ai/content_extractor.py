@@ -84,15 +84,137 @@ def parse_editorjs_json(content: str | dict | None) -> str:
 
 
 def clean_html(raw_html: str) -> str:
-	"""Strip HTML tags while preserving text content."""
-	if not raw_html:
+	"""Convert rich HTML lesson content to clean structured Markdown.
+	Supports:
+	- Headings (h1..h6 -> # .. ######)
+	- Code blocks (pre/code -> ``` .. ```)
+	- Tables (table/tr/th/td -> markdown table)
+	- Definition lists (dl/dt/dd -> **Term**: Definition)
+	- Lists (ul/ol/li -> - / 1.)
+	- Strips scripts, styles, iframes, svgs, forms, navs
+	- Preserves bold, italic, and paragraphs
+	"""
+	if not raw_html or not isinstance(raw_html, str):
 		return ""
-	# Replace common break/paragraph tags with newlines
-	clean = re.sub(r"<(br|p|div)[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
-	clean = re.sub(r"<[^>]+>", "", clean)
-	# Decode common entities
-	clean = clean.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
-	return clean.strip()
+
+	if "<" not in raw_html:
+		return raw_html.strip()
+
+	try:
+		from bs4 import BeautifulSoup, Comment
+		soup = BeautifulSoup(raw_html, "html.parser")
+
+		# Remove irrelevant / non-educational elements
+		for tag in soup(["script", "style", "iframe", "svg", "form", "nav", "footer", "header", "noscript"]):
+			tag.decompose()
+		for comment in soup.find_all(text=lambda text: isinstance(text, Comment)):
+			comment.extract()
+
+		# Format Headings
+		for level in range(1, 7):
+			for h in soup.find_all(f"h{level}"):
+				h_text = h.get_text().strip()
+				if h_text:
+					h.replace_with(f"\n\n{'#' * level} {h_text}\n\n")
+				else:
+					h.decompose()
+
+		# Format Code Blocks
+		for pre in soup.find_all("pre"):
+			code_tag = pre.find("code")
+			lang = ""
+			if code_tag and code_tag.get("class"):
+				for cls in code_tag["class"]:
+					if cls.startswith("language-") or cls.startswith("lang-"):
+						lang = cls.split("-", 1)[1]
+						break
+			code_text = (code_tag or pre).get_text()
+			pre.replace_with(f"\n\n```{lang}\n{code_text}\n```\n\n")
+
+		# Format Tables
+		for table in soup.find_all("table"):
+			rows = table.find_all("tr")
+			md_rows = []
+			header_seen = False
+			for row in rows:
+				headers = row.find_all("th")
+				cells = row.find_all("td")
+				if headers:
+					header_texts = [clean_educational_text(h.get_text()) for h in headers]
+					md_rows.append("| " + " | ".join(header_texts) + " |")
+					md_rows.append("| " + " | ".join(["---"] * len(header_texts)) + " |")
+					header_seen = True
+				elif cells:
+					cell_texts = [clean_educational_text(c.get_text()) for c in cells]
+					if not header_seen and not md_rows:
+						md_rows.append("| " + " | ".join(cell_texts) + " |")
+						md_rows.append("| " + " | ".join(["---"] * len(cell_texts)) + " |")
+						header_seen = True
+					else:
+						md_rows.append("| " + " | ".join(cell_texts) + " |")
+			if md_rows:
+				table.replace_with("\n\n" + "\n".join(md_rows) + "\n\n")
+			else:
+				table.decompose()
+
+		# Format Definition Lists
+		for dl in soup.find_all("dl"):
+			dl_lines = []
+			for child in dl.children:
+				if child.name == "dt":
+					dl_lines.append(f"\n**{child.get_text().strip()}**:")
+				elif child.name == "dd":
+					dl_lines.append(f" {child.get_text().strip()}\n")
+			dl.replace_with("\n".join(dl_lines))
+
+		# Format Lists
+		for ol in soup.find_all("ol"):
+			for i, li in enumerate(ol.find_all("li", recursive=False), 1):
+				li.replace_with(f"\n{i}. {li.get_text().strip()}")
+		for ul in soup.find_all("ul"):
+			for li in ul.find_all("li", recursive=False):
+				li.replace_with(f"\n- {li.get_text().strip()}")
+
+		# Paragraphs & line breaks
+		for br in soup.find_all("br"):
+			br.replace_with("\n")
+		for p in soup.find_all("p"):
+			p.replace_with(f"\n\n{p.get_text().strip()}\n\n")
+
+		text = soup.get_text()
+		text = re.sub(r"\n{3,}", "\n\n", text).strip()
+		return text
+	except Exception:
+		clean = re.sub(r"<(br|p|div)[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
+		clean = re.sub(r"<[^>]+>", "", clean)
+		clean = clean.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
+		return clean.strip()
+
+
+def estimate_token_count(text: str) -> int:
+	"""Estimate token count for a text string (~3.5 chars / ~1.3 words per token)."""
+	if not text:
+		return 0
+	return int(max(len(text) / 3.5, len(text.split()) * 1.3))
+
+
+def check_context_capacity(
+	prompt: str,
+	num_ctx: int = 8192,
+	min_reserve_output: int = 500,
+) -> tuple[bool, int, str]:
+	"""Validate that the input prompt fits within the context window with reserved output buffer.
+	Returns (is_valid, estimated_tokens, error_message).
+	"""
+	est = estimate_token_count(prompt)
+	max_allowed = num_ctx - min_reserve_output
+	if est > max_allowed:
+		return (
+			False,
+			est,
+			f"Input prompt estimated at {est} tokens exceeds maximum context limit of {max_allowed} tokens (num_ctx: {num_ctx}, reserve: {min_reserve_output}). Content must be split or chunked.",
+		)
+	return True, est, ""
 
 
 SUPPORTED_EXTS = (".pdf", ".docx", ".pptx", ".ppt", ".txt", ".md")
@@ -192,8 +314,10 @@ def extract_lesson_content(lesson_name: str) -> dict:
 			text_sections.append(parsed)
 
 	# 2. Markdown Body
+	# 2. Markdown / HTML Body
 	if lesson.body and lesson.body.strip():
 		text_sections.append(lesson.body.strip())
+		text_sections.append(clean_html(lesson.body.strip()))
 
 	# 3. Instructor notes / instructor content (if purely educational)
 	if lesson.instructor_notes and lesson.instructor_notes.strip():
@@ -258,6 +382,8 @@ def extract_lesson_content(lesson_name: str) -> dict:
 
 	full_text = "\n\n".join(t for t in text_sections if t and t.strip()).strip()
 	stats = get_content_stats(full_text)
+	stats["estimated_tokens"] = estimate_token_count(full_text)
+	chunks = chunk_educational_content(full_text, target_words=800, overlap_words=100) if stats["word_count"] > 1000 else []
 
 	return {
 		"name": lesson.name,
@@ -267,6 +393,8 @@ def extract_lesson_content(lesson_name: str) -> dict:
 		"content": full_text,
 		"materials": extracted_materials,
 		"stats": stats,
+		"chunks": chunks,
+		"is_chunked": bool(chunks),
 		"insufficient": stats["is_insufficient"],
 		"warning": stats["warning"],
 	}

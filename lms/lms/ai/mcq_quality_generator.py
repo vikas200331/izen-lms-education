@@ -247,6 +247,7 @@ def validate_mcq_structure(
 	data: dict,
 	expected_count: int,
 	expected_difficulty: str | None = None,
+	existing_stems: list[str] | None = None,
 ) -> tuple[bool, list[str], dict]:
 	"""Separate Python structural validation checking:
 	- Response is valid JSON
@@ -258,7 +259,7 @@ def validate_mcq_structure(
 	- Correct answer is A, B, C, or D
 	- Explanation is present
 	- Difficulty is valid
-	- No duplicate question text
+	- No duplicate question text (within batch and across existing stems)
 	- Required metadata is present
 
 	Returns (is_valid, errors_list, normalized_data).
@@ -293,16 +294,27 @@ def validate_mcq_structure(
 			if term in q_lower:
 				errors.append(f"{q_prefix} contains prohibited prompt metadata contamination: '{term}'.")
 
-		# Check duplicate question stems
+		# Check duplicate question stems within batch
 		clean_stem = re.sub(r"[^\w\s]", "", q_lower).strip()
 		for prev_stem in seen_stems:
 			if clean_stem == prev_stem:
-				errors.append(f"{q_prefix} is an exact duplicate of a previously generated question.")
+				errors.append(f"{q_prefix} is an exact duplicate of a previously generated question in this batch.")
 				break
 			if fuzz and fuzz.ratio(clean_stem, prev_stem) >= 90:
-				errors.append(f"{q_prefix} is a near-duplicate (similarity >= 90%) of an earlier question.")
+				errors.append(f"{q_prefix} is a near-duplicate (similarity >= 90%) of an earlier question in this batch.")
 				break
 		seen_stems.append(clean_stem)
+
+		# Check duplicates against earlier batches
+		if existing_stems:
+			for ext_stem in existing_stems:
+				clean_ext = re.sub(r"[^\w\s]", "", str(ext_stem).lower()).strip()
+				if clean_stem == clean_ext:
+					errors.append(f"{q_prefix} is an exact duplicate of a question from an earlier batch.")
+					break
+				if fuzz and fuzz.ratio(clean_stem, clean_ext) >= 90:
+					errors.append(f"{q_prefix} is a near-duplicate of a question from an earlier batch.")
+					break
 
 		# Options check: exactly 4 options with keys A, B, C, D
 		raw_options = q.get("options")
@@ -403,6 +415,7 @@ def run_independent_quality_validation(
 	difficulty: str,
 	expected_count: int,
 	allow_ai_call: bool = True,
+	existing_stems: list[str] | None = None,
 ) -> dict:
 	"""Performs comprehensive independent quality validation:
 	A. Format Validation
@@ -467,6 +480,14 @@ def run_independent_quality_validation(
 				duplicates_found = True
 				break
 		seen_stems.append(clean_stem)
+
+		if existing_stems:
+			for ext_prev in existing_stems:
+				clean_ext = re.sub(r"[^\w\s]", "", str(ext_prev).lower()).strip()
+				if clean_stem == clean_ext or (fuzz and fuzz.ratio(clean_stem, clean_ext) >= 90):
+					q_issues.append("Duplicate or near-duplicate of a question from an earlier batch.")
+					duplicates_found = True
+					break
 
 		# 4. Content relevance and factual correctness according to lesson content
 		if content_lower:
@@ -556,10 +577,13 @@ def _call_ollama_quality_auditor(
 	difficulty: str,
 	expected_count: int,
 ) -> dict | None:
-	"""Invokes Ollama using independent quality auditor prompt at temperature 0.0."""
+	"""Invokes Ollama using independent quality auditor prompt at configured validation temperature (default 0.0)."""
 	cfg = get_ai_settings()
 	ollama_url = cfg.get("ollama_base_url", "http://localhost:11434").rstrip("/")
 	model_name = cfg.get("ollama_model", "llama3.2")
+	val_temp = flt(cfg.get("ollama_validation_temperature", 0.0))
+	num_ctx = cint(cfg.get("ollama_num_ctx", 8192))
+	req_timeout = flt(cfg.get("ollama_timeout", 120.0))
 
 	user_prompt = f"""Course Name: {course_name}
 Lesson Name: {lesson_name}
@@ -582,13 +606,13 @@ Generated Questions:
 		"format": "json",
 		"stream": False,
 		"options": {
-			"temperature": 0.0,
-			"num_ctx": 8192,
+			"temperature": val_temp,
+			"num_ctx": num_ctx,
 		},
 	}
 
 	try:
-		resp = requests.post(f"{ollama_url}/api/chat", json=payload, timeout=60.0)
+		resp = requests.post(f"{ollama_url}/api/chat", json=payload, timeout=req_timeout)
 		if resp.status_code == 200:
 			content_raw = resp.json().get("message", {}).get("content", "").strip()
 			return json.loads(content_raw)
@@ -608,9 +632,11 @@ def generate_offline_mcq_pool(
 	lesson_name: str,
 	difficulty: str,
 	num_questions: int,
+	start_index: int = 0,
 ) -> dict:
 	"""Generates high-fidelity academic MCQs directly from lesson sentences when Ollama is offline or in test mode.
 	Guarantees exact schema compliance, 4 options (A, B, C, D), correct letter answer, and zero metadata contamination.
+	Supports start_index to prevent duplication across multiple batches.
 	"""
 	clean_text = clean_educational_text(lesson_content)
 	raw_sents = re.split(r"(?<=[.!?])\s+", clean_text)
@@ -641,19 +667,30 @@ def generate_offline_mcq_pool(
 		"What specific technical property is associated with {concept}?",
 		"Why is {concept} essential according to the principles of {lesson_name}?",
 		"Which statement correctly summarizes the role of {concept} in this topic?",
+		"What is the primary function of {concept} as presented in {lesson_name}?",
+		"How is {concept} uniquely categorized within {lesson_name}?",
+		"Which key attribute distinguishes {concept} from other mechanisms?",
+		"What fundamental problem does {concept} solve in {lesson_name}?",
+		"How does {concept} impact workflow performance in {lesson_name}?",
+		"Which standard guideline governs the use of {concept}?",
+		"What key component interacts directly with {concept} in {lesson_name}?",
+		"How is the lifecycle of {concept} managed according to the text?",
+		"Which advantage is directly attributed to {concept} in this module?",
+		"What primary consideration applies when implementing {concept} in {lesson_name}?",
 	]
 
 	questions = []
 	for idx in range(num_questions):
-		s_main = sentences[idx % len(sentences)]
-		s_other1 = sentences[(idx + 1) % len(sentences)]
-		s_other2 = sentences[(idx + 2) % len(sentences)]
-		s_other3 = sentences[(idx + 3) % len(sentences)]
+		eff_idx = start_index + idx
+		s_main = sentences[eff_idx % len(sentences)]
+		s_other1 = sentences[(eff_idx + 1) % len(sentences)]
+		s_other2 = sentences[(eff_idx + 2) % len(sentences)]
+		s_other3 = sentences[(eff_idx + 3) % len(sentences)]
 
 		# Extract distinct concepts from the sentence
 		words = [w.strip(".,;:()[]\"'") for w in s_main.split() if len(w) > 3 and not is_metadata_or_config_line(w)]
 		key_words = [w for w in words if w[0].isupper() and w not in ["Which", "What", "When", "Where", "This", "That", "These", "Those"]]
-		concept = key_words[0] if key_words else (words[0] if words else f"Topic {idx + 1}")
+		concept = key_words[0] if key_words else (words[0] if words else f"Topic {eff_idx + 1}")
 
 		opt_a = s_main[:95].strip()
 		opt_b = s_other1[:95].strip()
@@ -669,7 +706,7 @@ def generate_offline_mcq_pool(
 				break
 
 		# Rotate correct answer between A, B, C, D
-		correct_letter = chr(65 + (idx % 4))
+		correct_letter = chr(65 + (eff_idx % 4))
 		# Arrange options so correct_letter has s_main
 		opts_map = {}
 		used_pool = [p for p in pool if p != opt_a]
@@ -679,11 +716,17 @@ def generate_offline_mcq_pool(
 			else:
 				opts_map[letter] = used_pool.pop(0) if used_pool else f"Alternative distractor statement {letter}."
 
-		pattern_template = STEM_PATTERNS[idx % len(STEM_PATTERNS)]
-		q_stem = pattern_template.format(concept=concept, lesson_name=lesson_name)
+		pattern_template = STEM_PATTERNS[eff_idx % len(STEM_PATTERNS)]
+		cycle = eff_idx // len(STEM_PATTERNS)
+		if cycle > 0:
+			prefixes = ["In terms of application, ", "Regarding detailed implementation, ", "From an operational perspective, ", "In practical usage, "]
+			prefix = prefixes[(cycle - 1) % len(prefixes)]
+			q_stem = prefix + pattern_template.format(concept=concept, lesson_name=lesson_name)
+		else:
+			q_stem = pattern_template.format(concept=concept, lesson_name=lesson_name)
 
 		questions.append({
-			"question_number": idx + 1,
+			"question_number": eff_idx + 1,
 			"question": q_stem,
 			"options": opts_map,
 			"correct_answer": correct_letter,
@@ -755,6 +798,9 @@ def generate_mcqs_with_validation_and_retry(
 	cfg = get_ai_settings()
 	ollama_url = cfg.get("ollama_base_url", "http://localhost:11434")
 	ollama_model = cfg.get("ollama_model", "llama3.2")
+	batch_size = cint(cfg.get("ollama_batch_size", 5)) or 5
+	max_retries = cint(cfg.get("ollama_max_retries", 2))
+	max_attempts = max_retries + 1  # e.g. 1 initial + 2 retries = 3 attempts
 
 	is_ollama_online, ollama_msg = check_ollama_availability(url=ollama_url, model=ollama_model)
 	if not is_ollama_online and not allow_offline_fallback:
@@ -765,51 +811,79 @@ def generate_mcqs_with_validation_and_retry(
 			"questions": [],
 		}
 
-	# 4. Retry Loop: Max 3 total attempts (Initial + 2 Retries)
-	max_attempts = 3
-	current_questions_data = None
-	quality_feedback = []
-	last_validation_report = None
-	attempt_history = []
+	# Calculate batch splits
+	# e.g., for num_q=12, batch_size=5 -> [5, 5, 2]
+	batches = []
+	remaining = num_q
+	while remaining > 0:
+		cur_batch = min(remaining, batch_size)
+		batches.append(cur_batch)
+		remaining -= cur_batch
 
-	for attempt in range(1, max_attempts + 1):
-		# Attempt 1: Generate; Attempts 2-3: Regenerate with feedback
-		if attempt == 1:
-			user_prompt = f"""Course Name: {course_title}
+	all_accumulated_questions = []
+	all_attempt_history = []
+	last_validation_report = None
+	total_prompt_tokens = 0
+	total_completion_tokens = 0
+	total_duration_sec = 0.0
+
+	for batch_idx, batch_count in enumerate(batches):
+		batch_num = batch_idx + 1
+		total_batches = len(batches)
+		existing_stems = [q.get("question", "") for q in all_accumulated_questions if q.get("question")]
+
+		current_questions_data = None
+		quality_feedback = []
+		batch_passed = False
+
+		for attempt in range(1, max_attempts + 1):
+			# Prompt construction with existing stems deduplication
+			existing_stems_instruction = ""
+			if existing_stems:
+				stems_list_str = "\n".join(f"- {s}" for s in existing_stems[-15:])
+				existing_stems_instruction = f"\nDO NOT repeat or duplicate any of the following previously generated questions:\n{stems_list_str}\n"
+
+			usage_meta = {}
+			if attempt == 1:
+				user_prompt = f"""Course Name: {course_title}
 Lesson Name: {lesson_title}
 
 Lesson Content:
-{clean_text[:5000]}
+{clean_text[:6000]}
 
-Required Number of Questions: {num_q}
+Required Number of Questions: {batch_count}
 Question Pattern: {pattern}
 Difficulty Level: {req_diff}
+Batch: {batch_num} of {total_batches}
+{existing_stems_instruction}
 """
-			if is_ollama_online:
-				raw_resp = _call_ollama_mcq(
-					system_prompt=MAIN_MCQ_SYSTEM_PROMPT,
-					user_prompt=user_prompt,
-					model=ollama_model,
-					temperature=0.2,
-				)
+				if is_ollama_online:
+					raw_resp, usage_meta = _call_ollama_mcq(
+						system_prompt=MAIN_MCQ_SYSTEM_PROMPT,
+						user_prompt=user_prompt,
+						model=ollama_model,
+					)
+				else:
+					raw_resp = generate_offline_mcq_pool(
+						lesson_content=clean_text,
+						course_name=course_title,
+						lesson_name=lesson_title,
+						difficulty=req_diff,
+						num_questions=batch_count,
+						start_index=len(all_accumulated_questions),
+					)
 			else:
-				raw_resp = generate_offline_mcq_pool(
-					lesson_content=clean_text,
-					course_name=course_title,
-					lesson_name=lesson_title,
-					difficulty=req_diff,
-					num_questions=num_q,
-				)
-		else:
-			# Regeneration Prompt (Section 7)
-			regen_prompt = f"""Course: {course_title}
+				# Regeneration Prompt with feedback
+				regen_prompt = f"""Course: {course_title}
 Lesson: {lesson_title}
 
 Original Lesson Content:
-{clean_text[:5000]}
+{clean_text[:6000]}
 
-Required Number of Questions: {num_q}
+Required Number of Questions: {batch_count}
 Difficulty: {req_diff}
+Batch: {batch_num} of {total_batches}
+{existing_stems_instruction}
 
 Previous Questions:
 {json.dumps(current_questions_data, indent=2)}
@@ -817,170 +891,242 @@ Previous Questions:
 Quality Audit Feedback:
 {json.dumps(quality_feedback, indent=2)}
 """
-			if is_ollama_online:
-				raw_resp = _call_ollama_mcq(
-					system_prompt=AUTOMATIC_REGENERATION_SYSTEM_PROMPT,
-					user_prompt=regen_prompt,
-					model=ollama_model,
-					temperature=0.2,
-				)
+				if is_ollama_online:
+					raw_resp, usage_meta = _call_ollama_mcq(
+						system_prompt=AUTOMATIC_REGENERATION_SYSTEM_PROMPT,
+						user_prompt=regen_prompt,
+						model=ollama_model,
+					)
+				else:
+					raw_resp = generate_offline_mcq_pool(
+						lesson_content=clean_text,
+						course_name=course_title,
+						lesson_name=lesson_title,
+						difficulty=req_diff,
+						num_questions=batch_count,
+						start_index=len(all_accumulated_questions),
+					)
+
+			# Accumulate usage tokens if present
+			if usage_meta:
+				total_prompt_tokens += usage_meta.get("prompt_tokens", 0)
+				total_completion_tokens += usage_meta.get("completion_tokens", 0)
+				total_duration_sec += usage_meta.get("total_duration_sec", 0.0)
+
+			# Inject test flaws if simulated
+			if force_flaw == "malformed_json" and attempt == 1:
+				raw_resp = "INVALID_JSON_CONTENT{{{{"
+			elif force_flaw == "incorrect_answer" and attempt == 1 and isinstance(raw_resp, dict):
+				if raw_resp.get("questions"):
+					raw_resp["questions"][0]["correct_answer"] = "X"
+			elif force_flaw == "duplicate_question" and attempt == 1 and isinstance(raw_resp, dict):
+				if len(raw_resp.get("questions", [])) >= 2:
+					raw_resp["questions"][1]["question"] = raw_resp["questions"][0]["question"]
+				elif existing_stems and len(raw_resp.get("questions", [])) >= 1:
+					raw_resp["questions"][0]["question"] = existing_stems[0]
+			elif force_flaw == "always_fail":
+				if isinstance(raw_resp, dict) and raw_resp.get("questions"):
+					raw_resp["questions"][0]["correct_answer"] = "Z"
+
+			# Step A: Python Structural Validation
+			if isinstance(raw_resp, str):
+				try:
+					parsed_resp = json.loads(raw_resp)
+				except Exception:
+					parsed_resp = None
 			else:
-				raw_resp = generate_offline_mcq_pool(
-					lesson_content=clean_text,
-					course_name=course_title,
-					lesson_name=lesson_title,
-					difficulty=req_diff,
-					num_questions=num_q,
-				)
+				parsed_resp = raw_resp
 
-		# Inject test flaws if simulated
-		if force_flaw == "malformed_json" and attempt == 1:
-			raw_resp = "INVALID_JSON_CONTENT{{{{"
-		elif force_flaw == "incorrect_answer" and attempt == 1 and isinstance(raw_resp, dict):
-			if raw_resp.get("questions"):
-				raw_resp["questions"][0]["correct_answer"] = "X"
-		elif force_flaw == "duplicate_question" and attempt == 1 and isinstance(raw_resp, dict):
-			if len(raw_resp.get("questions", [])) >= 2:
-				raw_resp["questions"][1]["question"] = raw_resp["questions"][0]["question"]
-		elif force_flaw == "always_fail":
-			if isinstance(raw_resp, dict) and raw_resp.get("questions"):
-				raw_resp["questions"][0]["correct_answer"] = "Z"
+			if not parsed_resp:
+				quality_feedback = ["Python Structural Validation Failed: Malformed JSON output."]
+				all_attempt_history.append({"batch": batch_num, "attempt": attempt, "status": "FAIL", "errors": quality_feedback})
+				if attempt == max_attempts:
+					break
+				continue
 
-		# Step A: Python Structural Validation (Section 9)
-		if isinstance(raw_resp, str):
-			try:
-				parsed_resp = json.loads(raw_resp)
-			except Exception:
-				parsed_resp = None
-		else:
-			parsed_resp = raw_resp
+			struct_valid, struct_errors, normalized_data = validate_mcq_structure(
+				data=parsed_resp,
+				expected_count=batch_count,
+				expected_difficulty=req_diff,
+				existing_stems=existing_stems,
+			)
+			current_questions_data = normalized_data
 
-		if not parsed_resp:
-			quality_feedback = ["Python Structural Validation Failed: Malformed JSON output."]
-			attempt_history.append({"attempt": attempt, "status": "FAIL", "errors": quality_feedback})
-			if attempt == max_attempts:
+			if not struct_valid:
+				quality_feedback = [f"Structural Error: {e}" for e in struct_errors]
+				all_attempt_history.append({"batch": batch_num, "attempt": attempt, "status": "FAIL", "errors": struct_errors})
+				if attempt == max_attempts:
+					break
+				continue
+
+			# Step B: Independent AI Quality Validation
+			val_report = run_independent_quality_validation(
+				questions_data=normalized_data,
+				lesson_content=clean_text,
+				course_name=course_title,
+				lesson_name=lesson_title,
+				difficulty=req_diff,
+				expected_count=batch_count,
+				existing_stems=existing_stems,
+				allow_ai_call=is_ollama_online,
+			)
+			last_validation_report = val_report
+
+			if val_report.get("quality_status") == "PASS":
+				batch_passed = True
+				all_accumulated_questions.extend(normalized_data["questions"])
+				all_attempt_history.append({
+					"batch": batch_num,
+					"attempt": attempt,
+					"status": "PASS",
+					"passed_questions": len(normalized_data["questions"]),
+				})
 				break
-			continue
+			else:
+				quality_feedback = val_report.get("failure_reasons", ["Questions failed quality audit."])
+				all_attempt_history.append({
+					"batch": batch_num,
+					"attempt": attempt,
+					"status": "FAIL",
+					"failure_reasons": quality_feedback,
+				})
 
-		struct_valid, struct_errors, normalized_data = validate_mcq_structure(
-			data=parsed_resp,
-			expected_count=num_q,
-			expected_difficulty=req_diff,
-		)
-		current_questions_data = normalized_data
+		if not batch_passed:
+			# Batch failed after max_attempts
+			all_reasons = []
+			for h in all_attempt_history:
+				all_reasons.extend(h.get("failure_reasons", []) or h.get("errors", []))
+			unique_reasons = list(dict.fromkeys(all_reasons))
 
-		if not struct_valid:
-			quality_feedback = [f"Structural Error: {e}" for e in struct_errors]
-			attempt_history.append({"attempt": attempt, "status": "FAIL", "errors": struct_errors})
-			if attempt == max_attempts:
-				break
-			continue
-
-		# Step B: Independent AI Quality Validation (Section 6)
-		val_report = run_independent_quality_validation(
-			questions_data=normalized_data,
-			lesson_content=clean_text,
-			course_name=course_title,
-			lesson_name=lesson_title,
-			difficulty=req_diff,
-			expected_count=num_q,
-			allow_ai_call=is_ollama_online,
-		)
-		last_validation_report = val_report
-
-		if val_report.get("quality_status") == "PASS":
-			# Audit log successful generation
 			_write_audit_log(
 				course=course_title,
 				lesson=lesson_title,
-				status="Success",
+				status="Failed",
 				model=ollama_model,
-				attempt=attempt,
+				attempt=max_attempts,
 				num_q=num_q,
-				passed=val_report.get("passed_questions", num_q),
-				failed=0,
-				reasons=[],
+				passed=len(all_accumulated_questions),
+				failed=num_q - len(all_accumulated_questions),
+				reasons=unique_reasons,
 			)
+
 			return {
-				"status": "success",
-				"attempt": attempt,
-				"total_attempts": attempt,
-				"attempt_history": attempt_history,
-				"course_name": course_title,
-				"lesson_name": lesson_title,
-				"difficulty": req_diff,
-				"total_questions": len(normalized_data["questions"]),
-				"questions": normalized_data["questions"],
-				"validation_report": val_report,
+				"status": "failed",
+				"attempt": max_attempts,
+				"total_attempts": max_attempts,
+				"attempt_history": all_attempt_history,
+				"message": f"Unable to generate questions meeting quality standards for batch {batch_num} of {len(batches)}.",
+				"failure_reasons": unique_reasons or ["Exceeded maximum allowed regeneration attempts without meeting quality criteria."],
+				"questions": [],
+				"validation_report": last_validation_report,
 			}
-		else:
-			quality_feedback = val_report.get("failure_reasons", ["Questions failed quality audit."])
-			attempt_history.append({
-				"attempt": attempt,
-				"status": "FAIL",
-				"failure_reasons": quality_feedback,
-			})
 
-	# If all 3 attempts failed
-	all_reasons = []
-	for h in attempt_history:
-		all_reasons.extend(h.get("failure_reasons", []) or h.get("errors", []))
-	unique_reasons = list(dict.fromkeys(all_reasons))
+	# Renumber questions sequentially 1 to num_q
+	for idx, q in enumerate(all_accumulated_questions, 1):
+		q["question_number"] = idx
 
+	# Audit log successful generation
 	_write_audit_log(
 		course=course_title,
 		lesson=lesson_title,
-		status="Failed",
+		status="Success",
 		model=ollama_model,
-		attempt=max_attempts,
+		attempt=len(all_attempt_history),
 		num_q=num_q,
-		passed=last_validation_report.get("passed_questions", 0) if last_validation_report else 0,
-		failed=num_q,
-		reasons=unique_reasons,
+		passed=len(all_accumulated_questions),
+		failed=0,
+		reasons=[],
 	)
 
 	return {
-		"status": "failed",
-		"attempt": max_attempts,
-		"total_attempts": max_attempts,
-		"attempt_history": attempt_history,
-		"message": "Unable to generate questions that satisfy the required quality standards. Please review the lesson content or try again.",
-		"failure_reasons": unique_reasons or ["Exceeded maximum allowed regeneration attempts (3) without meeting mandatory quality criteria."],
-		"questions": [],
-		"validation_report": last_validation_report,
+		"status": "success",
+		"attempt": 1,
+		"total_attempts": len(all_attempt_history),
+		"attempt_history": all_attempt_history,
+		"course_name": course_title,
+		"lesson_name": lesson_title,
+		"difficulty": req_diff,
+		"total_questions": len(all_accumulated_questions),
+		"questions": all_accumulated_questions,
+		"validation_report": last_validation_report or {"quality_status": "PASS"},
+		"batches_count": len(batches),
+		"batch_size": batch_size,
+		"total_prompt_tokens": total_prompt_tokens,
+		"total_completion_tokens": total_completion_tokens,
+		"total_duration_sec": round(total_duration_sec, 2),
 	}
 
 
 def _call_ollama_mcq(
 	system_prompt: str,
 	user_prompt: str,
-	model: str = "llama3.2",
-	temperature: float = 0.2,
-) -> dict | None:
-	"""Call Ollama /api/chat with timeout 300s."""
+	model: str | None = None,
+	temperature: float | None = None,
+	format_schema: dict | str = "json",
+) -> tuple[dict | None, dict]:
+	"""Call Ollama /api/chat with configurable parameters and return (data, usage_metadata)."""
 	cfg = get_ai_settings()
 	ollama_url = cfg.get("ollama_base_url", "http://localhost:11434").rstrip("/")
+	model_name = model or cfg.get("ollama_model", "llama3.2")
+	temp = flt(temperature) if temperature is not None else flt(cfg.get("ollama_mcq_temperature", 0.2))
+	ctx_window = cint(cfg.get("ollama_num_ctx", 8192))
+	num_pred = cint(cfg.get("ollama_num_predict", 6000))
+	top_p = flt(cfg.get("ollama_top_p", 0.85))
+	top_k = cint(cfg.get("ollama_top_k", 30))
+	rep_pen = flt(cfg.get("ollama_repeat_penalty", 1.1))
+	req_timeout = flt(cfg.get("ollama_timeout", 120.0))
+
+	full_prompt_text = f"{system_prompt or ''}\n{user_prompt or ''}"
+	est_prompt_tokens = int(max(len(full_prompt_text) / 3.5, len(full_prompt_text.split()) * 1.3))
+
+	min_reserve = 500
+	if est_prompt_tokens >= ctx_window - min_reserve:
+		err_msg = f"Context limit exceeded: prompt is ~{est_prompt_tokens} tokens, exceeding {ctx_window} tokens."
+		frappe.logger("ai_assessment").error(err_msg)
+		return None, {"error": err_msg, "context_limit_exceeded": True, "prompt_tokens": est_prompt_tokens}
+
+	avail_output = max(min_reserve, ctx_window - est_prompt_tokens)
+	effective_num_predict = min(num_pred, avail_output)
+
 	payload = {
-		"model": model,
+		"model": model_name,
 		"messages": [
 			{"role": "system", "content": system_prompt},
 			{"role": "user", "content": user_prompt},
 		],
-		"format": "json",
+		"format": format_schema or "json",
 		"stream": False,
 		"options": {
-			"temperature": temperature,
-			"num_ctx": 8192,
+			"temperature": temp,
+			"top_p": top_p,
+			"top_k": top_k,
+			"repeat_penalty": rep_pen,
+			"num_ctx": ctx_window,
+			"num_predict": effective_num_predict,
 		},
 	}
+	usage = {
+		"prompt_tokens": est_prompt_tokens,
+		"completion_tokens": 0,
+		"total_tokens": est_prompt_tokens,
+		"total_duration": 0,
+		"load_duration": 0,
+	}
 	try:
-		resp = requests.post(f"{ollama_url}/api/chat", json=payload, timeout=300.0)
+		resp = requests.post(f"{ollama_url}/api/chat", json=payload, timeout=req_timeout)
 		if resp.status_code == 200:
-			content = resp.json().get("message", {}).get("content", "").strip()
-			return json.loads(content)
+			resp_data = resp.json()
+			content = resp_data.get("message", {}).get("content", "").strip()
+			usage["prompt_tokens"] = resp_data.get("prompt_eval_count", est_prompt_tokens)
+			usage["completion_tokens"] = resp_data.get("eval_count", len(content.split()) * 2)
+			usage["total_tokens"] = usage["prompt_tokens"] + usage["completion_tokens"]
+			usage["total_duration"] = resp_data.get("total_duration", 0)
+			usage["load_duration"] = resp_data.get("load_duration", 0)
+			return json.loads(content), usage
 	except Exception as e:
 		frappe.logger("ai_assessment").warning(f"Ollama MCQ call failed: {e}")
-	return None
+		usage["error"] = str(e)
+	return None, usage
 
 
 # ==============================================================================

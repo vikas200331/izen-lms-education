@@ -97,6 +97,17 @@
 		"ai_provider",
 		"ollama_base_url",
 		"ollama_model",
+		"ollama_mcq_temperature",
+		"ollama_paper_temperature",
+		"ollama_validation_temperature",
+		"ollama_num_predict",
+		"ollama_num_ctx",
+		"ollama_top_p",
+		"ollama_top_k",
+		"ollama_repeat_penalty",
+		"ollama_batch_size",
+		"ollama_timeout",
+		"ollama_max_retries",
 		"openai_api_key",
 		"openai_model",
 		"openai_base_url",
@@ -628,6 +639,72 @@
 			"fieldtype": "Data",
 			"label": "Ollama Model",
 			"description": "e.g. llama3.2, llama3, qwen2.5, mistral"
+		},
+		{
+			"default": "0.2",
+			"fieldname": "ollama_mcq_temperature",
+			"fieldtype": "Float",
+			"label": "Ollama MCQ Generation Temperature"
+		},
+		{
+			"default": "0.2",
+			"fieldname": "ollama_paper_temperature",
+			"fieldtype": "Float",
+			"label": "Ollama Question Paper Temperature"
+		},
+		{
+			"default": "0.0",
+			"fieldname": "ollama_validation_temperature",
+			"fieldtype": "Float",
+			"label": "Ollama Quality Validation Temperature"
+		},
+		{
+			"default": "6000",
+			"fieldname": "ollama_num_predict",
+			"fieldtype": "Int",
+			"label": "Ollama Maximum Output Tokens (num_predict)"
+		},
+		{
+			"default": "8192",
+			"fieldname": "ollama_num_ctx",
+			"fieldtype": "Int",
+			"label": "Ollama Context Window (num_ctx)"
+		},
+		{
+			"default": "0.85",
+			"fieldname": "ollama_top_p",
+			"fieldtype": "Float",
+			"label": "Ollama Top P"
+		},
+		{
+			"default": "30",
+			"fieldname": "ollama_top_k",
+			"fieldtype": "Int",
+			"label": "Ollama Top K"
+		},
+		{
+			"default": "1.1",
+			"fieldname": "ollama_repeat_penalty",
+			"fieldtype": "Float",
+			"label": "Ollama Repeat Penalty"
+		},
+		{
+			"default": "5",
+			"fieldname": "ollama_batch_size",
+			"fieldtype": "Int",
+			"label": "Ollama Batch Size"
+		},
+		{
+			"default": "120",
+			"fieldname": "ollama_timeout",
+			"fieldtype": "Float",
+			"label": "Ollama Request Timeout (Seconds)"
+		},
+		{
+			"default": "2",
+			"fieldname": "ollama_max_retries",
+			"fieldtype": "Int",
+			"label": "Ollama Maximum Retries"
 		},
 		{
 			"fieldname": "openai_api_key",

@@ -181,23 +181,213 @@
 						</div>
 
 						<div>
-							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Model Name') }} *</label>
+							<div class="flex items-center justify-between mb-1">
+								<label class="block text-xs font-semibold text-ink-gray-7">{{ __('Model Name') }} *</label>
+								<div class="flex items-center gap-1">
+									<button
+										v-for="preset in ['llama3.2', 'qwen2.5:7b', 'llama3.1:8b']"
+										:key="preset"
+										type="button"
+										class="px-1.5 py-0.5 rounded text-[10px] border border-gray-200 hover:border-emerald-500 hover:text-emerald-700 dark:border-gray-700"
+										:class="form.ollama_model === preset ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold dark:bg-emerald-950/40' : ''"
+										@click="form.ollama_model = preset"
+									>
+										{{ preset }}
+									</button>
+								</div>
+							</div>
 							<input
 								type="text"
 								v-model="form.ollama_model"
 								placeholder="llama3.2"
 								class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-emerald-500 dark:bg-gray-800 dark:border-gray-700"
 							/>
-							<p class="text-[11px] text-ink-gray-5 mt-1">{{ __('Examples: llama3.2, llama3, qwen2.5, mistral') }}</p>
+							<p class="text-[11px] text-ink-gray-5 mt-1">{{ __('Presets: llama3.2 (fast 3B), qwen2.5:7b (strong multilingual), llama3.1:8b (complex tasks)') }}</p>
 						</div>
 					</div>
 
-					<!-- Connection Test Result Banner -->
+					<!-- Advanced Ollama Parameters & Token Configuration -->
+					<div class="rounded-lg border bg-surface-gray-1 p-3.5 space-y-3 dark:bg-gray-900/40">
+						<div class="flex items-center justify-between">
+							<span class="text-xs font-bold uppercase tracking-wider text-ink-gray-7 flex items-center gap-1.5">
+								<span class="lucide-sliders size-3.5 text-emerald-600"></span>
+								{{ __('Token & Hyperparameter Management') }}
+							</span>
+							<Badge theme="green" variant="subtle" size="sm">{{ __('Configurable Defaults') }}</Badge>
+						</div>
+
+						<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('MCQ Temp') }}</label>
+								<input
+									type="number"
+									step="0.05"
+									min="0.0"
+									max="1.0"
+									v-model.number="form.ollama_mcq_temperature"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Default: 0.2') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Paper Temp') }}</label>
+								<input
+									type="number"
+									step="0.05"
+									min="0.0"
+									max="1.0"
+									v-model.number="form.ollama_paper_temperature"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Default: 0.2') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Audit Temp') }}</label>
+								<input
+									type="number"
+									step="0.05"
+									min="0.0"
+									max="1.0"
+									v-model.number="form.ollama_validation_temperature"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Default: 0.0 (Strict)') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Batch Size') }}</label>
+								<input
+									type="number"
+									step="1"
+									min="1"
+									max="20"
+									v-model.number="form.ollama_batch_size"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Questions/call: 5') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Max Predict (Tokens)') }}</label>
+								<input
+									type="number"
+									step="500"
+									min="500"
+									v-model.number="form.ollama_num_predict"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('num_predict: 6000') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Context Window') }}</label>
+								<input
+									type="number"
+									step="1024"
+									min="2048"
+									v-model.number="form.ollama_num_ctx"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('num_ctx: 8192') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Top P') }}</label>
+								<input
+									type="number"
+									step="0.05"
+									min="0.1"
+									max="1.0"
+									v-model.number="form.ollama_top_p"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Default: 0.85') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Top K') }}</label>
+								<input
+									type="number"
+									step="5"
+									min="1"
+									max="100"
+									v-model.number="form.ollama_top_k"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Default: 30') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Repeat Penalty') }}</label>
+								<input
+									type="number"
+									step="0.05"
+									min="1.0"
+									max="2.0"
+									v-model.number="form.ollama_repeat_penalty"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Default: 1.1') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Timeout (s)') }}</label>
+								<input
+									type="number"
+									step="10"
+									min="10"
+									v-model.number="form.ollama_timeout"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Default: 120s') }}</span>
+							</div>
+
+							<div>
+								<label class="block font-semibold text-ink-gray-7 mb-1">{{ __('Max Retries') }}</label>
+								<input
+									type="number"
+									step="1"
+									min="0"
+									max="5"
+									v-model.number="form.ollama_max_retries"
+									class="w-full rounded border border-gray-300 px-2 py-1 dark:bg-gray-800 dark:border-gray-700"
+								/>
+								<span class="text-[10px] text-ink-gray-5">{{ __('Default: 2 (3 attempts)') }}</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- 5-Step Connection Test Result Banner -->
 					<div v-if="testResult && testResult.provider === 'Ollama'" class="rounded-lg p-3.5 text-xs border transition-all" :class="testResult.success ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'">
 						<div class="flex items-start gap-2.5">
 							<span :class="testResult.success ? 'lucide-check-circle text-emerald-600' : 'lucide-alert-circle text-rose-600'" class="size-4 shrink-0 mt-0.5"></span>
-							<div class="space-y-1">
-								<div class="font-bold">{{ testResult.message }}</div>
+							<div class="space-y-2 flex-1">
+								<div class="font-bold flex items-center justify-between">
+									<span>{{ testResult.message }}</span>
+									<span v-if="testResult.details && testResult.details.latency_ms" class="text-[11px] font-mono text-ink-gray-5">
+										{{ testResult.details.latency_ms }}ms
+									</span>
+								</div>
+
+								<!-- 5 Diagnostic Steps Breakdown -->
+								<div v-if="testResult.steps" class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1 border-t border-emerald-200/60 dark:border-emerald-800/60">
+									<div v-for="(val, stepKey) in testResult.steps" :key="stepKey" class="rounded bg-white/70 dark:bg-gray-800/70 p-2 border border-emerald-100 dark:border-emerald-900/40 text-[11px]">
+										<div class="font-semibold text-ink-gray-8 capitalize">{{ stepKey.replace(/_/g, ' ') }}</div>
+										<div class="text-[10px] text-ink-gray-6 truncate">{{ val }}</div>
+									</div>
+								</div>
+
+								<!-- Model Details -->
+								<div v-if="testResult.model_info" class="rounded bg-white/80 dark:bg-gray-800/80 p-2 border border-emerald-200/60 text-[11px] flex flex-wrap gap-x-4 gap-y-1">
+									<span v-if="testResult.model_info.parameter_size"><strong>{{ __('Params:') }}</strong> {{ testResult.model_info.parameter_size }}</span>
+									<span v-if="testResult.model_info.quantization_level"><strong>{{ __('Quant:') }}</strong> {{ testResult.model_info.quantization_level }}</span>
+									<span v-if="testResult.model_info.family"><strong>{{ __('Family:') }}</strong> {{ testResult.model_info.family }}</span>
+									<span v-if="testResult.model_info.context_length"><strong>{{ __('Context:') }}</strong> {{ testResult.model_info.context_length }}</span>
+									<span><strong>{{ __('Status:') }}</strong> {{ testResult.is_running ? __('Loaded in RAM/VRAM') : __('Available (Disk)') }}</span>
+								</div>
+
 								<div v-if="testResult.models && testResult.models.length" class="flex flex-wrap items-center gap-1.5 pt-1">
 									<span class="text-ink-gray-7 font-medium">{{ __('Detected Local Models:') }}</span>
 									<button
@@ -205,6 +395,7 @@
 										:key="m"
 										type="button"
 										class="px-2 py-0.5 rounded bg-white dark:bg-gray-800 border text-[11px] font-mono hover:border-emerald-500"
+										:class="form.ollama_model === m ? 'border-emerald-600 bg-emerald-50 text-emerald-800 font-bold' : ''"
 										@click="form.ollama_model = m"
 									>
 										{{ m }}
@@ -576,6 +767,17 @@ const form = reactive({
 	provider: 'Ollama',
 	ollama_base_url: 'http://localhost:11434',
 	ollama_model: 'llama3.2',
+	ollama_mcq_temperature: 0.2,
+	ollama_paper_temperature: 0.2,
+	ollama_validation_temperature: 0.0,
+	ollama_num_predict: 6000,
+	ollama_num_ctx: 8192,
+	ollama_top_p: 0.85,
+	ollama_top_k: 30,
+	ollama_repeat_penalty: 1.1,
+	ollama_batch_size: 5,
+	ollama_timeout: 120.0,
+	ollama_max_retries: 2,
 	openai_api_key: '',
 	openai_model: 'gpt-4o-mini',
 	openai_base_url: 'https://api.openai.com/v1',
@@ -649,6 +851,17 @@ async function loadConfig() {
 			form.provider = res.provider || 'Ollama'
 			form.ollama_base_url = res.ollama_base_url || 'http://localhost:11434'
 			form.ollama_model = res.ollama_model || 'llama3.2'
+			form.ollama_mcq_temperature = res.ollama_mcq_temperature ?? 0.2
+			form.ollama_paper_temperature = res.ollama_paper_temperature ?? 0.2
+			form.ollama_validation_temperature = res.ollama_validation_temperature ?? 0.0
+			form.ollama_num_predict = res.ollama_num_predict ?? 6000
+			form.ollama_num_ctx = res.ollama_num_ctx ?? 8192
+			form.ollama_top_p = res.ollama_top_p ?? 0.85
+			form.ollama_top_k = res.ollama_top_k ?? 30
+			form.ollama_repeat_penalty = res.ollama_repeat_penalty ?? 1.1
+			form.ollama_batch_size = res.ollama_batch_size ?? 5
+			form.ollama_timeout = res.ollama_timeout ?? 120.0
+			form.ollama_max_retries = res.ollama_max_retries ?? 2
 			form.openai_model = res.openai_model || 'gpt-4o-mini'
 			form.openai_base_url = res.openai_base_url || 'https://api.openai.com/v1'
 			form.claude_base_url = res.claude_base_url || 'https://api.anthropic.com'
@@ -762,6 +975,17 @@ async function saveSettings() {
 			provider: form.provider,
 			ollama_base_url: form.ollama_base_url,
 			ollama_model: form.ollama_model,
+			ollama_mcq_temperature: form.ollama_mcq_temperature,
+			ollama_paper_temperature: form.ollama_paper_temperature,
+			ollama_validation_temperature: form.ollama_validation_temperature,
+			ollama_num_predict: form.ollama_num_predict,
+			ollama_num_ctx: form.ollama_num_ctx,
+			ollama_top_p: form.ollama_top_p,
+			ollama_top_k: form.ollama_top_k,
+			ollama_repeat_penalty: form.ollama_repeat_penalty,
+			ollama_batch_size: form.ollama_batch_size,
+			ollama_timeout: form.ollama_timeout,
+			ollama_max_retries: form.ollama_max_retries,
 			openai_model: form.openai_model,
 			openai_base_url: form.openai_base_url,
 			claude_base_url: form.claude_base_url,

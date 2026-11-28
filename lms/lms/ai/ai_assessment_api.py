@@ -116,6 +116,17 @@ def api_get_ai_config():
 		"provider": active_provider,
 		"ollama_base_url": cfg.get("ollama_base_url", "http://localhost:11434"),
 		"ollama_model": cfg.get("ollama_model", "llama3.2"),
+		"ollama_mcq_temperature": cfg.get("ollama_mcq_temperature", 0.2),
+		"ollama_paper_temperature": cfg.get("ollama_paper_temperature", 0.2),
+		"ollama_validation_temperature": cfg.get("ollama_validation_temperature", 0.0),
+		"ollama_num_predict": cfg.get("ollama_num_predict", 6000),
+		"ollama_num_ctx": cfg.get("ollama_num_ctx", 8192),
+		"ollama_top_p": cfg.get("ollama_top_p", 0.85),
+		"ollama_top_k": cfg.get("ollama_top_k", 30),
+		"ollama_repeat_penalty": cfg.get("ollama_repeat_penalty", 1.1),
+		"ollama_batch_size": cfg.get("ollama_batch_size", 5),
+		"ollama_timeout": cfg.get("ollama_timeout", 120.0),
+		"ollama_max_retries": cfg.get("ollama_max_retries", 2),
 		"openai_model": cfg.get("openai_model", "gpt-4o-mini"),
 		"openai_base_url": cfg.get("openai_base_url", "https://api.openai.com/v1"),
 		"has_openai_key": bool(cfg.get("openai_api_key")),
@@ -174,6 +185,28 @@ def api_save_ai_settings(settings: str | dict | None = None, validate_credential
 		doc.ollama_base_url = str(settings["ollama_base_url"]).strip()
 	if "ollama_model" in settings and settings["ollama_model"] is not None:
 		doc.ollama_model = str(settings["ollama_model"]).strip()
+	if "ollama_mcq_temperature" in settings and settings["ollama_mcq_temperature"] is not None:
+		doc.ollama_mcq_temperature = flt(settings["ollama_mcq_temperature"])
+	if "ollama_paper_temperature" in settings and settings["ollama_paper_temperature"] is not None:
+		doc.ollama_paper_temperature = flt(settings["ollama_paper_temperature"])
+	if "ollama_validation_temperature" in settings and settings["ollama_validation_temperature"] is not None:
+		doc.ollama_validation_temperature = flt(settings["ollama_validation_temperature"])
+	if "ollama_num_predict" in settings and settings["ollama_num_predict"] is not None:
+		doc.ollama_num_predict = cint(settings["ollama_num_predict"])
+	if "ollama_num_ctx" in settings and settings["ollama_num_ctx"] is not None:
+		doc.ollama_num_ctx = cint(settings["ollama_num_ctx"])
+	if "ollama_top_p" in settings and settings["ollama_top_p"] is not None:
+		doc.ollama_top_p = flt(settings["ollama_top_p"])
+	if "ollama_top_k" in settings and settings["ollama_top_k"] is not None:
+		doc.ollama_top_k = cint(settings["ollama_top_k"])
+	if "ollama_repeat_penalty" in settings and settings["ollama_repeat_penalty"] is not None:
+		doc.ollama_repeat_penalty = flt(settings["ollama_repeat_penalty"])
+	if "ollama_batch_size" in settings and settings["ollama_batch_size"] is not None:
+		doc.ollama_batch_size = cint(settings["ollama_batch_size"])
+	if "ollama_timeout" in settings and settings["ollama_timeout"] is not None:
+		doc.ollama_timeout = flt(settings["ollama_timeout"])
+	if "ollama_max_retries" in settings and settings["ollama_max_retries"] is not None:
+		doc.ollama_max_retries = cint(settings["ollama_max_retries"])
 	if "openai_model" in settings and settings["openai_model"] is not None:
 		doc.openai_model = str(settings["openai_model"]).strip()
 	if "openai_base_url" in settings and settings["openai_base_url"] is not None:

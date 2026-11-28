@@ -43,12 +43,13 @@ router.beforeEach(async (to, from, next) => {
 	}
 
 	if (!isLoggedIn) {
-		if (to.name == 'Home') router.push({ name: 'Courses' })
-
 		await settings.promise
-		if (!settings.data.allow_guest_access) {
+		if (!settings.data?.allow_guest_access) {
 			window.location.href = '/login'
 			return
+		}
+		if (to.name == 'Home') {
+			return next({ name: 'Courses' })
 		}
 	}
 

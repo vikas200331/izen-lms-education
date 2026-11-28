@@ -304,14 +304,92 @@ GENERATION RULES:
 - For 5-mark and 4-mark questions, include an alternative internal choice question ('internal_choice_question').
 """
 
-	result = call_openai_json(
-		system_prompt=system_prompt,
-		user_prompt=user_prompt,
-		generation_type="Question Paper",
-		mode=mode,
-		course=course,
-		batch=batch,
-	)
+	# Section-by-section generation for enhanced reliability and marks compliance
+	call_per_section = len(sections_config) > 1
+
+	if call_per_section:
+		generated_sections = []
+		for sec_idx, sec in enumerate(sections_config):
+			sec_name = sec.get("name") or sec.get("section_name") or f"Section {chr(65 + sec_idx)}"
+			sec_title = sec.get("title") or sec_name
+			sec_type = sec.get("type") or sec.get("question_type") or "MCQ"
+			sec_count = max(1, cint(sec.get("count") or sec.get("questions_count") or 5))
+			sec_marks_each = max(1, cint(sec.get("marks_each") or sec.get("marks_per_question") or 1))
+			sec_total = cint(sec.get("total") or sec.get("total_marks") or (sec_count * sec_marks_each))
+
+			sec_prompt = f"""SYSTEM INSTRUCTIONS:
+You are an expert examination question paper setter. Generate ONLY {sec_name} ({sec_title}) for this curriculum examination paper.
+
+TASK CONFIGURATION:
+School Name: Izensphere International School
+Academic Year: {academic_year}
+Class: {class_level}
+Subject: {subject}
+{batch_line}Examination Type: {examination_type}
+Duration: {duration}
+Total Paper Marks: {total_target_marks}
+Section to Generate: {sec_name}
+Section Title: {sec_title}
+Question Type: {sec_type}
+Number of Questions: {sec_count}
+Marks per Question: {sec_marks_each}
+Total Marks for this Section: {sec_total}
+Target Difficulty: Easy {difficulty_distribution.get('easy', 30)}%, Medium {difficulty_distribution.get('medium', 40)}%, Hard {difficulty_distribution.get('hard', 30)}%
+Language: {language}
+
+SOURCE CONTENT:
+--- SOURCE CONTENT START ---
+{clean_content[:20000] if clean_content else combined_content[:20000]}
+--- SOURCE CONTENT END ---
+
+SECTION RULES:
+- Generate exactly {sec_count} questions of type {sec_type} for {sec_name}.
+- Each question carries {sec_marks_each} marks. Total marks for this section must equal {sec_total}.
+- Test actual educational concepts from the source content.
+- Do NOT generate questions about configuration, metadata, or instructions.
+"""
+			sec_res = call_openai_json(
+				system_prompt=system_prompt,
+				user_prompt=sec_prompt,
+				generation_type="Question Paper Section",
+				mode=mode,
+				course=course,
+				batch=batch,
+			)
+
+			# If the response returned full paper with all sections (e.g. in test mock or fallback engine), use it directly
+			if sec_res.get("sections") and len(sec_res["sections"]) > 1:
+				generated_sections = sec_res["sections"]
+				break
+
+			# Extract section data
+			if sec_res.get("sections"):
+				s_data = sec_res["sections"][0]
+			else:
+				s_data = sec_res
+
+			questions_list = s_data.get("questions", [])
+			generated_sections.append({
+				"section_name": sec_name,
+				"name": sec_name,
+				"title": sec_title,
+				"question_type": sec_type,
+				"marks_per_question": sec_marks_each,
+				"questions_count": len(questions_list) or sec_count,
+				"total_marks": sum(cint(q.get("marks", sec_marks_each)) for q in questions_list) or sec_total,
+				"instructions": s_data.get("instructions") or f"Answer all questions in this section ({sec_marks_each} mark(s) each).",
+				"questions": questions_list,
+			})
+		result = {"sections": generated_sections}
+	else:
+		result = call_openai_json(
+			system_prompt=system_prompt,
+			user_prompt=user_prompt,
+			generation_type="Question Paper",
+			mode=mode,
+			course=course,
+			batch=batch,
+		)
 
 	# Fetch school settings
 	school_name = "Izensphere International School"

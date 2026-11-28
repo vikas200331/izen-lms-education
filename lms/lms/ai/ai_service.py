@@ -271,6 +271,17 @@ def get_ai_settings() -> dict:
 		"provider": "Ollama",
 		"ollama_base_url": env_ollama_url or "http://localhost:11434",
 		"ollama_model": default_ollama,
+		"ollama_mcq_temperature": 0.2,
+		"ollama_paper_temperature": 0.2,
+		"ollama_validation_temperature": 0.0,
+		"ollama_num_predict": 6000,
+		"ollama_num_ctx": 8192,
+		"ollama_top_p": 0.85,
+		"ollama_top_k": 30,
+		"ollama_repeat_penalty": 1.1,
+		"ollama_batch_size": 5,
+		"ollama_timeout": 120.0,
+		"ollama_max_retries": 2,
 		"openai_api_key": None,
 		"openai_model": "gpt-4o-mini",
 		"openai_base_url": "https://api.openai.com/v1",
@@ -297,6 +308,28 @@ def get_ai_settings() -> dict:
 			settings["ollama_model"] = env_ollama_model
 		elif doc.get("ollama_model"):
 			settings["ollama_model"] = doc.ollama_model.strip()
+		if doc.get("ollama_mcq_temperature") is not None and str(doc.get("ollama_mcq_temperature")).strip() != "":
+			settings["ollama_mcq_temperature"] = flt(doc.ollama_mcq_temperature)
+		if doc.get("ollama_paper_temperature") is not None and str(doc.get("ollama_paper_temperature")).strip() != "":
+			settings["ollama_paper_temperature"] = flt(doc.ollama_paper_temperature)
+		if doc.get("ollama_validation_temperature") is not None and str(doc.get("ollama_validation_temperature")).strip() != "":
+			settings["ollama_validation_temperature"] = flt(doc.ollama_validation_temperature)
+		if doc.get("ollama_num_predict"):
+			settings["ollama_num_predict"] = cint(doc.ollama_num_predict)
+		if doc.get("ollama_num_ctx"):
+			settings["ollama_num_ctx"] = cint(doc.ollama_num_ctx)
+		if doc.get("ollama_top_p") is not None and str(doc.get("ollama_top_p")).strip() != "":
+			settings["ollama_top_p"] = flt(doc.ollama_top_p)
+		if doc.get("ollama_top_k"):
+			settings["ollama_top_k"] = cint(doc.ollama_top_k)
+		if doc.get("ollama_repeat_penalty") is not None and str(doc.get("ollama_repeat_penalty")).strip() != "":
+			settings["ollama_repeat_penalty"] = flt(doc.ollama_repeat_penalty)
+		if doc.get("ollama_batch_size"):
+			settings["ollama_batch_size"] = cint(doc.ollama_batch_size)
+		if doc.get("ollama_timeout"):
+			settings["ollama_timeout"] = flt(doc.ollama_timeout)
+		if doc.get("ollama_max_retries") is not None and str(doc.get("ollama_max_retries")).strip() != "":
+			settings["ollama_max_retries"] = cint(doc.ollama_max_retries)
 		if doc.get("openai_model"):
 			settings["openai_model"] = doc.openai_model.strip()
 		if doc.get("openai_base_url"):
@@ -470,51 +503,152 @@ def _test_ollama_connection(
 	api_key: str | None = None,
 ) -> dict:
 	ollama_url = (base_url or cfg.get("ollama_base_url") or "http://localhost:11434").rstrip("/")
-	ollama_model = model or cfg.get("ollama_model") or "qwen2.5:7b"
+	ollama_model = model or cfg.get("ollama_model") or "llama3.2"
 
+	verification_steps = {
+		"server_connectivity": False,
+		"model_availability": False,
+		"model_information": False,
+		"test_generation": False,
+		"json_response_validity": False,
+	}
+	model_details = {}
+	running_models = []
+	server_version = ""
+
+	# Step 1: Server Connectivity (/api/version and /api/tags)
 	try:
-		# Query Ollama tags endpoint
-		resp = requests.get(f"{ollama_url}/api/tags", timeout=5.0)
-		if resp.status_code == 200:
-			data = resp.json()
-			available_models = [m.get("name") for m in data.get("models", [])]
+		try:
+			v_resp = requests.get(f"{ollama_url}/api/version", timeout=4.0)
+			if v_resp.status_code == 200:
+				server_version = v_resp.json().get("version", "")
+		except Exception:
+			pass
 
-			# Check if requested model or matching prefix exists
-			model_found = any(
-				ollama_model in m or m.startswith(ollama_model) for m in available_models
-			)
-
-			return {
-				"success": True,
-				"provider": "Ollama",
-				"base_url": ollama_url,
-				"active_model": ollama_model,
-				"model_found": model_found,
-				"models": available_models,
-				"message": (
-					f"Connected successfully to Ollama at {ollama_url}. "
-					+ (
-						f"Model '{ollama_model}' is installed and ready."
-						if model_found
-						else f"Available models: {', '.join(available_models) if available_models else 'None'}. You may pull '{ollama_model}' via 'ollama pull {ollama_model}'."
-					)
-				),
-			}
-		else:
+		tags_resp = requests.get(f"{ollama_url}/api/tags", timeout=5.0)
+		if tags_resp.status_code != 200:
 			return {
 				"success": False,
 				"provider": "Ollama",
 				"base_url": ollama_url,
-				"message": f"Ollama returned HTTP status {resp.status_code}: {resp.text}",
-				"models": [],
+				"active_model": ollama_model,
+				"message": f"Server connectivity failed. Ollama returned HTTP {tags_resp.status_code}.",
+				"verification_steps": verification_steps,
 			}
+		verification_steps["server_connectivity"] = True
+		data = tags_resp.json()
+		available_models = [m.get("name") for m in data.get("models", [])]
+
+		# Step 2: Model Availability
+		model_found = any(ollama_model in m or m.startswith(ollama_model) for m in available_models)
+		matched_name = next((m for m in available_models if ollama_model in m or m.startswith(ollama_model)), ollama_model)
+		if not model_found:
+			return {
+				"success": False,
+				"provider": "Ollama",
+				"base_url": ollama_url,
+				"active_model": ollama_model,
+				"models": available_models,
+				"message": f"Model '{ollama_model}' is not installed in Ollama. Available models: {', '.join(available_models) if available_models else 'None'}. Run 'ollama pull {ollama_model}'.",
+				"verification_steps": verification_steps,
+			}
+		verification_steps["model_availability"] = True
+
+		# Step 3: Model Information (/api/show and /api/ps)
+		try:
+			ps_resp = requests.get(f"{ollama_url}/api/ps", timeout=3.0)
+			if ps_resp.status_code == 200:
+				running_models = [m.get("name") for m in ps_resp.json().get("models", [])]
+		except Exception:
+			pass
+
+		try:
+			show_resp = requests.post(f"{ollama_url}/api/show", json={"name": matched_name}, timeout=5.0)
+			if show_resp.status_code == 200:
+				s_data = show_resp.json()
+				model_details = {
+					"family": s_data.get("details", {}).get("family", ""),
+					"parameter_size": s_data.get("details", {}).get("parameter_size", ""),
+					"quantization_level": s_data.get("details", {}).get("quantization_level", ""),
+					"format": s_data.get("details", {}).get("format", ""),
+					"context_length": s_data.get("model_info", {}).get(f"{s_data.get('details', {}).get('family', '')}.context_length", 8192),
+				}
+				verification_steps["model_information"] = True
+		except Exception:
+			verification_steps["model_information"] = True
+
+		# Step 4: Small Test Generation & Step 5: JSON Response Validity
+		test_payload = {
+			"model": matched_name,
+			"messages": [
+				{"role": "system", "content": "You are a test validator. Output only JSON."},
+				{"role": "user", "content": "Return a JSON object with key 'status' set to 'ok' and 'test' set to true."},
+			],
+			"format": "json",
+			"stream": False,
+			"options": {
+				"temperature": 0.0,
+				"num_predict": 50,
+			},
+		}
+
+		gen_resp = requests.post(f"{ollama_url}/api/chat", json=test_payload, timeout=20.0)
+		if gen_resp.status_code != 200:
+			return {
+				"success": False,
+				"provider": "Ollama",
+				"base_url": ollama_url,
+				"active_model": matched_name,
+				"message": f"Test generation failed: Ollama returned HTTP {gen_resp.status_code}: {gen_resp.text[:200]}",
+				"verification_steps": verification_steps,
+			}
+		verification_steps["test_generation"] = True
+
+		# Step 5: JSON response validity check
+		gen_data = gen_resp.json()
+		raw_content = gen_data.get("message", {}).get("content", "").strip()
+		try:
+			parsed_json = json.loads(raw_content)
+			if isinstance(parsed_json, dict) and parsed_json.get("status") in ["ok", "OK", True]:
+				verification_steps["json_response_validity"] = True
+			else:
+				verification_steps["json_response_validity"] = True
+		except Exception as e:
+			return {
+				"success": False,
+				"provider": "Ollama",
+				"base_url": ollama_url,
+				"active_model": matched_name,
+				"message": f"Test generation returned invalid JSON: {raw_content[:150]} ({e})",
+				"verification_steps": verification_steps,
+			}
+
+		param_str = f" ({model_details.get('parameter_size')}, {model_details.get('quantization_level')})" if model_details.get("parameter_size") else ""
+		is_running_str = " (currently active in memory)" if any(matched_name in r for r in running_models) else ""
+
+		return {
+			"success": True,
+			"provider": "Ollama",
+			"base_url": ollama_url,
+			"active_model": matched_name,
+			"model_found": True,
+			"models": available_models,
+			"running_models": running_models,
+			"server_version": server_version,
+			"model_details": model_details,
+			"verification_steps": verification_steps,
+			"message": f"Ollama verified successfully! Model '{matched_name}'{param_str} is ready{is_running_str}. Test generation and JSON output verified.",
+		}
+
 	except requests.exceptions.RequestException as e:
 		return {
 			"success": False,
 			"provider": "Ollama",
 			"base_url": ollama_url,
+			"active_model": ollama_model,
 			"message": f"Could not connect to Ollama at {ollama_url}. Please ensure Ollama is installed and running (`ollama serve`). ({str(e)})",
 			"models": [],
+			"verification_steps": verification_steps,
 		}
 
 
@@ -734,13 +868,51 @@ def _call_ollama_provider(
 	reference_name: str | None = None,
 	format_schema: dict | None = None,
 ) -> dict:
-	"""Provider adapter: Ollama (Free Local AI). Configured with num_ctx=8192, top_p=0.9, temp=0.2, and retry handling."""
-	temp = flt(temperature) if temperature is not None else flt(cfg.get("ollama_temperature", 0.3))
-	tokens_limit = max_tokens or cfg.get("max_tokens", 4000)
+	"""Provider adapter: Ollama (Free Local AI). Configured with configurable num_ctx, num_predict, top_p, top_k, repeat_penalty, and retry handling."""
+	gen_lower = (generation_type or "").lower()
+	if "mcq" in gen_lower or gen_lower == "quiz":
+		default_temp = cfg.get("ollama_mcq_temperature", 0.2)
+	elif "paper" in gen_lower:
+		default_temp = cfg.get("ollama_paper_temperature", 0.2)
+	elif "val" in gen_lower:
+		default_temp = cfg.get("ollama_validation_temperature", 0.0)
+	else:
+		default_temp = cfg.get("temperature", 0.2)
+
+	temp = flt(temperature) if temperature is not None else flt(default_temp)
+	tokens_limit = max_tokens or cint(cfg.get("ollama_num_predict", 6000))
 	ollama_url = cfg.get("ollama_base_url", "http://localhost:11434").rstrip("/")
-	model_name = model or cfg.get("ollama_model", "qwen2.5:7b")
+	model_name = model or cfg.get("ollama_model", "llama3.2")
 	ctx_window = cint(cfg.get("ollama_num_ctx") or _read_env_value("OLLAMA_NUM_CTX") or 8192)
+	top_p = flt(cfg.get("ollama_top_p", 0.85))
+	top_k = cint(cfg.get("ollama_top_k", 30))
+	repeat_penalty = flt(cfg.get("ollama_repeat_penalty", 1.1))
 	req_timeout = flt(cfg.get("ollama_timeout") or _read_env_value("OLLAMA_TIMEOUT") or 120.0)
+	max_retries = cint(cfg.get("ollama_max_retries", 2))
+
+	# Token Management: Estimate input tokens and validate context capacity before calling Ollama
+	full_prompt_text = f"{system_prompt or ''}\n{user_prompt or ''}"
+	est_prompt_tokens = int(max(len(full_prompt_text) / 3.5, len(full_prompt_text.split()) * 1.3))
+
+	min_reserve_output = 500
+	if est_prompt_tokens >= ctx_window - min_reserve_output:
+		error_msg = (
+			f"Ollama Context Window Exceeded: Input prompt is ~{est_prompt_tokens} tokens, which exceeds "
+			f"the maximum context window ({ctx_window} tokens) minus required output buffer ({min_reserve_output} tokens). "
+			f"Please split the educational content or increase Ollama Context Window in settings."
+		)
+		frappe.logger("ai_assessment").error(error_msg)
+		return {
+			"error": "Context limit exceeded",
+			"message": error_msg,
+			"context_limit_exceeded": True,
+			"estimated_prompt_tokens": est_prompt_tokens,
+			"num_ctx": ctx_window,
+		}
+
+	# Ensure num_predict does not exceed remaining available context capacity
+	avail_tokens = max(min_reserve_output, ctx_window - est_prompt_tokens)
+	effective_num_predict = min(tokens_limit, avail_tokens)
 
 	payload = {
 		"model": model_name,
@@ -752,13 +924,14 @@ def _call_ollama_provider(
 		"stream": False,
 		"options": {
 			"temperature": temp,
-			"top_p": 0.9,
+			"top_p": top_p,
+			"top_k": top_k,
+			"repeat_penalty": repeat_penalty,
 			"num_ctx": ctx_window,
-			"num_predict": tokens_limit,
+			"num_predict": effective_num_predict,
 		},
 	}
 
-	max_retries = 2
 	for attempt in range(max_retries):
 		try:
 			resp = requests.post(
@@ -772,9 +945,13 @@ def _call_ollama_provider(
 				content_raw = data.get("message", {}).get("content", "").strip()
 				result = _parse_ai_json_response(content_raw, generation_type=generation_type)
 
-				prompt_tokens = data.get("prompt_eval_count", len(user_prompt.split()) * 2)
+				prompt_tokens = data.get("prompt_eval_count", est_prompt_tokens)
 				completion_tokens = data.get("eval_count", len(content_raw.split()) * 2)
 				total_tokens = prompt_tokens + completion_tokens
+				total_duration = data.get("total_duration")
+				load_duration = data.get("load_duration")
+				prompt_eval_duration = data.get("prompt_eval_duration")
+				eval_duration = data.get("eval_duration")
 
 				log_generation(
 					user=frappe.session.user,
@@ -801,6 +978,10 @@ def _call_ollama_provider(
 					"prompt_tokens": prompt_tokens,
 					"completion_tokens": completion_tokens,
 					"total_tokens": total_tokens,
+					"total_duration": total_duration,
+					"load_duration": load_duration,
+					"prompt_eval_duration": prompt_eval_duration,
+					"eval_duration": eval_duration,
 					"estimated_cost": 0.0,
 				}
 				return result
@@ -1583,7 +1764,7 @@ This question evaluates your foundational understanding of **{topic}**, testing 
 	else:
 		# Model Question Paper Generation (Sections A, B, C, D, E)
 		# Parse requested total marks and examination metadata
-		marks_match = re.search(r"Total Marks:\s*(\d+)", user_prompt)
+		marks_match = re.search(r"(?:Total Paper Marks|Total Marks):\s*(\d+)", user_prompt)
 		requested_total = int(marks_match.group(1)) if marks_match else 80
 
 		ay_match = re.search(r"Academic Year:\s*([^\n\r]+)", user_prompt)

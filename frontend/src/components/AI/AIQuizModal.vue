@@ -44,14 +44,20 @@
 						v-if="loading"
 						class="rounded-xl border border-violet-200 bg-violet-50/70 p-4 dark:bg-violet-950/30 dark:border-violet-800 space-y-3"
 					>
-						<div class="flex items-center justify-between">
+						<div class="flex items-center justify-between flex-wrap gap-2">
 							<div class="flex items-center gap-2">
 								<span class="lucide-sparkles size-4 text-violet-600 animate-spin"></span>
 								<span class="font-bold text-sm text-violet-950 dark:text-violet-100">{{ __('AI MCQ Generation with Ollama 3.2') }}</span>
+								<span v-if="batchInfo.total > 1" class="text-xs px-2 py-0.5 rounded-full bg-violet-200 text-violet-800 font-medium">
+									{{ __('Batch {0} of {1}').format(batchInfo.current, batchInfo.total) }}
+								</span>
 							</div>
-							<Badge theme="violet" variant="solid" size="sm">
-								{{ __('Generation Attempt: {0} of 3').format(generationAttempt) }}
-							</Badge>
+							<div class="flex items-center gap-2 text-xs">
+								<span class="text-ink-gray-6 font-mono">{{ elapsedSeconds }}s</span>
+								<Badge theme="violet" variant="solid" size="sm">
+									{{ __('Attempt: {0} of 3').format(generationAttempt) }}
+								</Badge>
+							</div>
 						</div>
 						<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
 							<div
@@ -65,6 +71,21 @@
 								<span v-else class="lucide-circle size-3.5 text-gray-300 dark:text-gray-600">&bull;</span>
 								<span>{{ stg }}</span>
 							</div>
+						</div>
+					</div>
+
+					<!-- Error State Banner (Context Limits / Timeout / Content Missing) -->
+					<div
+						v-if="generationError"
+						class="rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs dark:bg-rose-950/30 dark:border-rose-800 space-y-2"
+					>
+						<div class="flex items-center gap-2 text-rose-900 dark:text-rose-200 font-bold">
+							<span class="lucide-alert-octagon size-4 text-rose-600"></span>
+							<span>{{ generationError.title || __('Generation Error') }}</span>
+						</div>
+						<p class="text-rose-800 dark:text-rose-300 leading-relaxed">{{ generationError.message }}</p>
+						<div v-if="generationError.details" class="font-mono text-[11px] bg-rose-100/70 p-2 rounded text-rose-900 dark:bg-rose-900/50 dark:text-rose-100">
+							{{ generationError.details }}
 						</div>
 					</div>
 					<!-- Generation Mode Banner -->
@@ -570,6 +591,9 @@ const generationStages = [
 ]
 const contentStats = ref(null)
 const generationUsage = ref(null)
+const batchInfo = ref({ current: 1, total: 1 })
+const generationError = ref(null)
+const elapsedSeconds = ref(0)
 
 const coursesList = ref([])
 const chaptersList = ref([])
@@ -737,8 +761,15 @@ async function handleGenerate() {
 	}
 
 	loading.value = true
+	generationError.value = null
 	generationAttempt.value = 1
 	currentStageIdx.value = 0
+	elapsedSeconds.value = 0
+	batchInfo.value = { current: 1, total: Math.max(1, Math.ceil((form.num_questions || 5) / 5)) }
+
+	const timerInterval = setInterval(() => {
+		elapsedSeconds.value++
+	}, 1000)
 
 	const stageInterval = setInterval(() => {
 		if (currentStageIdx.value < generationStages.length - 1) {
@@ -762,17 +793,38 @@ async function handleGenerate() {
 			if (res && res.status === 'success') {
 				generatedQuestions.value = res.questions
 				generationAttempt.value = res.attempt || 1
+				if (res.batches_count) {
+					batchInfo.value = { current: res.batches_count, total: res.batches_count }
+				}
+				generationUsage.value = {
+					total_tokens: (res.total_prompt_tokens || 0) + (res.total_completion_tokens || 0),
+					prompt_tokens: res.total_prompt_tokens || 0,
+					completion_tokens: res.total_completion_tokens || 0,
+					estimated_cost: 0,
+				}
 				step.value = 2
-				toast.success(__('Generated {0} quality-verified MCQs on attempt {1}!').format(res.total_questions || res.questions.length, res.attempt || 1))
+				toast.success(__('Generated {0} quality-verified MCQs across {1} batch(es)!').format(res.total_questions || res.questions.length, res.batches_count || 1))
 			} else if (res && res.status === 'failed') {
 				const errMsg = res.message || __('Quality validation failed after maximum retries.')
-				toast.error(errMsg)
-				if (res.failure_reasons && res.failure_reasons.length) {
-					toast.warning(__('Audit Issues: {0}').format(res.failure_reasons.slice(0, 2).join('; ')))
+				generationError.value = {
+					title: __('MCQ Generation Quality Standards Not Met'),
+					message: errMsg,
+					details: (res.failure_reasons || []).join(' | '),
 				}
+				toast.error(errMsg)
 			} else if (res && res.status === 'error') {
+				const isContext = res.error_type === 'context_limit_exceeded' || (res.message && res.message.includes('Context limit'))
+				generationError.value = {
+					title: isContext ? __('Context Window Limit Exceeded') : __('Generation Error'),
+					message: res.message || __('Error generating questions.'),
+					details: res.error_type || '',
+				}
 				toast.error(res.message || __('Error generating questions.'))
 			} else {
+				generationError.value = {
+					title: __('Generation Failed'),
+					message: __('Failed to generate valid questions.'),
+				}
 				toast.error(__('Failed to generate valid questions.'))
 			}
 		} else {
@@ -800,12 +852,22 @@ async function handleGenerate() {
 					toast.warning(res.warning)
 				}
 			} else {
+				generationError.value = {
+					title: __('Generation Failed'),
+					message: __('Failed to generate questions.'),
+				}
 				toast.error(__('Failed to generate questions.'))
 			}
 		}
 	} catch (e) {
+		const isTimeout = String(e.message || e).includes('timeout') || String(e.message || e).includes('timed out')
+		generationError.value = {
+			title: isTimeout ? __('Request Timeout') : __('AI Generation Error'),
+			message: String(e.message || e),
+		}
 		toast.error(e.message || __('Error generating quiz with AI.'))
 	} finally {
+		clearInterval(timerInterval)
 		clearInterval(stageInterval)
 		currentStageIdx.value = generationStages.length - 1
 		loading.value = false
