@@ -182,6 +182,9 @@ def _extract_question_snapshot(q_doc) -> dict:
 		"chapter": raw.get("chapter"),
 		"lesson": raw.get("lesson"),
 		"subject": raw.get("subject"),
+		"source_doc": raw.get("source_doc"),
+		"source_page": raw.get("source_page"),
+		"source_passage": raw.get("source_passage"),
 	}
 
 

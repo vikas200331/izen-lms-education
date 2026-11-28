@@ -7,6 +7,8 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, now_datetime
 from lms.lms.ai.content_extractor import (
+	clean_educational_text,
+	chunk_educational_content,
 	extract_batch_content,
 	extract_chapter_content,
 	extract_course_content,
@@ -18,13 +20,15 @@ from lms.lms.ai.ai_service import call_ai_service as call_openai_json
 def build_paper_system_prompt(language: str = "English", mode: str = "Chapter-Based") -> str:
 	if mode == "Chapter-Based":
 		rule = (
-			"STRICT REQUIREMENT: All questions MUST be rooted exclusively in the provided educational content. "
-			"Do NOT invent concepts or facts absent from the chapters and batch syllabus."
+			"STRICT REQUIREMENT: Use ONLY the content inside <content> tags. Do not use outside knowledge. "
+			"Every question, marking scheme rubric, and solution must be directly answerable and verifiable "
+			"from the provided educational content. Do NOT invent concepts or facts absent from the syllabus."
 		)
 	else:
 		rule = (
-			"REQUIREMENT: Use the provided chapter content as the foundation, and supplement it with standard "
-			"curriculum-aligned subject knowledge. Clearly label questions using external knowledge with 'source': 'Extended Knowledge'."
+			"REQUIREMENT: Use the educational content inside <content> tags as the primary foundation, supplemented "
+			"with standard curriculum-aligned subject knowledge. Clearly label questions using external knowledge "
+			"with 'source': 'Extended Knowledge'."
 		)
 
 	return f"""You are an Expert Examination Board Controller and Senior Question Paper Setter for Izensphere International LMS.
@@ -183,13 +187,44 @@ def generate_question_paper(
 			subject = batch_res.get("category") or batch_title
 
 	combined_content = "\n\n---\n\n".join(all_content_texts).strip()
+	clean_content = clean_educational_text(combined_content)
 
 	# Content check
-	stats = get_content_stats(combined_content)
+	stats = get_content_stats(clean_content or combined_content)
 	warning = stats["warning"] if (stats["is_insufficient"] and mode == "Chapter-Based") else None
 
-	# Default sections if not configured by user
-	if not sections_config:
+	# Normalize and balance sections_config
+	if sections_config and isinstance(sections_config, list):
+		normalized_sections = []
+		running_sum = 0
+		for s_idx, sec in enumerate(sections_config, 1):
+			sec_name = sec.get("name") or sec.get("section_name") or f"Section {chr(64 + s_idx)}"
+			sec_title = sec.get("title") or sec.get("name") or f"Section {s_idx}"
+			sec_type = sec.get("type") or sec.get("question_type") or "MCQ"
+			sec_count = max(1, cint(sec.get("count") or sec.get("questions_count") or 5))
+			sec_marks_each = max(1, cint(sec.get("marks_each") or sec.get("marks_per_question") or 1))
+			sec_total = cint(sec.get("total") or sec.get("total_marks") or (sec_count * sec_marks_each))
+			running_sum += sec_total
+			normalized_sections.append({
+				"name": sec_name,
+				"section_name": sec_name,
+				"title": sec_title,
+				"type": sec_type,
+				"question_type": sec_type,
+				"count": sec_count,
+				"questions_count": sec_count,
+				"marks_each": sec_marks_each,
+				"marks_per_question": sec_marks_each,
+				"total": sec_total,
+				"total_marks": sec_total,
+			})
+		# Balance last section if total does not match target
+		if running_sum != total_target_marks and normalized_sections:
+			diff = total_target_marks - running_sum
+			normalized_sections[-1]["total"] += diff
+			normalized_sections[-1]["total_marks"] += diff
+		sections_config = normalized_sections
+	else:
 		if total_target_marks == 100:
 			sections_config = [
 				{"name": "Section A", "title": "Multiple Choice Questions", "type": "MCQ", "count": 20, "marks_each": 1, "total": 20},
@@ -214,7 +249,6 @@ def generate_question_paper(
 				{"name": "Section D", "title": "Long Answer (with Internal Choice)", "type": "Long Answer", "count": 3, "marks_each": 5, "total": 15},
 			]
 		else:
-			# General split across sections A through E
 			sec_a_count = max(4, total_target_marks // 5)
 			rem = total_target_marks - sec_a_count
 			sec_b_count = max(1, rem // 10)
@@ -257,9 +291,9 @@ Provide continuous question numbering starting at 1.
 Include step-by-step solutions for every question.
 For 5-mark and 4-mark questions, include an alternative internal choice question ('internal_choice_question').
 
---- CONTENT START ---
-{combined_content[:16000]}
---- CONTENT END ---
+<content>
+{clean_content[:28000] if clean_content else combined_content[:28000]}
+</content>
 """
 
 	result = call_openai_json(
@@ -301,6 +335,40 @@ For 5-mark and 4-mark questions, include an alternative internal choice question
 	result["batch_title"] = batch_title
 	result["selected_chapters"] = selected_chapters or []
 	result["warning"] = warning
+
+	# Ensure continuous question numbering, provenance metadata, and section marks consistency
+	sections = result.get("sections", [])
+	if sections:
+		q_num = 1
+		calc_marks = 0
+		default_doc = (chapter_names[0] if chapter_names else course_title or "Course Syllabus")
+		for s in sections:
+			s_sum = 0
+			s_name = s.get("section_name") or s.get("name") or "Section"
+			for q in s.get("questions", []):
+				q["question_number"] = str(q_num)
+				q_num += 1
+				s_sum += cint(q.get("marks", 1))
+				# Provenance citations
+				if not q.get("course"):
+					q["course"] = course or ""
+				if not q.get("source_doc"):
+					q["source_doc"] = default_doc
+				if not q.get("source_page"):
+					q["source_page"] = f"{s_name} (Q{q['question_number']})"
+				if not q.get("source_passage"):
+					sol = q.get("solution") or q.get("correct_answer") or q.get("question", "")
+					q["source_passage"] = str(sol).strip()[:140]
+
+			if s.get("questions") and s.get("total_marks") != s_sum:
+				s["total_marks"] = s_sum
+			calc_marks += cint(s.get("total_marks", 0))
+
+		if calc_marks != total_target_marks and sections:
+			diff = total_target_marks - calc_marks
+			sections[-1]["total_marks"] = cint(sections[-1].get("total_marks", 0)) + diff
+			if sections[-1].get("questions"):
+				sections[-1]["questions"][-1]["marks"] = max(1, cint(sections[-1]["questions"][-1].get("marks", 1)) + diff)
 
 	# Validation
 	validation = validate_paper_structure(result, target_total_marks=total_target_marks)

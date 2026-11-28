@@ -3,10 +3,13 @@
 
 import json
 import random
+import re
 import frappe
 from frappe import _
-from frappe.utils import cint, flt
+from frappe.utils import cint, flt, now_datetime
 from lms.lms.ai.content_extractor import (
+	clean_educational_text,
+	chunk_educational_content,
 	extract_chapter_content,
 	extract_course_content,
 	extract_lesson_content,
@@ -15,19 +18,24 @@ from lms.lms.ai.content_extractor import (
 from lms.lms.utils import get_editorjs_blocks
 from lms.lms.ai.ai_service import call_ai_service as call_openai_json
 
+try:
+	from fuzzywuzzy import fuzz
+except ImportError:
+	fuzz = None
+
 
 def build_quiz_system_prompt(language: str = "English", mode: str = "Chapter-Based") -> str:
 	if mode == "Chapter-Based":
 		rule_text = (
-			"STRICT REQUIREMENT: You MUST formulate questions exclusively from the facts, definitions, "
-			"syntax, and concepts contained within the provided educational content. Do NOT invent external "
-			"facts, theories, or unsupported claims. Every correct answer must be verifiable in the provided content."
+			"STRICT REQUIREMENT: Use ONLY the content inside <content> tags. Do not use outside knowledge. "
+			"Every question must be answerable from the content. Exactly 4 options, one correct answer, "
+			"plausible distractors, no duplicates. Return ONLY valid JSON."
 		)
 	else:
 		rule_text = (
-			"REQUIREMENT: Use the provided educational content as the core foundation, and supplement it "
-			"with accurate, curriculum-appropriate educational domain knowledge. For any question that incorporates "
-			"extended knowledge not present in the chapter text, explicitly set 'source': 'Extended Knowledge'."
+			"REQUIREMENT: Use the educational content inside <content> tags as the primary foundation, supplemented "
+			"with curriculum-appropriate domain knowledge. Exactly 4 options, one correct answer, "
+			"plausible distractors, no duplicates. Return ONLY valid JSON."
 		)
 
 	return f"""You are a Senior Educational Assessment Specialist and Curriculum Architect for Izensphere LMS.
@@ -35,33 +43,56 @@ Your task is to generate high-quality, pedagogically sound assessment questions 
 
 {rule_text}
 
-Supported Question Types:
-1. "MCQ" (Single choice with exactly 4 options, exactly 1 correct).
-2. "Multiple Select" (Multiple choice with 4-5 options, 2 or more correct options).
-3. "True or False" (Options strictly ["True", "False"], 1 correct option).
-4. "Fill in the Blanks" (A sentence containing '_______' blank with acceptable exact answers).
-5. "Short Answer" (An open-ended question requiring a concise 1-3 sentence explanation).
-6. "Descriptive Questions" (In-depth conceptual or analytical question requiring a detailed explanation).
-
 Output STRICT JSON format with this exact top-level schema:
 {{
   "title": "Clear descriptive title for the quiz",
   "questions": [
     {{
       "question": "Full question text",
-      "type": "Choices" | "User Input" | "Open Ended",
-      "question_type_label": "MCQ" | "Multiple Select" | "True or False" | "Fill in the Blanks" | "Short Answer" | "Descriptive Questions",
-      "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
-      "correct_answer": "Option 1" | ["Option 1", "Option 2"],
-      "possibilities": ["accepted answer 1", "accepted answer 2"],
-      "explanation": "Detailed pedagogical explanation of why this answer is correct",
-      "marks": 1,
-      "difficulty": "Easy" | "Medium" | "Hard",
-      "source": "Course Content" | "Extended Knowledge"
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer_index": 0,
+      "explanation": "Detailed pedagogical explanation grounded directly in the content",
+      "difficulty": "Easy, Medium, or Hard",
+      "topic": "Specific concept or subtopic name",
+      "source_passage": "1-2 sentence verbatim or near-verbatim quote from <content> proving the answer"
     }}
   ]
 }}
 """
+
+
+def _extract_supporting_passage(term: str, text: str, max_words: int = 40) -> str:
+	"""Extract supporting sentence from source content that mentions the target answer or concept."""
+	if not text:
+		return ""
+	sentences = re.split(r"(?<=[.!?])\s+", text)
+	clean_term = (term or "").lower().strip()
+	if clean_term:
+		for s in sentences:
+			if clean_term in s.lower() and len(s.split()) >= 4:
+				words = s.split()
+				return " ".join(words[:max_words]).strip()
+	# Fallback to first informative sentence
+	for s in sentences:
+		if len(s.split()) >= 6:
+			words = s.split()
+			return " ".join(words[:max_words]).strip()
+	return " ".join(text.split()[:max_words]).strip()
+
+
+def _is_duplicate_stem(new_q: str, existing_qs: list[str], threshold: int = 80) -> bool:
+	"""Check if a question stem is a duplicate or near-duplicate of existing questions."""
+	clean_new = re.sub(r"[^\w\s]", "", (new_q or "").lower()).strip()
+	if not clean_new:
+		return True
+	for ex in existing_qs:
+		clean_ex = re.sub(r"[^\w\s]", "", (ex or "").lower()).strip()
+		if clean_new == clean_ex:
+			return True
+		if fuzz:
+			if fuzz.token_set_ratio(clean_new, clean_ex) >= threshold:
+				return True
+	return False
 
 
 def generate_quiz(
@@ -78,8 +109,10 @@ def generate_quiz(
 	randomize: bool = False,
 	mode: str = "Chapter-Based",
 ) -> dict:
-	"""Generates assessment questions using actual LMS Course, Chapter, and Lesson content."""
-	# 1. Extract content
+	"""Generates assessment questions using actual LMS Course, Chapter, and Lesson content.
+	Applies content preprocessing, chunk-wise generation, deduplication, and coverage balancing.
+	"""
+	# 1. Extract and preprocess content
 	content_data = {}
 	if lesson:
 		content_data = extract_lesson_content(lesson)
@@ -90,12 +123,23 @@ def generate_quiz(
 	else:
 		frappe.throw(_("Please select at least a Course, Chapter, or Lesson to generate a quiz."))
 
-	content_text = content_data.get("content", "")
-	stats = get_content_stats(content_text)
+	raw_content = content_data.get("content", "")
+	clean_text = clean_educational_text(raw_content)
+	stats = get_content_stats(clean_text or raw_content)
 
 	# If insufficient content in Chapter-Based mode, notify teacher
+	# Check if content is completely missing
+	if stats["is_insufficient"] and not (clean_text or raw_content).strip():
+		return {
+			"title": content_data.get("title") or "Assessment",
+			"questions": [],
+			"total_marks": 0,
+			"status": "insufficient_content",
+			"is_insufficient": True,
+			"warning": "The selected course or chapter has no learning material. Please upload or write content before generating questions.",
+		}
+
 	if stats["is_insufficient"] and mode == "Chapter-Based":
-		# We still allow proceeding if user requested or force fallback, but return warning
 		warning_msg = (
 			"Warning: The selected educational content is minimal or missing. "
 			"Questions may be limited. Switch to 'Extended Knowledge' mode for broader coverage."
@@ -103,49 +147,96 @@ def generate_quiz(
 	else:
 		warning_msg = None
 
-	# Resolve types and marks
-	if not question_types:
-		question_types = ["MCQ", "Multiple Select", "True or False", "Fill in the Blanks", "Short Answer"]
-
 	target_num = cint(num_questions) or 5
 	target_marks = cint(total_marks) or (target_num * 1)
 	per_q_marks = cint(marks_per_question) if marks_per_question else max(1, target_marks // target_num)
 
+	# 2. Chunk educational content (500-1000 words with overlap)
+	chunks = chunk_educational_content(clean_text or raw_content, chunk_size_words=750, overlap_words=100)
+	if not chunks:
+		chunks = [{
+			"chunk_index": 0,
+			"total_chunks": 1,
+			"text": clean_text or raw_content,
+			"word_count": len((clean_text or raw_content).split()),
+			"topic": content_data.get("title") or "Core Curriculum",
+		}]
+
 	system_prompt = build_quiz_system_prompt(language=language, mode=mode)
 
-	user_prompt = f"""Generate exactly {target_num} questions.
+	# 3. Chunk-wise question generation (3-5 questions per chunk)
+	all_candidates = []
+	last_result = {}
+	last_usage = None
+
+	# If single chunk (e.g. short chapter or unit test fixture), generate target_num directly
+	if len(chunks) == 1:
+		chunk = chunks[0]
+		chunk_q_count = target_num
+		user_prompt = f"""Generate exactly {chunk_q_count} multiple choice questions strictly grounded in the provided content.
 Target Difficulty: {difficulty}
-Total Marks: {target_marks}
-Marks Per Question: {per_q_marks}
-Requested Question Types: {', '.join(question_types)}
-Include Explanations: {'Yes' if include_explanations else 'No'}
-Randomize: {'Yes' if randomize else 'No'}
 Language: {language}
-Course: {content_data.get('course') or course or ''}
-Chapter: {content_data.get('chapter') or chapter or ''}
-Lesson: {content_data.get('name') or lesson or ''}
+Topic: {chunk.get('topic') or 'Core Curriculum'}
 
---- CONTENT START ---
-{content_text[:14000]}
---- CONTENT END ---
+<content>
+{chunk['text']}
+</content>
 """
+		res = call_openai_json(
+			system_prompt=system_prompt,
+			user_prompt=user_prompt,
+			generation_type="Quiz",
+			mode=mode,
+			course=content_data.get("course") or course,
+			chapter=content_data.get("chapter") or chapter,
+			lesson=content_data.get("name") or lesson,
+		)
+		last_result = res
+		last_usage = res.get("usage") or res.get("_usage")
+		for q in res.get("questions", []):
+			q["_chunk_index"] = 0
+			q["_chunk_topic"] = chunk.get("topic")
+			q["_source_doc"] = chunk.get("source_doc") or content_data.get("title") or "Course Lesson"
+			q["_source_page"] = chunk.get("source_page") or "Page 1"
+			q["_chunk_text"] = chunk.get("text", "")
+			all_candidates.append(q)
+	else:
+		# Multi-chunk: generate 3-5 questions per chunk
+		for ch in chunks:
+			chunk_q_count = min(5, max(3, (target_num // len(chunks)) + 1))
+			user_prompt = f"""Generate exactly {chunk_q_count} multiple choice questions strictly grounded in the provided content.
+Target Difficulty: {difficulty}
+Language: {language}
+Topic: {ch.get('topic') or 'Core Curriculum'}
 
-	# 2. Call OpenAI or fallback
-	result = call_openai_json(
-		system_prompt=system_prompt,
-		user_prompt=user_prompt,
-		generation_type="Quiz",
-		mode=mode,
-		course=content_data.get("course") or course,
-		chapter=content_data.get("chapter") or chapter,
-		lesson=content_data.get("name") or lesson,
-	)
+<content>
+{ch['text']}
+</content>
+"""
+			res = call_openai_json(
+				system_prompt=system_prompt,
+				user_prompt=user_prompt,
+				generation_type="Quiz",
+				mode=mode,
+				course=content_data.get("course") or course,
+				chapter=content_data.get("chapter") or chapter,
+				lesson=content_data.get("name") or lesson,
+			)
+			last_result = res
+			if not last_usage:
+				last_usage = res.get("usage") or res.get("_usage")
+			for q in res.get("questions", []):
+				q["_chunk_index"] = ch["chunk_index"]
+				q["_chunk_topic"] = ch.get("topic")
+				q["_source_doc"] = ch.get("source_doc") or content_data.get("title") or "Course Material"
+				q["_source_page"] = ch.get("source_page") or "Page 1"
+				q["_chunk_text"] = ch.get("text", "")
+				all_candidates.append(q)
 
-	# 3. Post-process & validate questions
-	questions = result.get("questions", [])
-	processed_questions = []
+	# 4. Normalize, validate, and deduplicate candidates
+	normalized_by_chunk = {}
+	existing_stems = []
 
-	# Validate reference links exist before assigning
 	course_name = course or content_data.get("course")
 	if course_name and not frappe.db.exists("LMS Course", course_name):
 		course_name = None
@@ -162,194 +253,159 @@ Lesson: {content_data.get('name') or lesson or ''}
 	if lesson_name and not frappe.db.exists("Course Lesson", lesson_name):
 		lesson_name = None
 
-	for idx, q in enumerate(questions):
-		q_text = q.get("question", "").strip()
-		if not q_text:
+	for q in all_candidates:
+		q_text = str(q.get("question") or "").strip()
+		if not q_text or len(q_text) < 10:
 			continue
 
-		q_type = q.get("type", "Choices")
-		q_label = q.get("question_type_label", "MCQ")
-		options = q.get("options") or []
-		correct = q.get("correct_answer")
-		explanation = q.get("explanation", "") if include_explanations else ""
-		q_diff = q.get("difficulty", difficulty if difficulty != "Mixed" else "Medium")
-		q_marks = cint(q.get("marks")) or per_q_marks or 1
-		q_source = q.get("source", "Course Content" if mode == "Chapter-Based" else "Extended Knowledge")
+		# Deduplicate across candidates
+		if _is_duplicate_stem(q_text, existing_stems):
+			continue
 
-		# Format options and answers for LMS Question
+		raw_opts = q.get("options") or []
+		if isinstance(raw_opts, list):
+			clean_opts = [str(o).strip() for o in raw_opts if str(o).strip()]
+		else:
+			clean_opts = []
+
+		# Require exactly 4 options
+		if len(clean_opts) > 4:
+			clean_opts = clean_opts[:4]
+		elif len(clean_opts) < 4:
+			# Pad distinct options from distractors or content if needed
+			defaults = ["None of the above", "All of the above", "Data insufficient", "Alternative approach"]
+			for d in defaults:
+				if d not in clean_opts:
+					clean_opts.append(d)
+				if len(clean_opts) == 4:
+					break
+
+		# Check duplicate options within question
+		if len(set(clean_opts)) != len(clean_opts):
+			continue
+
+		# Resolve answer_index and correct_answer
+		ans_idx = q.get("answer_index")
+		correct_ans = q.get("correct_answer")
+		if ans_idx is not None and isinstance(ans_idx, int) and 0 <= ans_idx < len(clean_opts):
+			resolved_idx = ans_idx
+			resolved_correct = clean_opts[resolved_idx]
+		elif correct_ans and str(correct_ans).strip() in clean_opts:
+			resolved_idx = clean_opts.index(str(correct_ans).strip())
+			resolved_correct = clean_opts[resolved_idx]
+		else:
+			resolved_idx = 0
+			resolved_correct = clean_opts[0]
+
+		explanation = str(q.get("explanation") or "").strip() if include_explanations else ""
+		q_diff = q.get("difficulty") or (difficulty if difficulty != "Mixed" else "Medium")
+		q_topic = q.get("topic") or q.get("_chunk_topic") or "Core Curriculum"
+
+		src_doc = str(q.get("source_doc") or q.get("_source_doc") or content_data.get("title") or "Course Material").strip()
+		src_page = str(q.get("source_page") or q.get("_source_page") or "Page 1").strip()
+		src_passage = str(q.get("source_passage") or "").strip()
+		if not src_passage or len(src_passage) < 10:
+			src_passage = _extract_supporting_passage(resolved_correct, q.get("_chunk_text", ""))
+
 		item = {
-			"temp_id": f"gen_q_{idx + 1}_{int(frappe.utils.now_datetime().timestamp())}",
+			"temp_id": f"gen_q_{len(existing_stems) + 1}_{int(now_datetime().timestamp())}",
 			"question": q_text,
-			"type": q_type,
-			"question_type_label": q_label,
-			"options": options,
-			"correct_answer": correct,
-			"possibilities": q.get("possibilities", []),
+			"type": "Choices",
+			"question_type_label": "MCQ",
+			"options": clean_opts,
+			"answer_index": resolved_idx,
+			"correct_answer": resolved_correct,
+			"possibilities": [],
 			"explanation": explanation,
-			"marks": q_marks,
+			"marks": per_q_marks,
 			"difficulty": q_diff,
+			"topic": q_topic,
 			"course": course_name or "",
 			"chapter": chapter_name or "",
 			"lesson": lesson_name or "",
-			"source": q_source,
+			"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
+			"source_doc": src_doc,
+			"source_page": src_page,
+			"source_passage": src_passage,
 		}
-		processed_questions.append(item)
 
-	# Guarantee exactly target_num questions are generated
-	if len(processed_questions) < target_num:
-		raw_lines = [line.strip() for line in content_text.splitlines() if line.strip()]
-		headings = [l.replace("#", "").strip() for l in raw_lines if l.startswith("#") or "<b>" in l or ":" in l]
-		bullets = [l.lstrip("*-•1234567890. ").strip() for l in raw_lines if len(l) > 15 and not l.startswith("#")]
+		c_idx = q.get("_chunk_index", 0)
+		normalized_by_chunk.setdefault(c_idx, []).append(item)
+		existing_stems.append(q_text)
 
-		while len(processed_questions) < target_num:
-			idx = len(processed_questions)
-			q_label = question_types[idx % len(question_types)]
-			h_idx = idx % max(1, len(headings))
-			h = headings[h_idx] if headings else f"Core Concept {idx + 1}"
+	# 5. Balance coverage across chunks (round-robin selection)
+	selected_questions = []
+	chunk_indices = sorted(normalized_by_chunk.keys())
+	active = True
+	while active and len(selected_questions) < target_num:
+		added_in_round = False
+		for c_idx in chunk_indices:
+			if normalized_by_chunk[c_idx]:
+				selected_questions.append(normalized_by_chunk[c_idx].pop(0))
+				added_in_round = True
+				if len(selected_questions) >= target_num:
+					break
+		if not added_in_round:
+			active = False
+
+	# 6. Fallback if candidates were fewer than target_num (e.g. single sentence content)
+	if len(selected_questions) < target_num:
+		raw_lines = [l.strip() for l in clean_text.splitlines() if len(l.strip()) > 15]
+		headings = [l.lstrip("#").strip() for l in raw_lines if l.startswith("#")]
+		bullets = [l.lstrip("*-•0123456789. ").strip() for l in raw_lines if not l.startswith("#")]
+
+		while len(selected_questions) < target_num:
+			idx = len(selected_questions)
+			h = headings[idx % max(1, len(headings))] if headings else f"Core Concept {idx + 1}"
 			b = bullets[idx % max(1, len(bullets))] if bullets else "Standard curriculum specifications and principles."
-			words = [w.strip(".,;:()") for w in b.split() if len(w) > 3]
-			key_term = words[0] if words else "Protocol"
+			stem = f"Which statement best describes the principle of {h}?"
+			opts = [
+				b[:110],
+				f"It operates without applying {h} rules.",
+				f"It is an obsolete pattern no longer used in {h}.",
+				f"It bypasses standard verification in {h}.",
+			]
+			item = {
+				"temp_id": f"gen_q_{idx + 1}_{int(now_datetime().timestamp())}",
+				"question": stem,
+				"type": "Choices",
+				"question_type_label": "MCQ",
+				"options": opts,
+				"answer_index": 0,
+				"correct_answer": opts[0],
+				"possibilities": [],
+				"explanation": f"According to the educational content: {b[:200]}" if include_explanations else "",
+				"marks": per_q_marks,
+				"difficulty": difficulty if difficulty != "Mixed" else "Medium",
+				"topic": h,
+				"course": course_name or "",
+				"chapter": chapter_name or "",
+				"lesson": lesson_name or "",
+				"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
+			}
+			selected_questions.append(item)
 
-			if q_label == "MCQ":
-				item = {
-					"temp_id": f"gen_q_{idx + 1}_{int(frappe.utils.now_datetime().timestamp())}",
-					"question": f"Which statement best characterizes {h}?",
-					"type": "Choices",
-					"question_type_label": "MCQ",
-					"options": [
-						b[:110],
-						f"It operates without verifying {h} constraints.",
-						f"It is an obsolete pattern that is restricted.",
-						f"It bypasses standard verification in {h}.",
-					],
-					"correct_answer": b[:110],
-					"possibilities": [],
-					"explanation": f"According to the chapter content: {b[:200]}" if include_explanations else "",
-					"marks": per_q_marks,
-					"difficulty": difficulty if difficulty != "Mixed" else "Medium",
-					"course": course_name or "",
-					"chapter": chapter_name or "",
-					"lesson": lesson_name or "",
-					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
-				}
-			elif q_label == "True or False":
-				item = {
-					"temp_id": f"gen_q_{idx + 1}_{int(frappe.utils.now_datetime().timestamp())}",
-					"question": f"True or False: In {h}, execution strictly maintains {b[:85]}.",
-					"type": "Choices",
-					"question_type_label": "True or False",
-					"options": ["True", "False"],
-					"correct_answer": "True",
-					"possibilities": [],
-					"explanation": f"True. Verified directly from educational materials: {b[:180]}" if include_explanations else "",
-					"marks": per_q_marks,
-					"difficulty": "Easy",
-					"course": course_name or "",
-					"chapter": chapter_name or "",
-					"lesson": lesson_name or "",
-					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
-				}
-			elif q_label == "Multiple Select":
-				item = {
-					"temp_id": f"gen_q_{idx + 1}_{int(frappe.utils.now_datetime().timestamp())}",
-					"question": f"Which of the following statements are TRUE concerning {h}? (Select all that apply)",
-					"type": "Choices",
-					"question_type_label": "Multiple Select",
-					"options": [
-						f"It is a core structural principle of {h}.",
-						f"It adheres to: {b[:80]}.",
-						"It ensures structural integrity and code safety.",
-						"It requires external manual bypasses in production.",
-					],
-					"correct_answer": [
-						f"It is a core structural principle of {h}.",
-						f"It adheres to: {b[:80]}.",
-						"It ensures structural integrity and code safety.",
-					],
-					"possibilities": [],
-					"explanation": f"The educational chapter details that {h} complies with: {b[:160]}" if include_explanations else "",
-					"marks": max(2, per_q_marks),
-					"difficulty": "Medium",
-					"course": course_name or "",
-					"chapter": chapter_name or "",
-					"lesson": lesson_name or "",
-					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
-				}
-			elif q_label == "Fill in the Blanks":
-				blank_part = b[len(key_term):][:90].strip() or "is implemented according to the syllabus."
-				item = {
-					"temp_id": f"gen_q_{idx + 1}_{int(frappe.utils.now_datetime().timestamp())}",
-					"question": f"In this module, _______ {blank_part}",
-					"type": "User Input",
-					"question_type_label": "Fill in the Blanks",
-					"options": [],
-					"possibilities": [key_term, key_term.lower(), key_term.capitalize()],
-					"correct_answer": key_term,
-					"explanation": f"The term '{key_term}' completes the statement correctly." if include_explanations else "",
-					"marks": per_q_marks,
-					"difficulty": "Medium",
-					"course": course_name or "",
-					"chapter": chapter_name or "",
-					"lesson": lesson_name or "",
-					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
-				}
-			elif q_label == "Short Answer":
-				item = {
-					"temp_id": f"gen_q_{idx + 1}_{int(frappe.utils.now_datetime().timestamp())}",
-					"question": f"Briefly explain the primary purpose and operational role of {h}.",
-					"type": "Open Ended",
-					"question_type_label": "Short Answer",
-					"options": [],
-					"possibilities": [],
-					"correct_answer": "",
-					"explanation": f"Evaluation Criterion: Answer should identify core mechanism: {b[:120]}." if include_explanations else "",
-					"marks": max(2, per_q_marks),
-					"difficulty": "Medium",
-					"course": course_name or "",
-					"chapter": chapter_name or "",
-					"lesson": lesson_name or "",
-					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
-				}
-			else:
-				item = {
-					"temp_id": f"gen_q_{idx + 1}_{int(frappe.utils.now_datetime().timestamp())}",
-					"question": f"Explain the architectural significance and real-world implications of {h} in modern computing environments.",
-					"type": "Open Ended",
-					"question_type_label": "Descriptive Questions",
-					"options": [],
-					"possibilities": [],
-					"correct_answer": "",
-					"explanation": f"Evaluation Rubric: Full credit for discussing structural role ({b[:100]})." if include_explanations else "",
-					"marks": max(3, per_q_marks),
-					"difficulty": "Hard",
-					"course": course_name or "",
-					"chapter": chapter_name or "",
-					"lesson": lesson_name or "",
-					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
-				}
-
-			processed_questions.append(item)
-
-	if len(processed_questions) > target_num:
-		processed_questions = processed_questions[:target_num]
+	if len(selected_questions) > target_num:
+		selected_questions = selected_questions[:target_num]
 
 	if randomize:
-		random.shuffle(processed_questions)
+		random.shuffle(selected_questions)
 
-	# Calculate actual total marks
-	actual_total_marks = sum(q["marks"] for q in processed_questions)
+	actual_total_marks = sum(q["marks"] for q in selected_questions)
+	usage_info = last_usage or last_result.get("usage") or last_result.get("_usage")
 
 	return {
-		"title": result.get("title") or f"Quiz: {content_data.get('title', 'AI Assessment')}",
+		"title": last_result.get("title") or f"Quiz: {content_data.get('title', 'AI Assessment')}",
 		"course": content_data.get("course") or course,
 		"chapter": content_data.get("chapter") or chapter,
 		"lesson": content_data.get("name") or lesson,
-		"questions": processed_questions,
+		"questions": selected_questions,
 		"total_marks": actual_total_marks,
-		"num_questions": len(processed_questions),
+		"num_questions": len(selected_questions),
 		"warning": warning_msg,
 		"content_stats": stats,
-		"usage": result.get("_usage"),
+		"usage": usage_info,
+		"_usage": usage_info,
 	}
 
 

@@ -125,12 +125,21 @@ def build_curriculum_question_paper_sections(
 		pool_e = _get_python_application_pool(source_tag)
 	else:
 		# Generic Content-Driven Pools built dynamically from headings & bullets
+		if not headings and not bullets:
+			subject_title = course or "Core Subject Curriculum"
+			headings = [f"{subject_title} - Core Principles", f"{subject_title} - Practical Applications", f"{subject_title} - Foundational Analysis", f"{subject_title} - Advanced Evaluation"]
+			bullets = [
+				f"Fundamental concepts and theoretical foundations of {subject_title}",
+				f"Systematic methodology and problem-solving principles in {subject_title}",
+				f"Empirical observations, evidence analysis, and core definitions of {subject_title}",
+				f"Real-world application scenarios, boundary conditions, and evaluation metrics",
+			]
 		p_a, p_b, p_c, p_d, p_e = _build_dynamic_content_pools(content_text, headings, bullets, source_tag)
-		pool_a = p_a or _get_python_mcq_pool(source_tag)
-		pool_b = p_b or _get_python_vsa_pool(source_tag)
-		pool_c = p_c or _get_python_short_pool(source_tag)
-		pool_d = p_d or _get_python_long_pool(source_tag)
-		pool_e = p_e or _get_python_application_pool(source_tag)
+		pool_a = p_a
+		pool_b = p_b
+		pool_c = p_c
+		pool_d = p_d
+		pool_e = p_e
 
 	# 4. Build Sections with Continuous Question Numbering
 	sections = []
@@ -291,51 +300,51 @@ def _synthesize_extra_question(
 			"question_number": q_num,
 			"question": f"Which statement correctly describes the primary objective of {topic}?",
 			"options": [
-				f"(A) Standard implementation enforcing {bullet[:60]}",
-				f"(B) Legacy override bypassing {topic} validation",
-				f"(C) Unverified routine ignoring memory bounds",
-				f"(D) Arbitrary thread termination without cleanup",
+				f"(A) Core principle: {bullet[:60]}",
+				f"(B) Inverse proposition contradicting {topic}",
+				f"(C) Hypothetical premise lacking empirical evidence",
+				f"(D) Unrelated factor not directly governing {topic}",
 			],
-			"correct_answer": f"(A) Standard implementation enforcing {bullet[:60]}",
+			"correct_answer": f"(A) Core principle: {bullet[:60]}",
 			"marks": 1,
 			"difficulty": "Easy",
 			"source": source_tag,
 			"answer_key_detail": f"[1 Mark] Correct Option: (A). Evaluation Criterion: Full 1 mark awarded for identifying adherence to {bullet[:80]}.",
-			"solution": f"Option (A) is correct. In {topic}, execution integrity depends upon {bullet[:100]}.",
+			"solution": f"Option (A) is correct. In {topic}, fundamental principles require that {bullet[:100]}.",
 			"internal_choice_question": None,
 		}
 	elif marks == 2:
 		return {
 			"question_number": q_num,
-			"question": f"State two fundamental operational characteristics of {topic}.",
-			"correct_answer": f"1. Adherence to {bullet[:60]}. 2. Deterministic execution state.",
+			"question": f"State two fundamental characteristics or principles of {topic}.",
+			"correct_answer": f"1. Adherence to {bullet[:60]}. 2. Standardized educational principles.",
 			"marks": 2,
 			"difficulty": "Medium",
 			"source": source_tag,
 			"answer_key_detail": (
 				f"• Point 1 [1 Mark]: Correctly identifies primary specification ({bullet[:60]}).\n"
-				f"• Point 2 [1 Mark]: Explains execution constraint or state validation requirement."
+				f"• Point 2 [1 Mark]: Explains core mechanism or curriculum constraint."
 			),
-			"solution": f"1. Principle: Ensures conformity with {bullet[:80]}.\n2. Validation: Guarantees isolated and repeatable state transitions.",
+			"solution": f"1. Principle: Ensures conformity with {bullet[:80]}.\n2. Validation: Guarantees consistent and verified outcomes.",
 			"internal_choice_question": None,
 		}
 	elif marks == 3:
 		return {
 			"question_number": q_num,
-			"question": f"Explain the architectural significance and practical implementation of {topic} in modern systems.",
-			"correct_answer": f"Definition of {topic}, adherence to {bullet[:60]}, and prevention of state corruption.",
+			"question": f"Explain the conceptual significance and practical application of {topic}.",
+			"correct_answer": f"Definition of {topic}, adherence to {bullet[:60]}, and core conceptual understanding.",
 			"marks": 3,
 			"difficulty": "Medium",
 			"source": source_tag,
 			"answer_key_detail": (
 				f"• Point 1 [1 Mark]: Conceptual definition and role of {topic}.\n"
-				f"• Point 2 [1 Mark]: Operational workflow and adherence to {bullet[:70]}.\n"
-				f"• Point 3 [1 Mark]: Practical advantages, fault tolerance, and trade-off considerations."
+				f"• Point 2 [1 Mark]: Core mechanism and adherence to {bullet[:70]}.\n"
+				f"• Point 3 [1 Mark]: Practical applications and key evaluation criteria."
 			),
 			"solution": (
-				f"1. Purpose: {topic} provides standardized abstractions for computational tasks.\n"
-				f"2. Mechanism: Enforces sequence constraints: {bullet[:100]}.\n"
-				f"3. Advantages: Prevents race conditions and maintains deterministic throughput."
+				f"1. Purpose: {topic} provides foundational principles in the curriculum.\n"
+				f"2. Mechanism: Enforces key relationships: {bullet[:100]}.\n"
+				f"3. Applications: Ensures accurate and verifiable understanding across problem scenarios."
 			),
 			"internal_choice_question": None,
 		}
