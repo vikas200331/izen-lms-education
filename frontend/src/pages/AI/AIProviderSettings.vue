@@ -269,6 +269,55 @@
 						/>
 					</div>
 				</div>
+
+				<!-- SECONDARY AI QUESTION QUALITY VALIDATION -->
+				<div class="border-t pt-4 space-y-4">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h3 class="text-xs font-bold text-ink-gray-7 uppercase tracking-wider">
+								{{ __('Secondary AI Question Quality Validation') }}
+							</h3>
+							<p class="text-[11px] text-ink-gray-5 mt-0.5">
+								{{ __('Runs asynchronously in background jobs using local Ollama (default) or another configured free local model such as GLM.') }}
+							</p>
+						</div>
+						<label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-ink-gray-8">
+							<input type="checkbox" v-model="form.enable_ai_question_validation" :true-value="1" :false-value="0" class="text-violet-600 rounded" />
+							<span>{{ __('Enable Quality Validation') }}</span>
+						</label>
+					</div>
+
+					<div v-if="form.enable_ai_question_validation" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+						<div>
+							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Validation Engine') }}</label>
+							<select
+								v-model="form.validation_ai_provider"
+								class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+							>
+								<option value="Ollama">{{ __('Ollama (Default Free Local)') }}</option>
+								<option value="GLM (Ollama Local)">{{ __('GLM (Local Free Model)') }}</option>
+							</select>
+						</div>
+						<div>
+							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Validation Model Name') }}</label>
+							<input
+								type="text"
+								v-model="form.validation_ollama_model"
+								:placeholder="form.validation_ai_provider === 'GLM (Ollama Local)' ? 'glm4' : 'llama3.2 (or leave blank)'"
+								class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+							/>
+						</div>
+						<div>
+							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Validation Server URL (Optional)') }}</label>
+							<input
+								type="text"
+								v-model="form.validation_base_url"
+								placeholder="http://localhost:11434"
+								class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+							/>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -296,6 +345,10 @@ const form = reactive({
 	max_tokens: 4000,
 	school_name: 'Izensphere International School',
 	default_mode: 'Chapter-Based',
+	enable_ai_question_validation: 1,
+	validation_ai_provider: 'Ollama',
+	validation_ollama_model: '',
+	validation_base_url: '',
 })
 
 onMounted(async () => {
@@ -317,6 +370,10 @@ async function loadConfig() {
 			form.max_tokens = res.max_tokens ?? 4000
 			form.school_name = res.school_name || 'Izensphere International School'
 			form.default_mode = res.default_mode || 'Chapter-Based'
+			form.enable_ai_question_validation = res.enable_ai_question_validation ?? 1
+			form.validation_ai_provider = res.validation_ai_provider || 'Ollama'
+			form.validation_ollama_model = res.validation_ollama_model || ''
+			form.validation_base_url = res.validation_base_url || ''
 		}
 	} catch (e) {
 		console.error('Failed to load AI config:', e)
@@ -364,6 +421,10 @@ async function saveSettings() {
 			max_tokens: form.max_tokens,
 			school_name: form.school_name,
 			default_mode: form.default_mode,
+			enable_ai_question_validation: form.enable_ai_question_validation,
+			validation_ai_provider: form.validation_ai_provider,
+			validation_ollama_model: form.validation_ollama_model,
+			validation_base_url: form.validation_base_url,
 		}
 		if (form.openai_api_key) {
 			payload.openai_api_key = form.openai_api_key

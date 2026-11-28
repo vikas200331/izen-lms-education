@@ -98,6 +98,10 @@
 		"openai_base_url",
 		"ai_temperature",
 		"ai_max_tokens",
+		"enable_ai_question_validation",
+		"validation_ai_provider",
+		"validation_ollama_model",
+		"validation_base_url",
 		"column_break_ai_set_1",
 		"school_name",
 		"school_logo",
@@ -623,6 +627,31 @@
 			"fieldname": "ai_max_tokens",
 			"fieldtype": "Int",
 			"label": "Max Output Tokens"
+		},
+		{
+			"default": "1",
+			"fieldname": "enable_ai_question_validation",
+			"fieldtype": "Check",
+			"label": "Enable AI Question Quality Validation"
+		},
+		{
+			"default": "Ollama",
+			"fieldname": "validation_ai_provider",
+			"fieldtype": "Select",
+			"label": "Validation AI Provider",
+			"options": "Ollama\nGLM (Ollama Local)"
+		},
+		{
+			"fieldname": "validation_ollama_model",
+			"fieldtype": "Data",
+			"label": "Validation Model Name (Ollama / GLM)",
+			"description": "Leave blank to use default Ollama model, or specify e.g. glm4, qwen2.5, llama3.2"
+		},
+		{
+			"fieldname": "validation_base_url",
+			"fieldtype": "Data",
+			"label": "Validation Server Base URL",
+			"description": "Optional local Ollama/GLM endpoint (defaults to Ollama Base URL)"
 		},
 		{
 			"fieldname": "column_break_ai_set_1",

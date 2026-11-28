@@ -80,6 +80,9 @@
   "source",
   "is_ai_generated",
   "approval_status",
+  "validation_status",
+  "latest_validation",
+  "validation_remarks",
   "column_break_ai_meta",
   "course",
   "chapter",
@@ -464,6 +467,27 @@
    "in_standard_filter": 1,
    "label": "Approval Status",
    "options": "Approved\nDraft\nRejected"
+  },
+  {
+   "default": "",
+   "fieldname": "validation_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Validation Status",
+   "options": "\nPending Validation\nValidated\nNeeds Review\nRejected\nManually Approved"
+  },
+  {
+   "fieldname": "latest_validation",
+   "fieldtype": "Link",
+   "label": "Latest Validation",
+   "options": "AI Question Validation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "validation_remarks",
+   "fieldtype": "Small Text",
+   "label": "Validation Remarks"
   },
   {
    "fieldname": "column_break_ai_meta",
