@@ -451,6 +451,7 @@ def save_ai_quiz_to_database(
 		release_status = "Draft"
 
 	saved_question_links = []
+	new_ai_question_names = []
 
 	# Check for mixed Open Ended vs Choices/User Input
 	types_present = set([q.get("type", "Choices") for q in questions])
@@ -484,6 +485,8 @@ def save_ai_quiz_to_database(
 		else:
 			q_doc = frappe.new_doc("LMS Question")
 			q_doc.is_ai_generated = 1
+			q_doc.validation_status = "Pending Validation"
+			q_doc.approval_status = "Draft"
 
 		q_doc.question = q_text
 		q_doc.type = q_type
@@ -565,6 +568,8 @@ def save_ai_quiz_to_database(
 				setattr(q_doc, f"possibility_{i}", pos)
 
 		q_doc.save(ignore_permissions=True)
+		if q_doc.is_ai_generated and q_doc.validation_status == "Pending Validation":
+			new_ai_question_names.append(q_doc.name)
 		saved_question_links.append({"question": q_doc.name, "marks": marks})
 
 	# Now create or update LMS Quiz
@@ -612,11 +617,21 @@ def save_ai_quiz_to_database(
 
 	frappe.db.commit()
 
+	if new_ai_question_names:
+		from lms.lms.ai.question_validator import enqueue_question_validation
+		enqueue_question_validation(
+			new_ai_question_names,
+			course=course,
+			chapter=chapter,
+			lesson=lesson,
+		)
+
 	return {
 		"quiz_name": quiz.name,
 		"quiz_title": quiz.title,
 		"total_marks": quiz.total_marks,
 		"release_status": quiz.release_status,
 		"questions_count": len(saved_question_links),
+		"validation_queued": len(new_ai_question_names),
 		"status": "success",
 	}

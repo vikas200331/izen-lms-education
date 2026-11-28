@@ -1,0 +1,316 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "format:QVAL-{YYYY}-{#####}",
+ "creation": "2026-11-28 06:10:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "question",
+  "validation_status",
+  "ai_validation_result",
+  "validation_score",
+  "column_break_qval_1",
+  "course",
+  "chapter",
+  "lesson",
+  "question_type",
+  "difficulty",
+  "section_break_qval_snapshot",
+  "original_question",
+  "generated_answer",
+  "column_break_qval_snap",
+  "options_snapshot",
+  "explanation_snapshot",
+  "section_break_qval_checks",
+  "correct_answer_verification",
+  "detected_ambiguity",
+  "ambiguity_details",
+  "duplicate_detected",
+  "duplicate_reference",
+  "column_break_qval_chk",
+  "topic_relevance_ok",
+  "difficulty_consistent",
+  "validation_model",
+  "validation_provider",
+  "validation_timestamp",
+  "section_break_qval_remarks",
+  "validation_remarks",
+  "detected_issues",
+  "section_break_qval_teacher",
+  "teacher_approval_status",
+  "reviewed_by",
+  "reviewed_on",
+  "teacher_remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "question",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Question",
+   "options": "LMS Question",
+   "reqd": 1
+  },
+  {
+   "default": "Pending Validation",
+   "fieldname": "validation_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Validation Status",
+   "options": "Pending Validation\nValidated\nNeeds Review\nRejected\nManually Approved",
+   "reqd": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "ai_validation_result",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "AI Validation Result",
+   "options": "Pending\nPass\nFlagged\nFail"
+  },
+  {
+   "default": "0",
+   "fieldname": "validation_score",
+   "fieldtype": "Float",
+   "label": "Validation Score"
+  },
+  {
+   "fieldname": "column_break_qval_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Course",
+   "options": "LMS Course"
+  },
+  {
+   "fieldname": "chapter",
+   "fieldtype": "Link",
+   "label": "Chapter",
+   "options": "Course Chapter"
+  },
+  {
+   "fieldname": "lesson",
+   "fieldtype": "Link",
+   "label": "Lesson",
+   "options": "Course Lesson"
+  },
+  {
+   "fieldname": "question_type",
+   "fieldtype": "Data",
+   "label": "Question Type"
+  },
+  {
+   "fieldname": "difficulty",
+   "fieldtype": "Data",
+   "label": "Difficulty"
+  },
+  {
+   "fieldname": "section_break_qval_snapshot",
+   "fieldtype": "Section Break",
+   "label": "Question Snapshot"
+  },
+  {
+   "fieldname": "original_question",
+   "fieldtype": "Long Text",
+   "label": "Original Question"
+  },
+  {
+   "fieldname": "generated_answer",
+   "fieldtype": "Long Text",
+   "label": "Generated Answer"
+  },
+  {
+   "fieldname": "column_break_qval_snap",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "options_snapshot",
+   "fieldtype": "Long Text",
+   "label": "Options Snapshot"
+  },
+  {
+   "fieldname": "explanation_snapshot",
+   "fieldtype": "Long Text",
+   "label": "Explanation Snapshot"
+  },
+  {
+   "fieldname": "section_break_qval_checks",
+   "fieldtype": "Section Break",
+   "label": "Quality Verification Checks"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "correct_answer_verification",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Correct Answer Verification",
+   "options": "Pending\nVerified\nMismatch\nMultiple Correct\nNo Valid Answer"
+  },
+  {
+   "default": "0",
+   "fieldname": "detected_ambiguity",
+   "fieldtype": "Check",
+   "label": "Detected Ambiguity"
+  },
+  {
+   "fieldname": "ambiguity_details",
+   "fieldtype": "Small Text",
+   "label": "Ambiguity Details"
+  },
+  {
+   "default": "0",
+   "fieldname": "duplicate_detected",
+   "fieldtype": "Check",
+   "label": "Duplicate Detected"
+  },
+  {
+   "fieldname": "duplicate_reference",
+   "fieldtype": "Link",
+   "label": "Duplicate Reference",
+   "options": "LMS Question"
+  },
+  {
+   "fieldname": "column_break_qval_chk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "topic_relevance_ok",
+   "fieldtype": "Check",
+   "label": "Topic Relevance OK"
+  },
+  {
+   "default": "1",
+   "fieldname": "difficulty_consistent",
+   "fieldtype": "Check",
+   "label": "Difficulty Consistent"
+  },
+  {
+   "fieldname": "validation_model",
+   "fieldtype": "Data",
+   "label": "Validation Model"
+  },
+  {
+   "fieldname": "validation_provider",
+   "fieldtype": "Data",
+   "label": "Validation Provider"
+  },
+  {
+   "fieldname": "validation_timestamp",
+   "fieldtype": "Datetime",
+   "label": "Validation Timestamp"
+  },
+  {
+   "fieldname": "section_break_qval_remarks",
+   "fieldtype": "Section Break",
+   "label": "Validation Remarks & Issues"
+  },
+  {
+   "fieldname": "validation_remarks",
+   "fieldtype": "Long Text",
+   "label": "Validation Remarks"
+  },
+  {
+   "fieldname": "detected_issues",
+   "fieldtype": "Long Text",
+   "label": "Detected Issues (JSON)"
+  },
+  {
+   "fieldname": "section_break_qval_teacher",
+   "fieldtype": "Section Break",
+   "label": "Teacher Review"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "teacher_approval_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Teacher Approval Status",
+   "options": "Pending\nApproved\nCorrected & Approved\nRejected"
+  },
+  {
+   "fieldname": "reviewed_by",
+   "fieldtype": "Link",
+   "label": "Reviewed By",
+   "options": "User"
+  },
+  {
+   "fieldname": "reviewed_on",
+   "fieldtype": "Datetime",
+   "label": "Reviewed On"
+  },
+  {
+   "fieldname": "teacher_remarks",
+   "fieldtype": "Small Text",
+   "label": "Teacher Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-28 06:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "LMS",
+ "name": "AI Question Validation",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Principal",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Moderator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Course Creator",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

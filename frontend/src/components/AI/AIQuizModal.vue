@@ -770,7 +770,10 @@ async function saveQuiz(action = 'Draft') {
 		})
 
 		if (res && res.quiz_name) {
-			toast.success(__('Quiz saved successfully as {0}!').format(res.release_status))
+			const valNote = res.validation_queued
+				? __(' ({0} questions queued for background quality validation)').format(res.validation_queued)
+				: ''
+			toast.success(__('Quiz saved successfully as {0}!').format(res.release_status) + valNote)
 			isOpen.value = false
 			emit('quizSaved', res)
 		}

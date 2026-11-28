@@ -95,6 +95,23 @@
 						</select>
 					</div>
 
+					<!-- Validation Status Filter -->
+					<div>
+						<label class="block text-xs font-medium text-ink-gray-7 mb-1">{{ __('Validation Status') }}</label>
+						<select
+							v-model="filters.validation_status"
+							class="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+							@change="searchQuestions"
+						>
+							<option value="All">{{ __('All Statuses') }}</option>
+							<option value="Pending Validation">{{ __('Pending Validation') }}</option>
+							<option value="Validated">{{ __('Validated') }}</option>
+							<option value="Needs Review">{{ __('Needs Review') }}</option>
+							<option value="Rejected">{{ __('Rejected') }}</option>
+							<option value="Manually Approved">{{ __('Manually Approved') }}</option>
+						</select>
+					</div>
+
 					<!-- Search Action -->
 					<div class="flex items-end">
 						<Button variant="solid" theme="violet" class="w-full" @click="searchQuestions">
@@ -147,10 +164,56 @@
 								>
 									{{ q.source }}
 								</Badge>
+								<Badge
+									v-if="q.validation_status"
+									variant="subtle"
+									:theme="validationBadgeTheme(q.validation_status)"
+									size="sm"
+								>
+									{{ q.validation_status }}
+								</Badge>
+								<Badge
+									variant="outline"
+									:theme="q.approval_status === 'Approved' ? 'green' : (q.approval_status === 'Rejected' ? 'red' : 'gray')"
+									size="sm"
+								>
+									{{ q.approval_status === 'Approved' ? __('Published') : (q.approval_status || 'Draft') }}
+								</Badge>
 							</div>
 
 							<!-- Question Actions -->
-							<div class="flex items-center gap-1">
+							<div class="flex items-center gap-1 flex-wrap">
+								<Button
+									v-if="q.validation_status === 'Validated' && q.approval_status !== 'Approved'"
+									size="sm"
+									variant="solid"
+									theme="green"
+									@click="reviewQuestion(q, 'publish')"
+								>
+									{{ __('Publish') }}
+								</Button>
+								<Button
+									v-if="q.validation_status === 'Needs Review' || q.validation_status === 'Rejected' || q.validation_status === 'Pending Validation'"
+									size="sm"
+									variant="outline"
+									theme="green"
+									@click="reviewQuestion(q, 'approve')"
+								>
+									{{ __('Approve') }}
+								</Button>
+								<Button
+									v-if="q.validation_status && q.validation_status !== 'Rejected'"
+									size="sm"
+									variant="outline"
+									theme="red"
+									@click="reviewQuestion(q, 'reject')"
+								>
+									{{ __('Reject') }}
+								</Button>
+								<Button size="sm" variant="ghost" @click="revalidateQuestion(q)">
+									<template #prefix><span class="lucide-refresh-cw size-3.5"></span></template>
+									{{ __('Validate') }}
+								</Button>
 								<Button size="sm" variant="ghost" @click="openEditModal(q)">
 									<template #prefix><span class="lucide-pencil size-3.5"></span></template>
 									{{ __('Edit') }}
@@ -179,6 +242,34 @@
 						<!-- Explanation -->
 						<div v-if="q.explanation" class="text-xs text-ink-gray-6 bg-gray-50 dark:bg-gray-800 p-2 rounded border border-gray-100">
 							<span class="font-semibold text-ink-gray-7">{{ __('Explanation:') }}</span> {{ q.explanation }}
+						</div>
+
+						<!-- AI Quality Validation Report -->
+						<div
+							v-if="q.validation_status || q.validation_remarks"
+							class="text-xs p-2.5 rounded-lg border space-y-1"
+							:class="q.validation_status === 'Needs Review' || q.validation_status === 'Rejected' ? 'bg-amber-50/70 border-amber-200 text-amber-950' : 'bg-slate-50 border-slate-200 text-slate-800'"
+						>
+							<div class="flex flex-wrap items-center justify-between gap-2 font-semibold">
+								<span>{{ __('AI Quality Validation:') }} {{ q.validation_status || 'Unvalidated' }}</span>
+								<div class="flex flex-wrap items-center gap-3 text-[11px] font-normal">
+									<span v-if="q.validation_details?.correct_answer_verification">
+										{{ __('Answer Check:') }} <strong>{{ q.validation_details.correct_answer_verification }}</strong>
+									</span>
+									<span v-if="q.validation_details?.detected_ambiguity" class="text-amber-700 font-semibold">
+										{{ __('Ambiguity Flagged') }}
+									</span>
+									<span v-if="q.validation_details?.validation_model">
+										{{ __('Model:') }} {{ q.validation_details.validation_model }}
+									</span>
+									<span v-if="q.validation_details?.teacher_approval_status">
+										{{ __('Teacher Review:') }} {{ q.validation_details.teacher_approval_status }}
+									</span>
+								</div>
+							</div>
+							<div v-if="q.validation_remarks" class="whitespace-pre-line text-[11px] leading-relaxed">
+								{{ q.validation_remarks }}
+							</div>
 						</div>
 
 						<!-- Meta Footer -->
@@ -273,6 +364,15 @@
 					<Button variant="outline" @click="showQuestionModal = false">
 						{{ __('Cancel') }}
 					</Button>
+					<Button
+						v-if="isEdit"
+						variant="solid"
+						theme="green"
+						:loading="modalSaving"
+						@click="saveAndApproveQuestion"
+					>
+						{{ __('Save & Manually Approve') }}
+					</Button>
 					<Button variant="solid" theme="violet" :loading="modalSaving" @click="saveBankQuestion">
 						{{ __('Save Question') }}
 					</Button>
@@ -306,6 +406,7 @@ const filters = reactive({
 	difficulty: 'All',
 	question_type: 'All',
 	course: '',
+	validation_status: 'All',
 })
 
 const editForm = reactive({
@@ -358,6 +459,7 @@ async function searchQuestions() {
 			difficulty: filters.difficulty !== 'All' ? filters.difficulty : undefined,
 			question_type: filters.question_type !== 'All' ? filters.question_type : undefined,
 			course: filters.course || undefined,
+			validation_status: filters.validation_status !== 'All' ? filters.validation_status : undefined,
 			start: 0,
 			page_length: 50,
 		})
@@ -427,6 +529,62 @@ async function saveBankQuestion() {
 		toast.error(e.message || __('Failed to save question.'))
 	} finally {
 		modalSaving.value = false
+	}
+}
+
+function validationBadgeTheme(status) {
+	if (status === 'Validated' || status === 'Manually Approved') return 'green'
+	if (status === 'Needs Review') return 'orange'
+	if (status === 'Rejected') return 'red'
+	if (status === 'Pending Validation') return 'blue'
+	return 'gray'
+}
+
+async function saveAndApproveQuestion() {
+	if (!editForm.question.trim() || !editForm.name) return
+	modalSaving.value = true
+	try {
+		await call('lms.lms.ai.ai_assessment_api.api_teacher_review_question', {
+			question_name: editForm.name,
+			action: 'correct_and_approve',
+			updated_data: JSON.stringify(editForm),
+			teacher_remarks: 'Corrected and manually approved by teacher.',
+		})
+		toast.success(__('Question corrected, manually approved, and published!'))
+		showQuestionModal.value = false
+		await searchQuestions()
+	} catch (e) {
+		toast.error(e.message || __('Failed to approve question.'))
+	} finally {
+		modalSaving.value = false
+	}
+}
+
+async function reviewQuestion(q, action) {
+	try {
+		await call('lms.lms.ai.ai_assessment_api.api_teacher_review_question', {
+			question_name: q.name,
+			action,
+		})
+		toast.success(__('Question status updated.'))
+		await searchQuestions()
+	} catch (e) {
+		toast.error(e.message || __('Review action failed.'))
+	}
+}
+
+async function revalidateQuestion(q) {
+	try {
+		await call('lms.lms.ai.ai_assessment_api.api_validate_questions_async', {
+			question_names: JSON.stringify([q.name]),
+			course: q.course || undefined,
+			chapter: q.chapter || undefined,
+			lesson: q.lesson || undefined,
+		})
+		toast.success(__('Background validation queued for {0}.').format(q.name))
+		await searchQuestions()
+	} catch (e) {
+		toast.error(e.message || __('Failed to queue validation.'))
 	}
 }
 </script>

@@ -19,7 +19,26 @@ QUESTION_POSSIBILITY_FIELDS = [f"possibility_{i}" for i in range(1, 11)]
 class LMSQuestion(Document):
 	def validate(self):
 		validate_correct_answers(self)
+		validate_ai_publication_guard(self)
 		update_question_title(self)
+
+
+def validate_ai_publication_guard(question):
+	"""Prevent AI-generated questions marked Pending Validation, Needs Review, or Rejected from being published automatically."""
+	if not question.get("is_ai_generated"):
+		return
+	v_status = question.get("validation_status") or ""
+	if (
+		question.get("approval_status") == "Approved"
+		and v_status in ("Pending Validation", "Needs Review", "Rejected")
+		and not getattr(question.flags, "allow_manual_publish", False)
+	):
+		frappe.throw(
+			_(
+				"Questions with validation status '{0}' cannot be published automatically. Please complete validation or manually approve after teacher review."
+			).format(v_status),
+			frappe.ValidationError,
+		)
 
 
 def validate_correct_answers(question):

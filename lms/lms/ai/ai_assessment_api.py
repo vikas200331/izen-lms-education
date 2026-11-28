@@ -31,6 +31,11 @@ from lms.lms.ai.question_bank import (
 	detect_duplicate_question,
 	search_question_bank,
 )
+from lms.lms.ai.question_validator import (
+	enqueue_question_validation,
+	get_validation_settings,
+	teacher_review_question,
+)
 from lms.lms.ai.question_paper_generator import (
 	generate_question_paper,
 	save_ai_question_paper,
@@ -114,6 +119,10 @@ def api_get_ai_config():
 		"school_name": cfg.get("school_name", "Izensphere International School"),
 		"school_logo": frappe.db.get_single_value("LMS Settings", "school_logo"),
 		"default_mode": cfg.get("default_generation_mode", "Chapter-Based"),
+		"enable_ai_question_validation": get_validation_settings().get("enabled", 1),
+		"validation_ai_provider": frappe.db.get_single_value("LMS Settings", "validation_ai_provider") or "Ollama",
+		"validation_ollama_model": frappe.db.get_single_value("LMS Settings", "validation_ollama_model") or "",
+		"validation_base_url": frappe.db.get_single_value("LMS Settings", "validation_base_url") or "",
 	}
 
 
@@ -178,6 +187,14 @@ def api_save_ai_settings(settings: str | dict | None = None, validate_credential
 		doc.school_name = str(settings["school_name"]).strip()
 	if "default_mode" in settings and settings["default_mode"] is not None:
 		doc.default_generation_mode = str(settings["default_mode"]).strip()
+	if "enable_ai_question_validation" in settings:
+		doc.enable_ai_question_validation = cint(settings["enable_ai_question_validation"])
+	if "validation_ai_provider" in settings and settings["validation_ai_provider"] is not None:
+		doc.validation_ai_provider = str(settings["validation_ai_provider"]).strip() or "Ollama"
+	if "validation_ollama_model" in settings and settings["validation_ollama_model"] is not None:
+		doc.validation_ollama_model = str(settings["validation_ollama_model"]).strip()
+	if "validation_base_url" in settings and settings["validation_base_url"] is not None:
+		doc.validation_base_url = str(settings["validation_base_url"]).strip()
 
 	new_openai_key = str(settings["openai_api_key"]).strip() if settings.get("openai_api_key") else ""
 	new_claude_key = str(settings["claude_api_key"]).strip() if settings.get("claude_api_key") else ""
@@ -614,10 +631,11 @@ def api_search_question_bank(
 	marks: int | None = None,
 	search_query: str | None = None,
 	approval_status: str | None = None,
+	validation_status: str | None = None,
 	start: int = 0,
 	page_length: int = 20,
 ):
-	"""Searches and filters approved questions in the Question Bank."""
+	"""Searches and filters questions in the Question Bank (including quality validation statuses)."""
 	_check_teacher_or_admin_permission()
 	return search_question_bank(
 		course=course,
@@ -628,6 +646,7 @@ def api_search_question_bank(
 		marks=cint(marks) if marks else None,
 		search_query=search_query,
 		approval_status=approval_status,
+		validation_status=validation_status,
 		start=cint(start) or 0,
 		page_length=cint(page_length) or 20,
 	)
@@ -640,6 +659,84 @@ def api_save_bank_question(data: str | dict):
 	if isinstance(data, str):
 		data = json.loads(data)
 	return create_or_update_bank_question(data)
+
+
+@frappe.whitelist()
+def api_validate_questions_async(
+	question_names: str | list,
+	course: str | None = None,
+	chapter: str | None = None,
+	lesson: str | None = None,
+):
+	"""Enqueues background AI quality validation for one or more questions."""
+	_check_teacher_or_admin_permission()
+	if isinstance(question_names, str):
+		try:
+			question_names = json.loads(question_names)
+		except Exception:
+			question_names = [q.strip() for q in question_names.split(",") if q.strip()]
+	return enqueue_question_validation(question_names, course=course, chapter=chapter, lesson=lesson)
+
+
+@frappe.whitelist()
+def api_get_question_validation_details(question_name: str):
+	"""Returns all AI Question Validation records for a specific question."""
+	_check_teacher_or_admin_permission()
+	if not frappe.db.exists("LMS Question", question_name):
+		frappe.throw(_("Question {0} not found.").format(question_name), frappe.DoesNotExistError)
+	rows = frappe.get_all(
+		"AI Question Validation",
+		filters={"question": question_name},
+		fields=[
+			"name",
+			"question",
+			"validation_status",
+			"ai_validation_result",
+			"validation_score",
+			"original_question",
+			"generated_answer",
+			"validation_remarks",
+			"detected_issues",
+			"detected_ambiguity",
+			"ambiguity_details",
+			"correct_answer_verification",
+			"duplicate_detected",
+			"duplicate_reference",
+			"topic_relevance_ok",
+			"difficulty_consistent",
+			"validation_model",
+			"validation_provider",
+			"validation_timestamp",
+			"teacher_approval_status",
+			"reviewed_by",
+			"reviewed_on",
+			"teacher_remarks",
+			"creation",
+		],
+		order_by="creation desc",
+	)
+	return rows
+
+
+@frappe.whitelist()
+def api_teacher_review_question(
+	question_name: str,
+	action: str,
+	updated_data: str | dict | None = None,
+	teacher_remarks: str = "",
+):
+	"""Allows teachers to approve, correct & approve, publish, or reject a validated/flagged question."""
+	_check_teacher_or_admin_permission()
+	if isinstance(updated_data, str) and updated_data.strip():
+		updated_data = json.loads(updated_data)
+	elif not isinstance(updated_data, dict):
+		updated_data = None
+	return teacher_review_question(
+		question_name=question_name,
+		action=action,
+		updated_data=updated_data,
+		teacher_remarks=teacher_remarks or "",
+	)
 
 
 @frappe.whitelist()
