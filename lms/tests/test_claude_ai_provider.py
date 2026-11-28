@@ -149,6 +149,13 @@ class TestClaudeAIProviderIntegration(FrappeTestCase):
 				"claude_max_tokens": cls._orig_settings.get("claude_max_tokens", 4096),
 				"claude_temperature": cls._orig_settings.get("claude_temperature", 0.7),
 			})
+			if not cls._orig_settings.get("has_claude_api_key"):
+				frappe.db.sql("DELETE FROM `tabSingles` WHERE doctype='LMS Settings' AND field='claude_api_key'")
+				frappe.db.sql("DELETE FROM `__Auth` WHERE doctype='LMS Settings' AND fieldname='claude_api_key'")
+			if not cls._orig_settings.get("has_openai_api_key"):
+				frappe.db.sql("DELETE FROM `tabSingles` WHERE doctype='LMS Settings' AND field='openai_api_key'")
+				frappe.db.sql("DELETE FROM `__Auth` WHERE doctype='LMS Settings' AND fieldname='openai_api_key'")
+			frappe.db.commit()
 		except Exception:
 			pass
 		super().tearDownClass()
