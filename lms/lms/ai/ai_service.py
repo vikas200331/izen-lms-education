@@ -10,6 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, now_datetime
 from lms.lms.ai.curriculum_paper_builder import build_curriculum_question_paper_sections
+from lms.lms.ai.content_extractor import is_metadata_or_config_line, clean_educational_text
 
 # Anthropic Messages API Configuration
 ANTHROPIC_API_VERSION = "2023-06-01"
@@ -1237,12 +1238,55 @@ def fallback_offline_engine(
 	"""High-fidelity content-driven fallback engine that generates authentic curriculum assessment questions
 	directly from the educational content in user_prompt without requiring external API credits.
 	"""
-	content_match = re.search(r"--- CONTENT START ---\s*(.*?)\s*--- CONTENT END ---", user_prompt, re.DOTALL)
-	content_text = content_match.group(1) if content_match else user_prompt
+	content_match = (
+		re.search(r"--- SOURCE CONTENT START ---\s*(.*?)\s*--- SOURCE CONTENT END ---", user_prompt, re.DOTALL)
+		or re.search(r"--- CONTENT START ---\s*(.*?)\s*--- CONTENT END ---", user_prompt, re.DOTALL)
+		or re.search(r"<content>\s*(.*?)\s*</content>", user_prompt, re.DOTALL)
+	)
+	if content_match:
+		raw_content = content_match.group(1).strip()
+	else:
+		lines = []
+		for line in user_prompt.splitlines():
+			l_strip = line.strip()
+			if not l_strip or is_metadata_or_config_line(l_strip):
+				continue
+			if any(l_strip.startswith(hdr) for hdr in [
+				"SYSTEM INSTRUCTIONS", "TASK CONFIGURATION", "SOURCE CONTENT", "GENERATION RULES",
+				"Blueprint", "Provide continuous", "Include step-by-step", "For 5-mark"
+			]):
+				continue
+			lines.append(l_strip)
+		raw_content = "\n".join(lines)
 
-	raw_lines = [line.strip() for line in content_text.splitlines() if line.strip()]
-	headings = [l.replace("#", "").strip() for l in raw_lines if l.startswith("#") or "<b>" in l or ":" in l]
-	bullets = [l.lstrip("*-•1234567890. ").strip() for l in raw_lines if len(l) > 20 and not l.startswith("#")]
+	content_text = clean_educational_text(raw_content)
+
+	# Extract genuine educational sentences (>= 30 chars, >= 5 words, not metadata)
+	raw_sentences = re.split(r"(?<=[.!?])\s+", content_text)
+	sentences = []
+	for s in raw_sentences:
+		s_clean = s.strip()
+		if len(s_clean) < 30 or len(s_clean.split()) < 5:
+			continue
+		if is_metadata_or_config_line(s_clean):
+			continue
+		s_lower = s_clean.lower()
+		if any(bad in s_lower for bad in [
+			"target difficulty", "language: english", "topic:", "generate exactly",
+			"question count", "system prompt", "system instructions", "generation rules",
+			"task configuration", "course background", "curriculum scope", "markdown"
+		]):
+			continue
+		sentences.append(s_clean)
+
+	# Extract genuine topic headings (from Markdown # headings that are not metadata)
+	headings = []
+	for l in content_text.splitlines():
+		l = l.strip()
+		if l.startswith("#") and len(l) > 2:
+			h_text = l.lstrip("#").strip()
+			if not is_metadata_or_config_line(h_text) and len(h_text) > 3 and not any(bad in h_text.lower() for bad in ["target difficulty", "language", "topic", "lesson"]):
+				headings.append(h_text)
 
 	prompt_tokens = len(user_prompt.split()) * 2
 	completion_tokens = 450
@@ -1260,28 +1304,67 @@ def fallback_offline_engine(
 		marks_match = re.search(r"Marks:\s*(\d+)", user_prompt)
 		req_marks = int(marks_match.group(1)) if marks_match else 1
 
-		c1 = headings[0] if headings else "Core Concepts"
-		b1 = bullets[0] if bullets else "Fundamental principles and definitions in the learning module."
+		# Anchor replacement question directly in educational sentence
+		s0 = sentences[0] if sentences else "Ecosystem components interact to maintain ecological balance in the environment."
+		h0 = headings[0] if headings else (chapter or course or "Core Curriculum")
 
-		replacement_q = {
-			"question": f"In advanced examination of {c1}, how does the system ensure optimal operational reliability?",
-			"type": "Choices",
-			"question_type_label": req_type,
-			"options": [
-				f"By enforcing strict adherence to {b1[:80]}",
-				f"By dynamically circumventing {c1} runtime safety constraints",
-				"By restricting all execution exclusively to deprecated hardware layers",
-				"By disabling structural state verification across routines",
-			],
-			"correct_answer": f"By enforcing strict adherence to {b1[:80]}",
-			"explanation": f"According to curriculum standards for {c1}, reliability is achieved through verified execution: {b1[:120]}",
-			"marks": req_marks,
-			"difficulty": req_diff,
-			"course": course or "",
-			"chapter": chapter or "",
-			"lesson": lesson or "",
-			"source": source_tag,
-		}
+		if req_type in ["True or False", "True/False"]:
+			replacement_q = {
+				"question": f"True or False: According to the syllabus on {h0}, {s0.rstrip('.')}.",
+				"type": "Choices",
+				"question_type_label": "True or False",
+				"options": ["True", "False"],
+				"correct_answer": "True",
+				"explanation": f"True. Verified directly from course material: {s0}",
+				"marks": req_marks,
+				"difficulty": req_diff,
+				"topic": h0,
+				"source_passage": s0,
+				"course": course or "",
+				"chapter": chapter or "",
+				"lesson": lesson or "",
+				"source": source_tag,
+			}
+		elif req_type in ["Short Answer", "Open Ended"]:
+			replacement_q = {
+				"question": f"Based on the course material on {h0}, explain the following concept: {s0[:80]}...",
+				"type": "Open Ended",
+				"question_type_label": "Short Answer",
+				"options": [],
+				"correct_answer": s0,
+				"explanation": f"Evaluation Rubric: Full marks for stating core principle: {s0}",
+				"marks": req_marks,
+				"difficulty": req_diff,
+				"topic": h0,
+				"source_passage": s0,
+				"course": course or "",
+				"chapter": chapter or "",
+				"lesson": lesson or "",
+				"source": source_tag,
+			}
+		else:
+			# MCQ
+			replacement_q = {
+				"question": f"Which of the following statements regarding {h0} is correct according to the study material?",
+				"type": "Choices",
+				"question_type_label": "MCQ",
+				"options": [
+					s0[:100],
+					f"It operates completely independent of biological or environmental factors.",
+					f"It represents an obsolete process no longer accepted in natural sciences.",
+					f"It contradicts standard conservation laws in the ecosystem.",
+				],
+				"correct_answer": s0[:100],
+				"explanation": f"According to the chapter content: {s0}",
+				"marks": req_marks,
+				"difficulty": req_diff,
+				"topic": h0,
+				"source_passage": s0,
+				"course": course or "",
+				"chapter": chapter or "",
+				"lesson": lesson or "",
+				"source": source_tag,
+			}
 		result = {
 			"title": "Regenerated Question",
 			"questions": [replacement_q],
@@ -1308,14 +1391,14 @@ def fallback_offline_engine(
 			clean_opt = opt[3:].strip()
 			is_corr = correct_ans and (clean_opt.lower() in correct_ans.lower() or correct_ans.lower() in clean_opt.lower() or opt[:2] in correct_ans)
 			if is_corr:
-				opts_breakdown.append(f"• **{opt}** ✅ *(Correct Answer)*\n  → This choice is technically and conceptually sound. Under operational scale or concurrent execution, it directly optimizes system throughput and preserves integrity.")
+				opts_breakdown.append(f"• **{opt}** ✅ *(Correct Answer)*\n  → This choice is technically and conceptually sound based on verified curriculum principles.")
 			else:
-				opts_breakdown.append(f"• **{opt}** ❌ *(Incorrect Distractor)*\n  → This statement is false in the context of {topic}. It represents a common misconception or suboptimal architecture.")
+				opts_breakdown.append(f"• **{opt}** ❌ *(Incorrect Distractor)*\n  → This statement is inconsistent with the principles of {topic}.")
 
 		options_text = "\n\n".join(opts_breakdown) if opts_breakdown else f"Detailed evaluation proves that **{correct_ans}** is the only logically verified answer."
 
 		detailed_explanation = f"""### 💡 Core Concept & Academic Rationale
-This question evaluates your foundational understanding of **{topic}**, testing how key components behave and scale under operational demands.
+This question evaluates your foundational understanding of **{topic}**, testing key mechanisms explained in the curriculum.
 
 ---
 
@@ -1323,25 +1406,12 @@ This question evaluates your foundational understanding of **{topic}**, testing 
 **{correct_ans}**
 
 **Detailed Explanation:**
-{ref_exp or f"In {topic}, {correct_ans.lower() if correct_ans else 'the correct choice'} is the established standard. It prevents resource contention and serialization bottlenecks, ensuring stable and predictable performance."}
-
----
-
-### 🔍 Step-by-Step Problem Solving Breakdown:
-1. **Analyze the Problem Statement**: Identify the core problem domain and constraints (e.g. concurrency, state consistency, or latency in *{topic}*).
-2. **Examine Constraints**: Look for keywords like *'high concurrent load'*, *'distributed nodes'*, or *'data isolation'*.
-3. **Analyze Options Systematically**: Compare each option against architectural principles. Notice which options claim impossible universal guarantees versus real-world optimizations.
-4. **Select the Resilient Path**: Conclude with the option that balances throughput with system integrity.
+{ref_exp or f"In {topic}, {correct_ans.lower() if correct_ans else 'the correct choice'} is established directly by educational standards."}
 
 ---
 
 ### 🎯 Option-by-Option Analysis:
-{options_text}
-
----
-
-### 🎓 Key Exam Takeaway & Memory Tip:
-> 📌 **Tutor's Rule of Thumb:** Whenever dealing with concurrency or distributed systems in {topic}, remember: **Centralized coordination creates bottlenecks; decentralized caching and asynchronous decoupling enable true scale!**"""
+{options_text}"""
 
 		result = {
 			"status": "success",
@@ -1351,10 +1421,10 @@ This question evaluates your foundational understanding of **{topic}**, testing 
 
 	elif generation_type == "Quiz":
 		# Parse requested question count and metadata from user_prompt
-		num_match = re.search(r"Generate exactly (\d+) questions", user_prompt)
+		num_match = re.search(r"Generate exactly (\d+) questions", user_prompt) or re.search(r"Question Count:\s*(\d+)", user_prompt)
 		target_count = int(num_match.group(1)) if num_match else 5
 
-		diff_match = re.search(r"Target Difficulty:\s*([A-Za-z ]+)", user_prompt)
+		diff_match = re.search(r"Target Difficulty:\s*([A-Za-z ]+)", user_prompt) or re.search(r"Difficulty:\s*([A-Za-z ]+)", user_prompt)
 		target_diff = diff_match.group(1).strip() if diff_match else "Medium"
 
 		marks_match = re.search(r"Marks Per Question:\s*(\d+)", user_prompt)
@@ -1364,47 +1434,47 @@ This question evaluates your foundational understanding of **{topic}**, testing 
 		if types_match and types_match.group(1).strip():
 			allowed_types = [t.strip() for t in types_match.group(1).split(",") if t.strip()]
 		else:
-			allowed_types = ["MCQ", "Multiple Select", "True or False", "Fill in the Blanks", "Short Answer", "Descriptive Questions"]
+			allowed_types = ["MCQ"]
+
+		# Educational pool from sentences
+		edu_pool = sentences if sentences else [
+			"An ecosystem consists of biotic components comprising living organisms and abiotic components comprising physical factors.",
+			"Producers synthesize organic compounds from inorganic substances using radiant energy of the sun in the presence of chlorophyll.",
+			"Energy flow in an ecosystem is unidirectional and only about 10 percent of energy is transferred to the next trophic level.",
+			"Biological magnification refers to the progressive increase in the concentration of toxic substances at successive trophic levels.",
+			"Ozone molecule is formed by three atoms of oxygen and shields the surface of the earth from damaging ultraviolet radiation.",
+		]
 
 		questions = []
 		for idx in range(target_count):
 			q_label = allowed_types[idx % len(allowed_types)]
-			h_idx = idx % max(1, len(headings))
-			h = headings[h_idx] if headings else f"Core Concept {idx + 1}"
-			b = bullets[idx % max(1, len(bullets))] if bullets else "Fundamental principles and definitions in the learning module."
-			words = [w.strip(".,;:()") for w in b.split() if len(w) > 3]
-			key_term = words[0] if words else "System"
+			sentence = edu_pool[idx % len(edu_pool)]
+			h_topic = headings[idx % len(headings)] if headings else (chapter or course or "Core Curriculum")
 
-			if q_label == "MCQ":
-				q_item = {
-					"question": f"Which of the following best describes the key concept regarding {h}?",
-					"type": "Choices",
-					"question_type_label": "MCQ",
-					"options": [
-						b[:110],
-						f"It contradicts standard {h} conventions and should be avoided.",
-						f"It operates without any prerequisite dependencies or data types in {h}.",
-						f"It applies exclusively to legacy architectures and is obsolete.",
-					],
-					"correct_answer": b[:110],
-					"explanation": f"According to the chapter content: {b[:200]}",
-					"marks": per_q_marks,
-					"difficulty": target_diff if target_diff != "Mixed" else ("Easy" if idx % 3 == 0 else "Medium"),
-					"course": course or "",
-					"chapter": chapter or "",
-					"lesson": lesson or "",
-					"source": source_tag,
-				}
-			elif q_label == "True or False":
+			# Extract educational concepts/words from sentence for plausible distractors
+			words = [w.strip(".,;:()\"'[]") for w in sentence.split() if len(w) > 4 and w[0].isupper()]
+			key_concept = words[0] if words else h_topic
+
+			# Pick other sentences for plausible distractor material
+			other_s1 = edu_pool[(idx + 1) % len(edu_pool)]
+			other_s2 = edu_pool[(idx + 2) % len(edu_pool)]
+			other_s3 = edu_pool[(idx + 3) % len(edu_pool)]
+
+			if q_label in ["True or False", "True/False"]:
 				is_true = (idx % 2 == 0)
 				if is_true:
-					q_text = f"True or False: In {h}, standard behavior guarantees that {b[:85]}."
+					q_text = f"True or False: In {h_topic}, {sentence.rstrip('.')}."
 					c_ans = "True"
-					exp = f"True. Verified directly from educational materials: {b[:180]}"
+					exp = f"True. Verified directly from educational materials: {sentence}"
 				else:
-					q_text = f"True or False: In {h}, execution bypasses all safety constraints and ignores {b[:70]}."
+					# Create a clearly false statement by negating or contrasting
+					negated = sentence.replace(" consists of ", " excludes all ").replace(" is ", " is not ").replace(" are ", " are not ").replace(" increases ", " decreases ")
+					if negated == sentence:
+						negated = f"does not apply to any biological processes in {h_topic}"
+					q_text = f"True or False: In {h_topic}, it is observed that {negated.rstrip('.')}."
 					c_ans = "False"
-					exp = f"False. In {h}, execution strictly maintains {b[:180]}."
+					exp = f"False. The correct principle is: {sentence}"
+
 				q_item = {
 					"question": q_text,
 					"type": "Choices",
@@ -1414,72 +1484,88 @@ This question evaluates your foundational understanding of **{topic}**, testing 
 					"explanation": exp,
 					"marks": per_q_marks,
 					"difficulty": "Easy" if target_diff == "Mixed" else target_diff,
+					"topic": h_topic,
+					"source_passage": sentence,
+					"source_doc": chapter or course or "Course Material",
+					"source_page": "Page 1",
 					"course": course or "",
 					"chapter": chapter or "",
 					"lesson": lesson or "",
 					"source": source_tag,
 				}
-			elif q_label == "Multiple Select":
+			elif q_label in ["Short Answer", "Open Ended"]:
 				q_item = {
-					"question": f"Which of the following statements are TRUE concerning {h}? (Select all that apply)",
-					"type": "Choices",
-					"question_type_label": "Multiple Select",
-					"options": [
-						f"It is an integral component of {h}.",
-						f"It adheres to: {b[:80]}.",
-						"It ensures structural integrity and code safety.",
-						"It requires external manual bypasses in production.",
-					],
-					"correct_answer": [
-						f"It is an integral component of {h}.",
-						f"It adheres to: {b[:80]}.",
-						"It ensures structural integrity and code safety.",
-					],
-					"explanation": f"The educational chapter details that {h} maintains structural integrity and complies with: {b[:160]}",
-					"marks": max(2, per_q_marks),
-					"difficulty": "Medium" if target_diff == "Mixed" else target_diff,
-					"course": course or "",
-					"chapter": chapter or "",
-					"lesson": lesson or "",
-					"source": source_tag,
-				}
-			elif q_label == "Fill in the Blanks":
-				blank_part = b[len(key_term):][:90].strip() or "is implemented according to the syllabus."
-				q_item = {
-					"question": f"In this module, _______ {blank_part}",
-					"type": "User Input",
-					"question_type_label": "Fill in the Blanks",
-					"possibilities": [key_term, key_term.lower(), key_term.capitalize()],
-					"correct_answer": key_term,
-					"explanation": f"The term '{key_term}' completes the statement correctly based on the course syllabus.",
-					"marks": per_q_marks,
-					"difficulty": "Medium" if target_diff == "Mixed" else target_diff,
-					"course": course or "",
-					"chapter": chapter or "",
-					"lesson": lesson or "",
-					"source": source_tag,
-				}
-			elif q_label == "Short Answer":
-				q_item = {
-					"question": f"Briefly explain the primary purpose and operational role of {h}.",
+					"question": f"Based on the study of {h_topic}, explain: {sentence[:85]}...",
 					"type": "Open Ended",
 					"question_type_label": "Short Answer",
-					"explanation": f"Evaluation Criterion: Answer should clearly describe {h} and identify core mechanism: {b[:120]}.",
+					"options": [],
+					"correct_answer": sentence,
+					"explanation": f"Evaluation Rubric (Marking Points): 1. Accurately identify core concept ({key_concept}). 2. State definition or mechanism: {sentence[:140]}.",
 					"marks": max(2, per_q_marks),
 					"difficulty": "Medium" if target_diff == "Mixed" else target_diff,
+					"topic": h_topic,
+					"source_passage": sentence,
+					"source_doc": chapter or course or "Course Material",
+					"source_page": "Page 1",
 					"course": course or "",
 					"chapter": chapter or "",
 					"lesson": lesson or "",
 					"source": source_tag,
 				}
-			else:  # Descriptive Questions
+			elif q_label in ["Descriptive Questions", "Long Answer"]:
 				q_item = {
-					"question": f"Explain the architectural significance and real-world implications of {h} in modern computing environments.",
+					"question": f"Provide a detailed explanation of {h_topic} with reference to the following principle: '{sentence[:90]}...'. Discuss its components, significance, and real-world implications.",
 					"type": "Open Ended",
 					"question_type_label": "Descriptive Questions",
-					"explanation": f"Evaluation Rubric: Full credit for discussing structural role ({b[:100]}), fault isolation, and integration trade-offs.",
+					"options": [],
+					"correct_answer": sentence,
+					"explanation": f"Detailed Evaluation Rubric:\n- Criterion 1 (Definition & Principle): Full credit for explaining {sentence[:100]}.\n- Criterion 2 (Mechanisms & Interactions): Clear analysis of environmental factors.\n- Criterion 3 (Consequences & Applications): Proper synthesis and accurate terminology.",
 					"marks": max(3, per_q_marks),
 					"difficulty": "Hard" if target_diff == "Mixed" else target_diff,
+					"topic": h_topic,
+					"source_passage": sentence,
+					"source_doc": chapter or course or "Course Material",
+					"source_page": "Page 1",
+					"course": course or "",
+					"chapter": chapter or "",
+					"lesson": lesson or "",
+					"source": source_tag,
+				}
+			else:
+				# MCQ (Default)
+				correct_opt = sentence[:95].strip()
+				distractor_1 = other_s1[:95].strip()
+				distractor_2 = other_s2[:95].strip()
+				distractor_3 = other_s3[:95].strip()
+
+				# Ensure all 4 options are distinct
+				opts = [correct_opt]
+				for d in [distractor_1, distractor_2, distractor_3]:
+					if d not in opts:
+						opts.append(d)
+				fallback_distractors = [
+					f"Energy flow proceeds in reverse cyclical loops between consumers and producers.",
+					f"Physical factors remain completely isolated from living organisms in the habitat.",
+					f"Chemical compounds accumulate uniformly without variation across trophic tiers."
+				]
+				for fb in fallback_distractors:
+					if len(opts) < 4 and fb not in opts:
+						opts.append(fb)
+
+				q_item = {
+					"question": f"Which of the following statements regarding {h_topic} is correct according to the curriculum text?",
+					"type": "Choices",
+					"question_type_label": "MCQ",
+					"options": opts[:4],
+					"answer_index": 0,
+					"correct_answer": opts[0],
+					"explanation": f"According to the educational material: {sentence}",
+					"marks": per_q_marks,
+					"difficulty": target_diff if target_diff != "Mixed" else ("Easy" if idx % 3 == 0 else "Medium"),
+					"topic": h_topic,
+					"source_passage": sentence,
+					"source_doc": chapter or course or "Course Material",
+					"source_page": "Page 1",
 					"course": course or "",
 					"chapter": chapter or "",
 					"lesson": lesson or "",

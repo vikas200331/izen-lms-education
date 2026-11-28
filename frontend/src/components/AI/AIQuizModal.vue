@@ -303,6 +303,9 @@
 								<Badge v-if="q.source" variant="subtle" :theme="q.source === 'Extended Knowledge' ? 'amber' : 'green'" size="sm">
 									{{ q.source }}
 								</Badge>
+								<Badge v-if="q.validation_status" variant="subtle" :theme="q.validation_status === 'Approved' ? 'green' : 'amber'" size="sm">
+									✓ {{ q.validation_status }}
+								</Badge>
 							</div>
 
 							<!-- Question Actions -->
@@ -380,6 +383,17 @@
 							/>
 						</div>
 
+						<!-- Model Answer & Rubric for Open Ended / Short Answer -->
+						<div v-if="q.type === 'Open Ended'" class="text-xs space-y-1 ps-2">
+							<label class="text-ink-gray-7 font-medium">{{ __('Expected Answer / Key Points:') }}</label>
+							<textarea
+								v-model="q.correct_answer"
+								rows="2"
+								class="w-full rounded border border-gray-200 p-2 text-xs focus:outline-none dark:bg-gray-800 dark:border-gray-700"
+								placeholder="Expected model answer..."
+							></textarea>
+						</div>
+
 						<!-- Explanation -->
 						<div class="text-xs ps-2 text-ink-gray-6">
 							<label class="font-medium text-ink-gray-7">{{ __('Explanation:') }}</label>
@@ -388,6 +402,24 @@
 								v-model="q.explanation"
 								class="w-full mt-0.5 rounded border border-gray-200 px-2 py-1 text-xs text-ink-gray-7 dark:bg-gray-800 dark:border-gray-700"
 							/>
+						</div>
+
+						<!-- Source Passage Reference -->
+						<div v-if="q.source_passage || q.source_doc" class="rounded bg-gray-50 dark:bg-gray-800/60 p-2.5 text-xs text-ink-gray-7 space-y-1 border border-gray-100 dark:border-gray-800">
+							<div class="flex items-center justify-between text-ink-gray-5 font-semibold text-[11px]">
+								<span class="flex items-center gap-1.5">
+									<span class="lucide-book-open size-3.5 text-violet-600"></span>
+									{{ __('Source Reference:') }} {{ q.source_doc || __('Course Material') }}
+									<span v-if="q.source_page">&bull; {{ q.source_page }}</span>
+								</span>
+								<span class="text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1">
+									<span class="lucide-check size-3"></span>
+									{{ __('Verified Grounded') }}
+								</span>
+							</div>
+							<p v-if="q.source_passage" class="italic text-ink-gray-6 text-[11px] bg-white dark:bg-gray-900 p-1.5 rounded border border-gray-200/60 dark:border-gray-700">
+								"{{ q.source_passage }}"
+							</p>
 						</div>
 					</div>
 				</div>

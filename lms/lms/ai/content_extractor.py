@@ -95,6 +95,50 @@ def clean_html(raw_html: str) -> str:
 	return clean.strip()
 
 
+SUPPORTED_EXTS = (".pdf", ".docx", ".pptx", ".ppt", ".txt", ".md")
+
+
+def extract_files_from_editorjs(content: str | dict | None) -> list[str]:
+	"""Extract file URLs of attached educational documents from Editor.js data or JSON string."""
+	if not content:
+		return []
+
+	files: list[str] = []
+	raw_str = content if isinstance(content, str) else json.dumps(content)
+
+	# 1. Regex search for direct file URLs inside the raw JSON string
+	found_urls = re.findall(r"/(?:private/)?files/[^\s\"'\\><]+\.(?:pdf|docx|pptx|ppt|txt|md)", raw_str, re.IGNORECASE)
+	for u in found_urls:
+		if u not in files:
+			files.append(u)
+
+	# 2. Structured traversal of Editor.js blocks
+	if isinstance(content, str):
+		try:
+			data = json.loads(content)
+		except Exception:
+			data = None
+	else:
+		data = content
+
+	if isinstance(data, dict):
+		for block in data.get("blocks", []):
+			btype = (block.get("type") or "").lower()
+			bdata = block.get("data") or {}
+			if btype in ("upload", "attach", "attachment", "file", "pdf", "image"):
+				for k in ("file_url", "url", "path", "file"):
+					val = bdata.get(k)
+					if isinstance(val, str) and any(val.lower().endswith(ext) for ext in SUPPORTED_EXTS):
+						if val not in files:
+							files.append(val)
+					elif isinstance(val, dict) and "url" in val:
+						u = val["url"]
+						if isinstance(u, str) and any(u.lower().endswith(ext) for ext in SUPPORTED_EXTS) and u not in files:
+							files.append(u)
+
+	return files
+
+
 def extract_document_text_from_file_doc(file_name_or_url: str) -> dict:
 	"""Extract plain text, structured pages, and tables from an attached document (PDF, DOCX, PPTX, TXT)."""
 	if not file_name_or_url:
@@ -134,49 +178,63 @@ def extract_pdf_text_from_file_doc(file_name_or_url: str) -> str:
 
 
 def extract_lesson_content(lesson_name: str) -> dict:
-	"""Extract rich educational material from a single Course Lesson."""
+	"""Extract rich educational material from a single Course Lesson without metadata pollution."""
 	if not frappe.db.exists("Course Lesson", lesson_name):
 		return {"title": lesson_name, "content": "", "insufficient": True}
 
 	lesson = frappe.get_doc("Course Lesson", lesson_name)
 	text_sections = []
 
-	text_sections.append(f"# Lesson: {lesson.title}")
-
-	# 1. Editor.js Content
+	# 1. Editor.js Content (text blocks)
 	if lesson.content:
 		parsed = parse_editorjs_json(lesson.content)
 		if parsed:
-			text_sections.append("## Content\n" + parsed)
+			text_sections.append(parsed)
 
 	# 2. Markdown Body
-	if lesson.body:
-		text_sections.append("## Notes & Outline\n" + lesson.body.strip())
+	if lesson.body and lesson.body.strip():
+		text_sections.append(lesson.body.strip())
 
-	# 3. Instructor notes / instructor content
-	if lesson.instructor_notes:
-		text_sections.append("## Instructor Notes\n" + lesson.instructor_notes.strip())
+	# 3. Instructor notes / instructor content (if purely educational)
+	if lesson.instructor_notes and lesson.instructor_notes.strip():
+		text_sections.append(lesson.instructor_notes.strip())
 	if lesson.instructor_content:
-		text_sections.append("## Additional Guidelines\n" + parse_editorjs_json(lesson.instructor_content))
+		parsed_inst = parse_editorjs_json(lesson.instructor_content)
+		if parsed_inst:
+			text_sections.append(parsed_inst)
 
 	# 4. Check for attached documents (PDF, DOCX, PPTX, TXT, MD)
-	files = frappe.get_all(
+	# Collect files from:
+	# a) Editor.js upload blocks and raw JSON URLs
+	# b) tabFile linked via attached_to_name == lesson.name
+	# c) Any file URL mentioned in lesson.content or lesson.body
+	candidate_files = []
+	if lesson.content:
+		candidate_files.extend(extract_files_from_editorjs(lesson.content))
+	if lesson.body:
+		candidate_files.extend(extract_files_from_editorjs(lesson.body))
+
+	db_files = frappe.get_all(
 		"File",
 		filters={"attached_to_doctype": "Course Lesson", "attached_to_name": lesson.name},
 		fields=["name", "file_url", "file_name"],
 	)
-	SUPPORTED_EXTS = (".pdf", ".docx", ".pptx", ".ppt", ".txt", ".md")
+	for df in db_files:
+		target_url = df.file_url or df.name
+		if target_url and target_url not in candidate_files:
+			candidate_files.append(target_url)
+
 	extracted_materials = []
-	for f in files:
-		fname = (f.file_name or "").lower()
+	for f_ref in candidate_files:
+		fname = os.path.basename(f_ref).lower()
 		if any(fname.endswith(ext) for ext in SUPPORTED_EXTS):
-			doc_res = extract_document_text_from_file_doc(f.file_url or f.name)
+			doc_res = extract_document_text_from_file_doc(f_ref)
 			doc_text = doc_res.get("text", "")
 			if doc_text:
-				text_sections.append(f"## Attached Material: {f.file_name}\n" + doc_text[:25000])
+				text_sections.append(doc_text[:40000])
 				extracted_materials.append({
-					"file_name": f.file_name,
-					"file_url": f.file_url,
+					"file_name": os.path.basename(f_ref),
+					"file_url": f_ref,
 					"pages": doc_res.get("pages", []),
 					"slides": doc_res.get("slides", []),
 					"tables": doc_res.get("tables", []),
@@ -194,38 +252,11 @@ def extract_lesson_content(lesson_name: str) -> dict:
 		)
 		for n in notes:
 			if n.note:
-				text_sections.append("## Study Note\n" + clean_html(n.note))
+				text_sections.append(clean_html(n.note))
 			if n.highlighted_text:
-				text_sections.append("## Highlighted Excerpt\n" + n.highlighted_text.strip())
+				text_sections.append(n.highlighted_text.strip())
 
-	full_text = "\n\n".join(text_sections).strip()
-
-	# If the lesson alone has sparse content (< 150 chars), supplement with Chapter and Course curriculum context
-	if len(full_text) < 150 and (lesson.chapter or lesson.course):
-		context_sections = []
-		if lesson.chapter and frappe.db.exists("Course Chapter", lesson.chapter):
-			ch_doc = frappe.get_doc("Course Chapter", lesson.chapter)
-			context_sections.append(f"## Chapter Context: {ch_doc.title}")
-			siblings = frappe.get_all(
-				"Course Lesson",
-				filters={"chapter": ch_doc.name, "name": ["!=", lesson.name]},
-				fields=["title"],
-				limit=5,
-			)
-			if siblings:
-				context_sections.append("## Chapter Key Topics:\n" + "\n".join(f"- {s.title.strip()}" for s in siblings if s.title))
-
-		if lesson.course and frappe.db.exists("LMS Course", lesson.course):
-			course_doc = frappe.get_doc("LMS Course", lesson.course)
-			if course_doc.short_introduction:
-				context_sections.append(f"## Course Background\n{course_doc.short_introduction.strip()}")
-			if course_doc.description:
-				clean_desc = clean_html(course_doc.description)
-				context_sections.append(f"## Curriculum Scope\n{clean_desc[:1200].strip()}")
-
-		if context_sections:
-			full_text = full_text + "\n\n" + "\n\n".join(context_sections)
-
+	full_text = "\n\n".join(t for t in text_sections if t and t.strip()).strip()
 	stats = get_content_stats(full_text)
 
 	return {
@@ -234,6 +265,7 @@ def extract_lesson_content(lesson_name: str) -> dict:
 		"course": lesson.course,
 		"chapter": lesson.chapter,
 		"content": full_text,
+		"materials": extracted_materials,
 		"stats": stats,
 		"insufficient": stats["is_insufficient"],
 		"warning": stats["warning"],
@@ -241,12 +273,12 @@ def extract_lesson_content(lesson_name: str) -> dict:
 
 
 def extract_chapter_content(chapter_name: str) -> dict:
-	"""Extract all lesson content, notes, and attached materials for an entire chapter."""
+	"""Extract all lesson content, notes, and attached materials for an entire chapter without metadata pollution."""
 	if not frappe.db.exists("Course Chapter", chapter_name):
 		return {"title": chapter_name, "content": "", "insufficient": True}
 
 	chapter = frappe.get_doc("Course Chapter", chapter_name)
-	text_sections = [f"# Chapter: {chapter.title}"]
+	text_sections = []
 
 	# Get all lessons in this chapter
 	lessons = frappe.get_all(
@@ -264,43 +296,38 @@ def extract_chapter_content(chapter_name: str) -> dict:
 			text_sections.append(l_res["content"])
 
 	# Check for attached files directly on Course Chapter (PDF, DOCX, PPTX, TXT, MD)
+	candidate_files = []
+	if getattr(chapter, "description", None):
+		candidate_files.extend(extract_files_from_editorjs(chapter.description))
+
 	chapter_files = frappe.get_all(
 		"File",
 		filters={"attached_to_doctype": "Course Chapter", "attached_to_name": chapter.name},
 		fields=["name", "file_url", "file_name"],
 	)
-	SUPPORTED_EXTS = (".pdf", ".docx", ".pptx", ".ppt", ".txt", ".md")
-	chapter_materials = []
 	for f in chapter_files:
-		fname = (f.file_name or "").lower()
+		target_url = f.file_url or f.name
+		if target_url and target_url not in candidate_files:
+			candidate_files.append(target_url)
+
+	chapter_materials = []
+	for f_ref in candidate_files:
+		fname = os.path.basename(f_ref).lower()
 		if any(fname.endswith(ext) for ext in SUPPORTED_EXTS):
-			doc_res = extract_document_text_from_file_doc(f.file_url or f.name)
+			doc_res = extract_document_text_from_file_doc(f_ref)
 			doc_text = doc_res.get("text", "")
 			if doc_text:
-				text_sections.append(f"## Chapter Document: {f.file_name}\n" + doc_text[:30000])
+				text_sections.append(doc_text[:40000])
 				chapter_materials.append({
-					"file_name": f.file_name,
-					"file_url": f.file_url,
+					"file_name": os.path.basename(f_ref),
+					"file_url": f_ref,
 					"pages": doc_res.get("pages", []),
 					"slides": doc_res.get("slides", []),
 					"tables": doc_res.get("tables", []),
 					"is_scanned": doc_res.get("is_scanned", False),
 				})
 
-	full_text = "\n\n".join(text_sections).strip()
-
-	# If the chapter alone has sparse content (< 150 chars), supplement with Course curriculum context
-	if len(full_text) < 150 and chapter.course and frappe.db.exists("LMS Course", chapter.course):
-		course_doc = frappe.get_doc("LMS Course", chapter.course)
-		context_sections = []
-		if course_doc.short_introduction:
-			context_sections.append(f"## Course Background\n{course_doc.short_introduction.strip()}")
-		if course_doc.description:
-			clean_desc = clean_html(course_doc.description)
-			context_sections.append(f"## Curriculum Scope\n{clean_desc[:1200].strip()}")
-		if context_sections:
-			full_text = full_text + "\n\n" + "\n\n".join(context_sections)
-
+	full_text = "\n\n".join(t for t in text_sections if t and t.strip()).strip()
 	stats = get_content_stats(full_text)
 
 	return {
@@ -308,6 +335,7 @@ def extract_chapter_content(chapter_name: str) -> dict:
 		"title": chapter.title,
 		"course": chapter.course,
 		"lessons": lesson_results,
+		"materials": chapter_materials,
 		"content": full_text,
 		"stats": stats,
 		"insufficient": stats["is_insufficient"],
@@ -316,32 +344,35 @@ def extract_chapter_content(chapter_name: str) -> dict:
 
 
 def extract_course_content(course_name: str, selected_chapters: list[str] | None = None) -> dict:
-	"""Extract course overview and content for specified chapters."""
+	"""Extract course overview and content for specified chapters without metadata pollution."""
 	if not frappe.db.exists("LMS Course", course_name):
 		return {"title": course_name, "content": "", "insufficient": True}
 
 	course = frappe.get_doc("LMS Course", course_name)
-	sections = [f"# Course: {course.title}"]
-
-	if course.short_introduction:
-		sections.append(f"## Course Overview\n{course.short_introduction}")
-	if course.description:
-		sections.append(f"## Course Description\n{clean_html(course.description)}")
+	sections = []
 
 	# Check for attached documents directly on LMS Course (e.g. syllabus, textbook)
+	candidate_files = []
+	if course.description:
+		candidate_files.extend(extract_files_from_editorjs(course.description))
+
 	course_files = frappe.get_all(
 		"File",
 		filters={"attached_to_doctype": "LMS Course", "attached_to_name": course.name},
 		fields=["name", "file_url", "file_name"],
 	)
-	SUPPORTED_EXTS = (".pdf", ".docx", ".pptx", ".ppt", ".txt", ".md")
 	for f in course_files:
-		fname = (f.file_name or "").lower()
+		target_url = f.file_url or f.name
+		if target_url and target_url not in candidate_files:
+			candidate_files.append(target_url)
+
+	for f_ref in candidate_files:
+		fname = os.path.basename(f_ref).lower()
 		if any(fname.endswith(ext) for ext in SUPPORTED_EXTS):
-			doc_res = extract_document_text_from_file_doc(f.file_url or f.name)
+			doc_res = extract_document_text_from_file_doc(f_ref)
 			doc_text = doc_res.get("text", "")
 			if doc_text:
-				sections.append(f"## Course Material: {f.file_name}\n" + doc_text[:30000])
+				sections.append(doc_text[:40000])
 
 	# Get chapters
 	chapter_filters = {"course": course.name}
@@ -362,7 +393,7 @@ def extract_course_content(course_name: str, selected_chapters: list[str] | None
 		if ch_res["content"]:
 			sections.append(ch_res["content"])
 
-	full_text = "\n\n".join(sections).strip()
+	full_text = "\n\n".join(s for s in sections if s and s.strip()).strip()
 	stats = get_content_stats(full_text)
 
 	return {
@@ -518,23 +549,66 @@ def get_content_stats(text: str) -> dict:
 	}
 
 
+METADATA_CONFIG_PATTERNS = [
+	r"^(?:target\s*)?difficulty\s*:",
+	r"^language\s*:",
+	r"^topic\s*:",
+	r"^course\s*(?:name|title|overview|background|description)?\s*:",
+	r"^lesson\s*(?:name|title|context)?\s*:",
+	r"^chapter\s*(?:name|title|context)?\s*:",
+	r"^batch\s*(?:name|title|schedule|information)?\s*:",
+	r"^question\s*(?:count|types?|type|number)\s*:",
+	r"^marks?\s*(?:per\s*question|total)?\s*:",
+	r"^(?:total\s*)?marks\s*:",
+	r"^academic\s*year\s*:",
+	r"^duration\s*:",
+	r"^examination\s*type\s*:",
+	r"^school\s*name\s*:",
+	r"^selected\s*scope\s*:",
+	r"^blueprint\b",
+	r"^system\s*instructions?\s*:",
+	r"^task\s*configuration\s*:",
+	r"^generation\s*rules?\s*:",
+	r"^source\s*content\s*:",
+	r"^desired\s*question\s*type\s*:",
+	r"^requested\s*question\s*types?\s*:",
+	r"^(?:---|<)(?:source\s*)?content(?:\s*start|\s*end)?(?:---|/?>)",
+]
+
+
+def is_metadata_or_config_line(line: str) -> bool:
+	"""Check if a line contains prompt configuration, instruction tokens, or DocType metadata."""
+	if not line or not line.strip():
+		return False
+	s = line.strip().lower()
+	for pat in METADATA_CONFIG_PATTERNS:
+		if re.search(pat, s, re.IGNORECASE):
+			return True
+	return False
+
+
 def _extract_topic_hint(text: str) -> str:
-	"""Extract topic title from markdown headers or opening sentence."""
+	"""Extract topic title from markdown headers or opening sentence, filtering configuration lines."""
 	lines = [l.strip() for l in text.splitlines() if l.strip()]
 	for line in lines:
+		if is_metadata_or_config_line(line):
+			continue
 		if line.startswith("#"):
 			cleaned = line.lstrip("#").strip()
-			if len(cleaned) > 2:
+			if len(cleaned) > 2 and not is_metadata_or_config_line(cleaned):
 				return cleaned[:80]
-	if lines:
-		first_line = re.sub(r"[^\w\s-]", "", lines[0])
-		return first_line[:60].strip() or "Core Concept"
-	return "General Topic"
+	for line in lines:
+		if is_metadata_or_config_line(line):
+			continue
+		first_line = re.sub(r"[^\w\s-]", "", line)
+		if len(first_line) > 5 and not is_metadata_or_config_line(first_line):
+			return first_line[:60].strip()
+	return "Core Concept"
 
 
 def clean_educational_text(raw_text: str) -> str:
 	"""Preprocess educational text: strip HTML, remove page numbers, headers/footers,
-	broken line breaks, and excessive blank lines.
+	broken line breaks, OCR 3D shadow repeats, metadata lines, and excessive blank lines.
 	"""
 	if not raw_text:
 		return ""
@@ -542,10 +616,13 @@ def clean_educational_text(raw_text: str) -> str:
 	# 1. Strip HTML tags and entities
 	text = clean_html(raw_text)
 
-	# 2. Reconnect hyphenated words split across line breaks (e.g., 'trans-\nport' -> 'transport')
+	# 2. Clean OCR 3D shadow artifact character repeats (e.g. 'EEEEECCCCCOOOOO' -> 'ECO')
+	text = re.sub(r"([A-Za-z0-9\.\-])\1{4,}", r"\1", text)
+
+	# 3. Reconnect hyphenated words split across line breaks (e.g., 'trans-\nport' -> 'transport')
 	text = re.sub(r"(\b[a-zA-Z]{2,})-\n\s*([a-zA-Z]{2,}\b)", r"\1\2", text)
 
-	# 3. Strip raw footer page numbers, boundaries, and repeated header/footer markers (preserve [Page X] / [Slide X] tags)
+	# 4. Strip raw footer page numbers, boundaries, and repeated header/footer markers (preserve [Page X] / [Slide X] tags)
 	text = re.sub(
 		r"(?im)^\s*(page\s+\d+(\s+of\s+\d+)?|\d+\s+of\s+\d+|---+?\s*page\s*\d+\s*---+?)\s*$",
 		"",
@@ -553,13 +630,17 @@ def clean_educational_text(raw_text: str) -> str:
 	)
 	text = re.sub(r"(?m)^\s*\d{1,4}\s*$", "", text)
 
-	# 4. Fix broken line breaks inside sentences (join lines that break mid-sentence)
+	# 5. Fix broken line breaks inside sentences and remove configuration/metadata pollution
 	lines = text.split("\n")
 	cleaned_lines = []
 	for line in lines:
 		stripped = line.strip()
 		if not stripped:
 			cleaned_lines.append("")
+			continue
+
+		# Exclude standalone configuration lines
+		if is_metadata_or_config_line(stripped):
 			continue
 
 		is_structural = (
@@ -580,7 +661,7 @@ def clean_educational_text(raw_text: str) -> str:
 
 	text = "\n".join(cleaned_lines)
 
-	# 5. Normalize whitespace: reduce multi-spaces and limit newlines to max 2
+	# 6. Normalize whitespace: reduce multi-spaces and limit newlines to max 2
 	text = re.sub(r"[ \t]+", " ", text)
 	text = re.sub(r"\n{3,}", "\n\n", text)
 	return text.strip()

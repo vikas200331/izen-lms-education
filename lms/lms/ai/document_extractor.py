@@ -27,6 +27,10 @@ except ImportError:
 	Image = None
 
 
+# In-memory document extraction cache keyed by (file_path, mtime)
+_DOC_EXTRACTION_CACHE: dict = {}
+
+
 def get_file_absolute_path(file_url: str) -> str:
 	"""Resolve Frappe file URL to absolute filesystem path."""
 	if not file_url:
@@ -56,6 +60,11 @@ def get_file_absolute_path(file_url: str) -> str:
 	candidate_public = os.path.join(site_path, "public", clean_url)
 	if os.path.exists(candidate_public):
 		return candidate_public
+
+	# Check private files directly
+	candidate_private = os.path.join(site_path, "private", clean_url)
+	if os.path.exists(candidate_private):
+		return candidate_private
 
 	return file_url
 
@@ -366,43 +375,49 @@ def extract_raw_text(file_path: str) -> str:
 	return res.get("text", "")
 
 
-def validate_and_extract_document(file_path: str) -> dict:
-	"""Unified document extractor for PDF, DOCX, PPTX, TXT, MD with validation."""
+def validate_and_extract_document(file_path: str, use_cache: bool = True) -> dict:
+	"""Unified document extractor for PDF, DOCX, PPTX, TXT, MD with validation and caching."""
 	if not file_path or not os.path.exists(file_path):
 		raise FileNotFoundError(f"File not found: {file_path}")
 
 	if os.path.getsize(file_path) == 0:
 		raise ValueError("Document is empty (0 bytes).")
 
+	mtime = os.path.getmtime(file_path)
+	cache_key = (file_path, mtime)
+	if use_cache and cache_key in _DOC_EXTRACTION_CACHE:
+		return _DOC_EXTRACTION_CACHE[cache_key]
+
 	ext = os.path.splitext(file_path)[1].lower()
 
 	if ext == ".pdf":
-		return extract_structured_pdf(file_path)
+		res = extract_structured_pdf(file_path)
 	elif ext == ".docx":
-		return extract_structured_docx(file_path)
+		res = extract_structured_docx(file_path)
 	elif ext in (".pptx", ".ppt"):
 		if ext == ".ppt":
 			# Binary legacy ppt: attempt pptx zip or raise informative error
 			try:
-				return extract_structured_pptx(file_path)
+				res = extract_structured_pptx(file_path)
 			except Exception:
-				return {"text": "", "error": "Legacy binary .ppt is unsupported. Please convert to modern .pptx format."}
-		return extract_structured_pptx(file_path)
+				res = {"text": "", "error": "Legacy binary .ppt is unsupported. Please convert to modern .pptx format."}
+		else:
+			res = extract_structured_pptx(file_path)
 	elif ext in (".txt", ".md", ".csv"):
 		try:
 			with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
 				content = f.read().strip()
-			return {
+			res = {
 				"text": content,
 				"pages": [{"page_number": 1, "label": "Document", "text": content}],
 				"tables": [],
 				"error": None,
 			}
 		except Exception as e:
-			return {"text": "", "error": f"Failed to read text file: {e}"}
+			res = {"text": "", "error": f"Failed to read text file: {e}"}
 	elif ext in {".png", ".jpg", ".jpeg"}:
 		text = extract_text_from_image(file_path)
-		return {
+		res = {
 			"text": text,
 			"pages": [{"page_number": 1, "label": "Image", "text": text}],
 			"tables": [],
@@ -411,6 +426,11 @@ def validate_and_extract_document(file_path: str) -> dict:
 		}
 	else:
 		raise ValueError(f"Unsupported file format '{ext}'. Supported formats: PDF, DOCX, PPTX, TXT, MD.")
+
+	if use_cache and not res.get("error"):
+		_DOC_EXTRACTION_CACHE[cache_key] = res
+
+	return res
 
 
 def parse_questions_from_text(raw_text: str, paper_meta: dict | None = None) -> list[dict]:

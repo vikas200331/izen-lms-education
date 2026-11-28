@@ -56,42 +56,282 @@ VAGUE_PHRASES = (
 )
 
 
+# Dedicated LMS Question Verification System Prompt
+LMS_QUESTION_VERIFICATION_PROMPT = """You are an independent educational assessment validator and Independent Academic Quality Assurance Reviewer.
+
+Your task is to verify whether a generated question is educationally relevant, factually correct, properly formatted, and fully supported by its supplied source passage.
+
+## INPUT
+
+TASK CONFIGURATION:
+{{generation_config}}
+
+GENERATED QUESTION:
+{{generated_question}}
+
+SUPPORTING SOURCE:
+{{supporting_source_passage}}
+
+## VALIDATION RULES
+
+Evaluate the question against the supplied source passage only.
+
+Check the following:
+
+1. Source relevance: Does the question test a concept explained in the source?
+2. Scope relevance: Does it belong to the selected course, batch, chapter, lesson, and topic?
+3. Metadata contamination: Does it ask about configuration fields, prompt instructions, or metadata?
+4. Answer correctness: Is the proposed answer factually correct according to the source?
+5. Answer support: Does the source provide sufficient evidence for the answer?
+6. Question type: Does the question follow the requested format?
+7. Option validity: For MCQs, are there exactly four options and exactly one correct answer?
+8. True/False validity: Is there one clear statement with exactly two options?
+9. Difficulty: Does the question match the requested difficulty?
+10. Duplication: Does it substantially repeat another question in the assessment?
+11. Source reference: Is the cited passage valid and relevant?
+12. Marks: Are the marks consistent with the assessment configuration?
+
+Do not approve a question merely because it sounds educational.
+
+Do not use outside knowledge to justify an unsupported answer.
+
+If the question is unsupported, ambiguous, irrelevant, or incorrect, reject it.
+
+## OUTPUT
+
+Return only valid JSON:
+
+{
+  "status": "approved_or_rejected",
+  "source_relevance": true,
+  "scope_relevance": true,
+  "metadata_contamination": false,
+  "answer_correct": true,
+  "answer_supported": true,
+  "question_type_valid": true,
+  "options_valid": true,
+  "difficulty_valid": true,
+  "duplicate": false,
+  "source_reference_valid": true,
+  "marks_valid": true,
+  "issues": [],
+  "correction_guidance": ""
+}
+
+Use false for any failed check.
+
+The status must be rejected if any critical validation fails.
+
+Never approve a question with an unsupported answer."""
+
+METADATA_CONTAMINATION_TERMS = [
+	"target difficulty",
+	"language: english",
+	"topic: chapter",
+	"task configuration",
+	"generation instructions",
+	"system instructions",
+	"source content",
+	"generation rules",
+	"course background",
+	"curriculum scope",
+	"in this module, ______ course",
+	"primary purpose and operational role of lesson",
+	"primary purpose of lesson: lesson",
+	"purpose of lesson: lesson",
+	"lesson: lesson 1",
+	"chapter: our environment",
+	"class 10 science syllabus",
+	"blueprint of sections",
+	"marks per question",
+]
+
+
+def verify_question_against_source(
+	question_data: dict,
+	source_passage: str = "",
+	generation_config: dict | None = None,
+	existing_stems: list[str] | None = None,
+	run_ai_validation: bool = False,
+) -> dict:
+	"""Validates a generated question against source text and assessment configuration.
+	Enforces the 12 validation rules and returns the standard JSON report.
+	"""
+	cfg = generation_config or {}
+	q_text = str(question_data.get("question") or "").strip()
+	q_lower = q_text.lower()
+	raw_opts = question_data.get("options") or []
+	opts = [str(o).strip() for o in raw_opts if str(o).strip()] if isinstance(raw_opts, list) else []
+	correct_ans = str(question_data.get("correct_answer") or "").strip()
+	q_type = str(question_data.get("question_type_label") or question_data.get("type") or "MCQ").strip()
+	src = str(source_passage or question_data.get("source_passage") or "").strip()
+	src_lower = src.lower()
+
+	issues = []
+	source_relevance = True
+	scope_relevance = True
+	metadata_contamination = False
+	answer_correct = True
+	answer_supported = True
+	question_type_valid = True
+	options_valid = True
+	difficulty_valid = True
+	duplicate = False
+	source_reference_valid = True
+	marks_valid = True
+
+	# 1. Check Metadata Contamination
+	check_texts = [q_lower, correct_ans.lower(), str(question_data.get("explanation") or "").lower()]
+	check_texts.extend(o.lower() for o in opts)
+	for term in METADATA_CONTAMINATION_TERMS:
+		if any(term in t for t in check_texts):
+			metadata_contamination = True
+			issues.append(f"Metadata contamination detected: contains configuration keyword '{term}'.")
+			break
+
+	# 2. Check Question Type & Option Validity
+	if q_type in ("MCQ", "Choices"):
+		if len(opts) != 4:
+			options_valid = False
+			question_type_valid = False
+			issues.append(f"MCQ must have exactly 4 options; found {len(opts)}.")
+		elif len(set(opts)) != len(opts):
+			options_valid = False
+			issues.append("MCQ contains duplicate options.")
+
+		if correct_ans not in opts:
+			answer_correct = False
+			issues.append("Marked correct answer does not match any of the provided options.")
+	elif q_type in ("True or False", "True/False"):
+		norm_opts = set(o.lower() for o in opts)
+		if norm_opts != {"true", "false"}:
+			options_valid = False
+			question_type_valid = False
+			issues.append(f"True/False question must have exactly two options ('True', 'False'); found {opts}.")
+		if correct_ans.lower() not in ("true", "false"):
+			answer_correct = False
+			issues.append(f"True/False correct answer must be 'True' or 'False'; found '{correct_ans}'.")
+	elif q_type in ("Short Answer", "Long Answer", "Open Ended", "Descriptive Questions"):
+		if opts and len(opts) > 2:
+			options_valid = False
+			question_type_valid = False
+			issues.append(f"{q_type} must not contain MCQ options; found {len(opts)} options.")
+		exp_ans = question_data.get("expected_answer") or question_data.get("explanation") or correct_ans
+		if not exp_ans or len(str(exp_ans).strip()) < 5:
+			answer_correct = False
+			issues.append(f"{q_type} is missing an expected answer or marking rubric.")
+
+	# 3. Source Reference & Answer Support
+	if not src or len(src) < 15:
+		source_reference_valid = False
+		answer_supported = False
+		issues.append("Missing or invalid source reference passage.")
+	else:
+		target_ans_text = correct_ans or str(question_data.get("expected_answer") or "")
+		ans_words = [w.lower().strip(".,;:()") for w in target_ans_text.split() if len(w) > 3]
+		q_words = [w.lower().strip(".,;:()") for w in q_text.split() if len(w) > 3]
+
+		if ans_words:
+			supported_words = [w for w in ans_words if w in src_lower]
+			if not supported_words and not any(w in src_lower for w in q_words):
+				answer_supported = False
+				issues.append("Proposed answer or core question concepts are not supported by the cited source passage.")
+
+	# 4. Duplication Check
+	if existing_stems:
+		clean_stem = re.sub(r"[^\w\s]", "", q_lower).strip()
+		for ex in existing_stems:
+			clean_ex = re.sub(r"[^\w\s]", "", str(ex).lower()).strip()
+			if clean_stem == clean_ex:
+				duplicate = True
+				issues.append("Question substantially duplicates an existing question in the assessment.")
+				break
+			if fuzz and fuzz.ratio(clean_stem, clean_ex) >= 80:
+				duplicate = True
+				issues.append(f"Question is near-duplicate ({fuzz.ratio(clean_stem, clean_ex)}% similarity) of existing question.")
+				break
+
+	# 5. Marks and Difficulty Consistency
+	expected_diff = cfg.get("difficulty")
+	if expected_diff and expected_diff != "Mixed":
+		if question_data.get("difficulty") and question_data.get("difficulty") != expected_diff:
+			difficulty_valid = False
+			issues.append(f"Difficulty mismatch: expected '{expected_diff}', got '{question_data.get('difficulty')}'.")
+
+	expected_marks = cfg.get("marks") or cfg.get("marks_per_question")
+	if expected_marks and question_data.get("marks"):
+		if cint(question_data.get("marks")) != cint(expected_marks):
+			marks_valid = False
+			issues.append(f"Marks inconsistent: expected {expected_marks}, got {question_data.get('marks')}.")
+
+	has_critical_failure = (
+		metadata_contamination
+		or not source_reference_valid
+		or not answer_supported
+		or not answer_correct
+		or not question_type_valid
+		or not options_valid
+		or duplicate
+	)
+
+	status = "rejected" if has_critical_failure else "approved"
+	guidance = "; ".join(issues) if issues else ""
+
+	# Tier 2: AI Validation Call if requested and Tier 1 passed
+	if run_ai_validation and status == "approved":
+		try:
+			from lms.lms.ai.ai_service import call_ai_service
+			ai_prompt = LMS_QUESTION_VERIFICATION_PROMPT.replace(
+				"{{generation_config}}", json.dumps(cfg)
+			).replace(
+				"{{generated_question}}", json.dumps(question_data)
+			).replace(
+				"{{supporting_source_passage}}", src
+			)
+			ai_res = call_ai_service(
+				system_prompt=ai_prompt,
+				user_prompt="Validate this question and return JSON.",
+				generation_type="Question Validation",
+			)
+			if isinstance(ai_res, dict):
+				if ai_res.get("status") in ("rejected", "approved_or_rejected") and (
+					ai_res.get("status") == "rejected"
+					or not ai_res.get("answer_supported", True)
+					or ai_res.get("metadata_contamination", False)
+					or not ai_res.get("answer_correct", True)
+				):
+					status = "rejected"
+					if ai_res.get("issues"):
+						if isinstance(ai_res["issues"], list):
+							issues.extend(ai_res["issues"])
+						else:
+							issues.append(str(ai_res["issues"]))
+					if ai_res.get("correction_guidance"):
+						guidance = ai_res["correction_guidance"]
+		except Exception:
+			pass
+
+	return {
+		"status": status,
+		"source_relevance": source_relevance,
+		"scope_relevance": scope_relevance,
+		"metadata_contamination": metadata_contamination,
+		"answer_correct": answer_correct,
+		"answer_supported": answer_supported,
+		"question_type_valid": question_type_valid,
+		"options_valid": options_valid,
+		"difficulty_valid": difficulty_valid,
+		"duplicate": duplicate,
+		"source_reference_valid": source_reference_valid,
+		"marks_valid": marks_valid,
+		"issues": issues,
+		"correction_guidance": guidance,
+	}
+
+
 def build_validation_system_prompt() -> str:
 	"""Dedicated secondary-review prompt, strictly separate from question generation prompts."""
-	return """You are an Independent Academic Quality Assurance Reviewer for an educational Question Bank.
-Your ONLY job is to critically audit an already-generated question, its options, marked answer key, explanation, difficulty tag, and syllabus alignment — NOT to generate new questions.
-
-Evaluate the question strictly against these 10 failure modes:
-1. incorrect_wording: grammatical errors, incomplete prompt, placeholder text, or malformed blanks.
-2. ambiguous_question: vague wording or multiple plausible interpretations without sufficient specification.
-3. multiple_correct_answers: in a single-choice MCQ, more than one option is factually correct.
-4. incorrect_answer_key: the marked correct_answer is factually wrong or does not match the stated options.
-5. incorrect_explanation: the explanation contradicts the marked correct_answer, is factually wrong, or fails to justify the answer.
-6. duplicate_question: repeats an already-supplied question.
-7. unrelated_to_topic: the question does not relate to the selected course, chapter, or reference content.
-8. missing_options: fewer than 2 meaningful options for Choices, or empty/duplicate options, or no accepted answer for User Input.
-9. no_valid_correct_answer: none of the provided options is valid or marked correct.
-10. inconsistent_difficulty: the claimed difficulty (Easy/Medium/Hard) clearly mismatches the cognitive complexity.
-
-Return ONLY a valid JSON object matching this schema:
-{
-  "is_valid": true | false,
-  "recommended_status": "Validated" | "Needs Review" | "Rejected",
-  "confidence_score": 0-100,
-  "detected_ambiguity": true | false,
-  "ambiguity_details": "Brief explanation if ambiguous, else empty string",
-  "correct_answer_verification": "Verified" | "Mismatch" | "Multiple Correct" | "No Valid Answer",
-  "topic_relevance_ok": true | false,
-  "difficulty_consistent": true | false,
-  "issues": [
-    {
-      "scenario": "incorrect_wording | ambiguous_question | multiple_correct_answers | incorrect_answer_key | incorrect_explanation | duplicate_question | unrelated_to_topic | missing_options | no_valid_correct_answer | inconsistent_difficulty",
-      "severity": "critical" | "warning",
-      "message": "Clear explanation of the problem found"
-    }
-  ],
-  "remarks": "Concise human-readable summary for the teacher reviewer"
-}"""
+	return LMS_QUESTION_VERIFICATION_PROMPT
 
 
 def get_validation_settings() -> dict:
@@ -196,7 +436,10 @@ def _find_duplicate_excluding_self(question_text: str, self_name: str | None = N
 
 	filters = {}
 	if self_name:
-		filters["name"] = ["!=", self_name]
+		if isinstance(self_name, (list, tuple, set)):
+			filters["name"] = ["not in", list(self_name)]
+		else:
+			filters["name"] = ["!=", self_name]
 
 	existing = frappe.get_all("LMS Question", filters=filters, fields=["name", "question"], limit=200)
 	best = {"is_duplicate": False, "similarity": 0}

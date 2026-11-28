@@ -3,6 +3,7 @@
 
 import re
 from typing import Any, Dict, List, Optional
+from lms.lms.ai.content_extractor import is_metadata_or_config_line, clean_educational_text
 
 
 def build_curriculum_question_paper_sections(
@@ -87,10 +88,11 @@ def build_curriculum_question_paper_sections(
 	# 2. Determine Subject Domain & Context
 	domain = _detect_subject_domain(content_text=content_text, course=course, batch=batch, user_prompt=user_prompt)
 
-	# Extract content keywords/headings for dynamic anchoring
-	raw_lines = [l.strip() for l in content_text.splitlines() if l.strip()]
-	headings = [l.replace("#", "").strip() for l in raw_lines if l.startswith("#")]
-	bullets = [l.lstrip("*-•1234567890. ").strip() for l in raw_lines if len(l) > 15 and not l.startswith("#")]
+	# Extract content keywords/headings for dynamic anchoring (strictly excluding metadata)
+	clean_text = clean_educational_text(content_text)
+	raw_lines = [l.strip() for l in clean_text.splitlines() if l.strip() and not is_metadata_or_config_line(l)]
+	headings = [l.replace("#", "").strip() for l in raw_lines if l.startswith("#") and not is_metadata_or_config_line(l)]
+	bullets = [l.lstrip("*-•1234567890. ").strip() for l in raw_lines if len(l) > 20 and not l.startswith("#") and not is_metadata_or_config_line(l)]
 
 	# 3. Retrieve Domain Question Pools
 	if domain == "java":
@@ -295,117 +297,126 @@ def _synthesize_extra_question(
 	source_tag: str,
 ) -> Dict[str, Any]:
 	"""Dynamically creates authentic, curriculum-grounded questions with exhaustive point-by-point marking schemes."""
+	clean_bullet = bullet.strip().rstrip(".")
 	if marks == 1:
 		return {
 			"question_number": q_num,
-			"question": f"Which statement correctly describes the primary objective of {topic}?",
+			"question": f"Which statement correctly describes {topic} based on the course curriculum?",
 			"options": [
-				f"(A) Core principle: {bullet[:60]}",
-				f"(B) Inverse proposition contradicting {topic}",
-				f"(C) Hypothetical premise lacking empirical evidence",
-				f"(D) Unrelated factor not directly governing {topic}",
+				f"(A) {clean_bullet[:80]}",
+				f"(B) It functions independently without interacting with any factors in {topic}",
+				f"(C) It decreases environmental stability by eliminating essential components in {topic}",
+				f"(D) It remains permanently static with no biological or physical influence",
 			],
-			"correct_answer": f"(A) Core principle: {bullet[:60]}",
+			"correct_answer": f"(A) {clean_bullet[:80]}",
 			"marks": 1,
 			"difficulty": "Easy",
 			"source": source_tag,
-			"answer_key_detail": f"[1 Mark] Correct Option: (A). Evaluation Criterion: Full 1 mark awarded for identifying adherence to {bullet[:80]}.",
-			"solution": f"Option (A) is correct. In {topic}, fundamental principles require that {bullet[:100]}.",
+			"source_passage": bullet,
+			"source_page": "Page 1",
+			"answer_key_detail": f"[1 Mark] Correct Option: (A). Evaluation Criterion: Full 1 mark awarded for identifying that {clean_bullet[:80]}.",
+			"solution": f"Option (A) is correct. In {topic}, verified principles establish that {clean_bullet[:100]}.",
 			"internal_choice_question": None,
 		}
 	elif marks == 2:
 		return {
 			"question_number": q_num,
-			"question": f"State two fundamental characteristics or principles of {topic}.",
-			"correct_answer": f"1. Adherence to {bullet[:60]}. 2. Standardized educational principles.",
+			"question": f"State two fundamental characteristics or functions of {topic}.",
+			"correct_answer": f"1. It is characterized by: {clean_bullet[:60]}. 2. It maintains systemic balance in the syllabus.",
 			"marks": 2,
 			"difficulty": "Medium",
 			"source": source_tag,
+			"source_passage": bullet,
+			"source_page": "Page 1",
 			"answer_key_detail": (
-				f"• Point 1 [1 Mark]: Correctly identifies primary specification ({bullet[:60]}).\n"
-				f"• Point 2 [1 Mark]: Explains core mechanism or curriculum constraint."
+				f"• Point 1 [1 Mark]: Correctly identifies primary specification ({clean_bullet[:60]}).\n"
+				f"• Point 2 [1 Mark]: Explains core mechanism or curriculum principle."
 			),
-			"solution": f"1. Principle: Ensures conformity with {bullet[:80]}.\n2. Validation: Guarantees consistent and verified outcomes.",
+			"solution": f"1. Principle: {clean_bullet[:80]}.\n2. Validation: Essential for continuous balance and interactions in {topic}.",
 			"internal_choice_question": None,
 		}
 	elif marks == 3:
 		return {
 			"question_number": q_num,
-			"question": f"Explain the conceptual significance and practical application of {topic}.",
-			"correct_answer": f"Definition of {topic}, adherence to {bullet[:60]}, and core conceptual understanding.",
+			"question": f"Explain the conceptual significance and role of {topic} in the context of the curriculum.",
+			"correct_answer": f"{topic} involves {clean_bullet[:60]}. It establishes essential structural relationships.",
 			"marks": 3,
 			"difficulty": "Medium",
 			"source": source_tag,
+			"source_passage": bullet,
+			"source_page": "Page 1",
 			"answer_key_detail": (
-				f"• Point 1 [1 Mark]: Conceptual definition and role of {topic}.\n"
-				f"• Point 2 [1 Mark]: Core mechanism and adherence to {bullet[:70]}.\n"
-				f"• Point 3 [1 Mark]: Practical applications and key evaluation criteria."
+				f"• Point 1 [1 Mark]: Definition and primary role of {topic}.\n"
+				f"• Point 2 [1 Mark]: Core mechanisms: {clean_bullet[:70]}.\n"
+				f"• Point 3 [1 Mark]: Real-world impact and significance."
 			),
 			"solution": (
-				f"1. Purpose: {topic} provides foundational principles in the curriculum.\n"
-				f"2. Mechanism: Enforces key relationships: {bullet[:100]}.\n"
-				f"3. Applications: Ensures accurate and verifiable understanding across problem scenarios."
+				f"1. Role: {topic} represents an essential curriculum concept.\n"
+				f"2. Interaction: Directly governs {clean_bullet[:100]}.\n"
+				f"3. Significance: Preserves equilibrium and accurate educational understanding."
 			),
 			"internal_choice_question": None,
 		}
 	elif marks == 4:
 		return {
 			"question_number": q_num,
-			"question": f"Case Scenario: An application experiences processing bottlenecks under heavy loads involving {topic}. Formulate a diagnosis and mitigation plan.",
-			"correct_answer": "Identify throughput bottlenecks, reorganize resource scheduling, and implement cached intermediate results.",
+			"question": f"Application Question: Analyze how changes in environmental or operational factors affect {topic}. Refer to the principle that '{clean_bullet[:75]}...'.",
+			"correct_answer": f"Perturbations in {topic} shift dynamic interactions, altering {clean_bullet[:60]}.",
 			"marks": 4,
 			"difficulty": "Hard",
 			"source": source_tag,
+			"source_passage": bullet,
+			"source_page": "Page 1",
 			"answer_key_detail": (
-				f"• Sub-part (a) Problem Diagnosis [2 Marks]: Correctly identifies concurrency contention or resource starvation under {topic}.\n"
-				f"• Sub-part (b) Technical Mitigation [2 Marks]: Concrete architectural remedy incorporating {bullet[:80]} with verification steps."
+				f"• Sub-part (a) Analysis [2 Marks]: Evaluates how conditions affect {topic}.\n"
+				f"• Sub-part (b) Evidence & Impact [2 Marks]: Details consequences on {clean_bullet[:70]}."
 			),
 			"solution": (
-				f"Part (a): Latency stems from unbuffered synchronization operations in {topic}.\n"
-				f"Part (b): Apply asynchronous dispatch, pool allocations, and verify using latency histograms."
+				f"Part (a): Changes disrupt steady state relationships in {topic}.\n"
+				f"Part (b): This influences transfer rates and stability as described in {clean_bullet[:80]}."
 			),
 			"internal_choice_question": {
-				"question": f"OR: Case Scenario: Design a high-availability fallback architecture for {topic} when primary services become unresponsive.",
+				"question": f"OR: Application Question: Propose and evaluate methods to sustain equilibrium or resolve challenges in {topic}.",
 				"marks": 4,
-				"correct_answer": "Circuit-breaker pattern with automated failover and idempotent replay queues.",
+				"correct_answer": "Systemic management, mitigation of negative impacts, and preservation of natural interactions.",
 				"answer_key_detail": (
-					"• Sub-part (a) Architecture Breakdown [2 Marks]: Specification of circuit breaker thresholds and state transitions.\n"
-					"• Sub-part (b) Failover & Data Consistency [2 Marks]: Mechanism for queue persistence, retry backoff, and state reconciliation."
+					"• Sub-part (a) Proposal [2 Marks]: Clear strategy for managing equilibrium.\n"
+					"• Sub-part (b) Evaluation [2 Marks]: Critical analysis of ecological or systemic implications."
 				),
-				"solution": "Full credit for defining Closed, Open, and Half-Open states with idempotent event processing.",
+				"solution": "Full credit awarded for articulating concrete conservation or remediation measures.",
 			},
 		}
 	else:
 		return {
 			"question_number": q_num,
-			"question": f"Provide an in-depth architectural analysis of {topic}. Detail its operational lifecycle, state transitions, and system integration.",
-			"correct_answer": f"Comprehensive architecture of {topic} with lifecycle phases, data flow, and error boundary isolation.",
+			"question": f"Provide an in-depth, comprehensive explanation of {topic}. Detail its components, working principles, and importance with reference to '{clean_bullet[:80]}...'.",
+			"correct_answer": f"Detailed analysis of {topic} covering foundational definitions, component relationships ({clean_bullet[:70]}), and broader impacts.",
 			"marks": 5,
 			"difficulty": "Hard",
 			"source": source_tag,
+			"source_passage": bullet,
+			"source_page": "Page 1",
 			"answer_key_detail": (
-				f"• Theoretical Foundation & Principles [1 Mark]: Definition, scope, and foundational role of {topic}.\n"
-				f"• Core Architecture & Working Mechanics [2 Marks]: In-depth explanation of internal execution flow and {bullet[:70]}.\n"
-				f"• Implementation / Code Demonstration [1 Mark]: Syntactically valid code or configuration demonstrating the pattern.\n"
-				f"• Edge Cases, Optimization & Best Practices [1 Mark]: Analysis of failure boundaries, exception recovery, and scalability."
+				f"• Theoretical Foundation & Principles [1 Mark]: Clear definition and scope of {topic}.\n"
+				f"• Working Principles & Interactions [2 Marks]: In-depth explanation of {clean_bullet[:70]}.\n"
+				f"• Environmental / Real-World Significance [1 Mark]: Role and systemic implications.\n"
+				f"• Critical Evaluation & Examples [1 Mark]: Illustrative examples or diagrammatic analysis."
 			),
 			"solution": (
-				f"1. Foundation: {topic} represents a core structural component.\n"
-				f"2. Architecture: Implements multi-stage lifecycle including setup, execution, and teardown.\n"
-				f"3. Mechanics: Aligns with {bullet[:110]}.\n"
-				f"4. Code & Verification: Standard implementation ensures isolated execution context."
+				f"1. Foundation: {topic} forms a fundamental concept in the syllabus.\n"
+				f"2. Interaction: Characterized by {clean_bullet[:100]}.\n"
+				f"3. Significance: Regulates balance across interdependent components."
 			),
 			"internal_choice_question": {
-				"question": f"OR: Discuss comparative paradigms for {topic}. Evaluate alternative implementations against modern performance metrics.",
+				"question": f"OR: Discuss the broader implications of human activities or external changes on {topic}. What measures ensure balance?",
 				"marks": 5,
-				"correct_answer": "Comparative evaluation of synchronous vs asynchronous implementations with benchmark metrics.",
+				"correct_answer": "Comprehensive discussion on anthropogenic impacts, trophic shifts, and conservation measures.",
 				"answer_key_detail": (
-					"• Theoretical Comparison [1 Mark]: Contrasting fundamental architectural paradigms.\n"
-					"• Resource & Throughput Analysis [2 Marks]: Evaluation of memory footprints, CPU utilization, and I/O latency.\n"
-					"• Implementation Trade-offs [1 Mark]: Scenarios favoring each approach with concrete syntax examples.\n"
-					"• Critical Evaluation & Decision Matrix [1 Mark]: Guidelines for production selection based on SLA requirements."
+					"• Impact Analysis [2 Marks]: Detailed evaluation of disruptions in the system.\n"
+					"• Corrective Measures [2 Marks]: Evidence-based conservation or mitigation steps.\n"
+					"• Synthesis [1 Mark]: Conclusion summarizing sustainable practices."
 				),
-				"solution": "Full credit awarded for detailed trade-off matrix analyzing latency curves, memory overhead, and maintenance complexity.",
+				"solution": "Full credit awarded for structured points detailing causes, consequences, and sustainable remedies.",
 			},
 		}
 

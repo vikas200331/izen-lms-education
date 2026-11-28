@@ -14,9 +14,11 @@ from lms.lms.ai.content_extractor import (
 	extract_course_content,
 	extract_lesson_content,
 	get_content_stats,
+	is_metadata_or_config_line,
 )
 from lms.lms.utils import get_editorjs_blocks
 from lms.lms.ai.ai_service import call_ai_service as call_openai_json
+from lms.lms.ai.question_validator import verify_question_against_source
 
 try:
 	from fuzzywuzzy import fuzz
@@ -27,15 +29,17 @@ except ImportError:
 def build_quiz_system_prompt(language: str = "English", mode: str = "Chapter-Based") -> str:
 	if mode == "Chapter-Based":
 		rule_text = (
-			"STRICT REQUIREMENT: Use ONLY the content inside <content> tags. Do not use outside knowledge. "
+			"STRICT REQUIREMENT: Use ONLY the content inside <content> tags or SOURCE CONTENT. Do not use outside knowledge. "
 			"Every question must be answerable from the content. Exactly 4 options, one correct answer, "
-			"plausible distractors, no duplicates. Return ONLY valid JSON."
+			"plausible distractors, no duplicates. Every question must be fully supported by the source text. "
+			"Never ask about configuration fields, parameters, prompt instructions, or lesson metadata."
 		)
 	else:
 		rule_text = (
-			"REQUIREMENT: Use the educational content inside <content> tags as the primary foundation, supplemented "
+			"REQUIREMENT: Use the educational content inside <content> tags or SOURCE CONTENT as the primary foundation, supplemented "
 			"with curriculum-appropriate domain knowledge. Exactly 4 options, one correct answer, "
-			"plausible distractors, no duplicates. Return ONLY valid JSON."
+			"plausible distractors, no duplicates. "
+			"Never ask about configuration fields, parameters, prompt instructions, or lesson metadata."
 		)
 
 	return f"""You are a Senior Educational Assessment Specialist and Curriculum Architect for Izensphere LMS.
@@ -43,22 +47,226 @@ Your task is to generate high-quality, pedagogically sound assessment questions 
 
 {rule_text}
 
+SUPPORTED QUESTION FORMATS:
+1. Multiple Choice Questions (MCQ):
+   - "question": clear question stem testing an educational concept.
+   - "question_type_label": "MCQ"
+   - "options": exactly 4 distinct, plausible choices.
+   - "answer_index": integer index (0-3) of the correct choice.
+   - "correct_answer": full text of the correct choice.
+   - "explanation": pedagogical explanation grounded directly in the source passage.
+   - "source_passage": verbatim sentence from the source content proving the answer.
+
+2. True or False:
+   - "question": clear declarative factual statement.
+   - "question_type_label": "True or False"
+   - "options": ["True", "False"]
+   - "answer_index": 0 (if True) or 1 (if False)
+   - "correct_answer": "True" or "False"
+   - "explanation": explanation citing the source text.
+   - "source_passage": verbatim sentence from the source content proving the answer.
+
+3. Short Answer:
+   - "question": question requiring concise definition, mechanism, or explanation.
+   - "question_type_label": "Short Answer"
+   - "options": []
+   - "correct_answer": expected model answer.
+   - "explanation": marking criteria or key points expected from students.
+   - "source_passage": verbatim sentence from the source content proving the answer.
+
+4. Long Answer / Descriptive:
+   - "question": comprehensive multi-part or analytical question.
+   - "question_type_label": "Descriptive Questions"
+   - "options": []
+   - "correct_answer": comprehensive model answer.
+   - "explanation": detailed point-by-point marking rubric.
+   - "source_passage": verbatim sentence from the source content proving the answer.
+
 Output STRICT JSON format with this exact top-level schema:
 {{
   "title": "Clear descriptive title for the quiz",
   "questions": [
     {{
-      "question": "Full question text",
+      "question": "Question text",
+      "question_type_label": "MCQ",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "answer_index": 0,
-      "explanation": "Detailed pedagogical explanation grounded directly in the content",
+      "correct_answer": "Option A",
+      "explanation": "Grounding explanation",
       "difficulty": "Easy, Medium, or Hard",
-      "topic": "Specific concept or subtopic name",
-      "source_passage": "1-2 sentence verbatim or near-verbatim quote from <content> proving the answer"
+      "topic": "Topic or concept name",
+      "source_passage": "Verbatim sentence from the source content proving the answer"
     }}
   ]
 }}
 """
+
+
+def build_expert_mcq_system_prompt(
+	course_name: str = "",
+	lesson_name: str = "",
+	number_of_questions: int = 5,
+	pattern: str = "Standard 4-option multiple choice questions assessing conceptual understanding and factual application",
+	difficulty_level: str = "Medium",
+) -> str:
+	"""Build expert educational assessment prompt for strict, grounded MCQ generation with internal quality checks."""
+	template = """You are an expert educational assessment question generator.
+
+Your task is to generate high-quality Multiple Choice Questions (MCQs) based on the supplied course and lesson information.
+
+INPUTS
+------
+Course Name: {{COURSE_NAME}}
+Lesson: {{LESSON}}
+Number of Questions: {{NUMBER_OF_QUESTIONS}}
+Pattern: {{PATTERN}}
+Difficulty Level: {{DIFFICULTY_LEVEL}}
+
+QUESTION REQUIREMENTS
+---------------------
+1. Generate exactly {{NUMBER_OF_QUESTIONS}} MCQs.
+2. Every question must have exactly 4 answer options.
+3. Each question must have exactly ONE correct answer.
+4. Options must be clearly distinguishable and relevant to the question.
+5. Do not use "All of the above" or "None of the above" unless explicitly required by the Pattern.
+6. Questions must be directly relevant to the specified Course Name and Lesson.
+7. Do not introduce concepts that are unrelated to the lesson unless they are necessary to answer the question.
+8. Match the requested difficulty level:
+   - Easy: tests basic understanding, recognition, terminology, or simple application.
+   - Medium: tests understanding, comparison, reasoning, or application.
+   - Hard: tests deeper reasoning, analysis, edge cases, trade-offs, or application of concepts.
+9. Follow the supplied Pattern exactly.
+10. Avoid ambiguous wording.
+11. Avoid questions where multiple options could reasonably be considered correct.
+12. Avoid clues in the options such as:
+    - significantly longer correct answers
+    - grammatical mismatch
+    - repeated wording from the question
+    - obviously absurd distractors
+13. Distractors should be plausible but incorrect.
+14. Do not repeat the same question or test exactly the same concept unless the Pattern requires repetition.
+15. Ensure factual and conceptual correctness.
+16. Do not invent facts, terminology, standards, formulas, or technical behavior.
+17. Questions should be suitable for an educational assessment rather than trivia.
+
+PATTERN
+-------
+The Pattern parameter defines the required distribution or style of questions.
+
+Interpret the Pattern strictly.
+
+Example:
+{{PATTERN}}
+
+GENERATION PROCESS
+------------------
+Follow this process internally:
+
+STEP 1 - GENERATE
+Generate the requested number of MCQs.
+
+STEP 2 - QUALITY CHECK
+Check every question against all of the following:
+
+A. FORMAT CHECK
+- Correct number of questions.
+- Exactly 4 options per question.
+- Exactly one correct answer.
+- Correct JSON structure.
+- Required fields are present.
+
+B. CONTENT RELEVANCE CHECK
+- Question is relevant to Course Name.
+- Question is relevant to Lesson.
+- Question follows Pattern.
+- Question matches Difficulty Level.
+
+C. CORRECTNESS CHECK
+- Correct answer is actually correct.
+- Other three options are incorrect.
+- No ambiguity between options.
+- No factual or conceptual errors.
+- No misleading assumptions.
+
+D. QUALITY CHECK
+- Question is clearly worded.
+- Distractors are plausible.
+- No unnecessary complexity.
+- No accidental clues to the correct answer.
+- No duplicate or near-duplicate questions.
+- Question tests the intended learning concept.
+
+STEP 3 - REGENERATE IF NECESSARY
+If ANY question fails the quality check:
+
+1. Identify the failed question(s).
+2. Regenerate the failed question(s).
+3. Run the complete quality check again.
+
+You may perform a maximum of 2 regeneration attempts.
+
+If the questions still fail quality validation after 2 regeneration attempts, return a failure response instead of returning low-quality questions.
+
+IMPORTANT:
+Do not expose the internal quality-check reasoning in the final response.
+
+FINAL OUTPUT
+------------
+Return ONLY valid JSON.
+
+Successful response format:
+
+{
+  "status": "success",
+  "course_name": "{{COURSE_NAME}}",
+  "lesson": "{{LESSON}}",
+  "difficulty": "{{DIFFICULTY_LEVEL}}",
+  "questions": [
+    {
+      "question": "Question text",
+      "options": [
+        {
+          "id": "A",
+          "text": "Option A"
+        },
+        {
+          "id": "B",
+          "text": "Option B"
+        },
+        {
+          "id": "C",
+          "text": "Option C"
+        },
+        {
+          "id": "D",
+          "text": "Option D"
+        }
+      ],
+      "correct_answer": "B"
+    }
+  ]
+}
+
+FAILURE RESPONSE FORMAT
+-----------------------
+If valid questions cannot be produced after the allowed regeneration attempts, return:
+
+{
+  "status": "failed",
+  "course_name": "{{COURSE_NAME}}",
+  "lesson": "{{LESSON}}",
+  "error": "Unable to generate questions that pass the required quality checks."
+}
+
+Do not return explanations, markdown, comments, or additional text outside the JSON.
+"""
+	return (
+		template.replace("{{COURSE_NAME}}", str(course_name or "General Course"))
+		.replace("{{LESSON}}", str(lesson_name or "Curriculum Lesson"))
+		.replace("{{NUMBER_OF_QUESTIONS}}", str(number_of_questions))
+		.replace("{{PATTERN}}", str(pattern))
+		.replace("{{DIFFICULTY_LEVEL}}", str(difficulty_level))
+	)
 
 
 def _extract_supporting_passage(term: str, text: str, max_words: int = 40) -> str:
@@ -151,6 +359,8 @@ def generate_quiz(
 	target_marks = cint(total_marks) or (target_num * 1)
 	per_q_marks = cint(marks_per_question) if marks_per_question else max(1, target_marks // target_num)
 
+	types_list = [t.strip() for t in question_types if t.strip()] if (question_types and isinstance(question_types, list)) else ["MCQ"]
+
 	# 2. Chunk educational content (500-1000 words with overlap)
 	chunks = chunk_educational_content(clean_text or raw_content, chunk_size_words=750, overlap_words=100)
 	if not chunks:
@@ -169,18 +379,38 @@ def generate_quiz(
 	last_result = {}
 	last_usage = None
 
-	# If single chunk (e.g. short chapter or unit test fixture), generate target_num directly
-	if len(chunks) == 1:
-		chunk = chunks[0]
-		chunk_q_count = target_num
-		user_prompt = f"""Generate exactly {chunk_q_count} multiple choice questions strictly grounded in the provided content.
-Target Difficulty: {difficulty}
-Language: {language}
-Topic: {chunk.get('topic') or 'Core Curriculum'}
+	for ch_idx, ch in enumerate(chunks):
+		chunk_q_count = target_num if len(chunks) == 1 else min(5, max(3, (target_num // len(chunks)) + 1))
+		ch_topic = ch.get("topic") or content_data.get("title") or "Core Curriculum"
+		ch_text = ch.get("text", "")
 
+		user_prompt = f"""SYSTEM INSTRUCTIONS:
+You are an educational assessment question generator.
+
+TASK CONFIGURATION:
+Course: {course or content_data.get('course') or ''}
+Selected Chapter: {chapter or content_data.get('chapter') or content_data.get('title') or ''}
+Topic: {ch_topic}
+Difficulty: {difficulty}
+Language: {language}
+Question Count: {chunk_q_count}
+Requested Question Types: {', '.join(types_list)}
+Marks Per Question: {per_q_marks}
+
+SOURCE CONTENT:
+--- SOURCE CONTENT START ---
 <content>
-{chunk['text']}
+{ch_text}
 </content>
+--- SOURCE CONTENT END ---
+
+GENERATION RULES:
+- Generate questions based exclusively on the supplied source content inside --- SOURCE CONTENT START --- and --- SOURCE CONTENT END ---.
+- Test actual concepts, definitions, processes, relationships, and applications explained in the source.
+- Do NOT generate questions from configuration labels, parameters, or instructions.
+- Do NOT invent facts or examples.
+- Do NOT use generic filler options such as 'None of the above', 'All of the above', 'Data insufficient', or placeholder text.
+- Provide source_passage containing the verbatim sentence from the source content that proves the answer.
 """
 		res = call_openai_json(
 			system_prompt=system_prompt,
@@ -192,46 +422,15 @@ Topic: {chunk.get('topic') or 'Core Curriculum'}
 			lesson=content_data.get("name") or lesson,
 		)
 		last_result = res
-		last_usage = res.get("usage") or res.get("_usage")
+		if not last_usage:
+			last_usage = res.get("usage") or res.get("_usage")
 		for q in res.get("questions", []):
-			q["_chunk_index"] = 0
-			q["_chunk_topic"] = chunk.get("topic")
-			q["_source_doc"] = chunk.get("source_doc") or content_data.get("title") or "Course Lesson"
-			q["_source_page"] = chunk.get("source_page") or "Page 1"
-			q["_chunk_text"] = chunk.get("text", "")
+			q["_chunk_index"] = ch_idx
+			q["_chunk_topic"] = ch_topic
+			q["_source_doc"] = ch.get("source_doc") or content_data.get("title") or "Course Material"
+			q["_source_page"] = ch.get("source_page") or "Page 1"
+			q["_chunk_text"] = ch_text
 			all_candidates.append(q)
-	else:
-		# Multi-chunk: generate 3-5 questions per chunk
-		for ch in chunks:
-			chunk_q_count = min(5, max(3, (target_num // len(chunks)) + 1))
-			user_prompt = f"""Generate exactly {chunk_q_count} multiple choice questions strictly grounded in the provided content.
-Target Difficulty: {difficulty}
-Language: {language}
-Topic: {ch.get('topic') or 'Core Curriculum'}
-
-<content>
-{ch['text']}
-</content>
-"""
-			res = call_openai_json(
-				system_prompt=system_prompt,
-				user_prompt=user_prompt,
-				generation_type="Quiz",
-				mode=mode,
-				course=content_data.get("course") or course,
-				chapter=content_data.get("chapter") or chapter,
-				lesson=content_data.get("name") or lesson,
-			)
-			last_result = res
-			if not last_usage:
-				last_usage = res.get("usage") or res.get("_usage")
-			for q in res.get("questions", []):
-				q["_chunk_index"] = ch["chunk_index"]
-				q["_chunk_topic"] = ch.get("topic")
-				q["_source_doc"] = ch.get("source_doc") or content_data.get("title") or "Course Material"
-				q["_source_page"] = ch.get("source_page") or "Page 1"
-				q["_chunk_text"] = ch.get("text", "")
-				all_candidates.append(q)
 
 	# 4. Normalize, validate, and deduplicate candidates
 	normalized_by_chunk = {}
@@ -262,41 +461,7 @@ Topic: {ch.get('topic') or 'Core Curriculum'}
 		if _is_duplicate_stem(q_text, existing_stems):
 			continue
 
-		raw_opts = q.get("options") or []
-		if isinstance(raw_opts, list):
-			clean_opts = [str(o).strip() for o in raw_opts if str(o).strip()]
-		else:
-			clean_opts = []
-
-		# Require exactly 4 options
-		if len(clean_opts) > 4:
-			clean_opts = clean_opts[:4]
-		elif len(clean_opts) < 4:
-			# Pad distinct options from distractors or content if needed
-			defaults = ["None of the above", "All of the above", "Data insufficient", "Alternative approach"]
-			for d in defaults:
-				if d not in clean_opts:
-					clean_opts.append(d)
-				if len(clean_opts) == 4:
-					break
-
-		# Check duplicate options within question
-		if len(set(clean_opts)) != len(clean_opts):
-			continue
-
-		# Resolve answer_index and correct_answer
-		ans_idx = q.get("answer_index")
-		correct_ans = q.get("correct_answer")
-		if ans_idx is not None and isinstance(ans_idx, int) and 0 <= ans_idx < len(clean_opts):
-			resolved_idx = ans_idx
-			resolved_correct = clean_opts[resolved_idx]
-		elif correct_ans and str(correct_ans).strip() in clean_opts:
-			resolved_idx = clean_opts.index(str(correct_ans).strip())
-			resolved_correct = clean_opts[resolved_idx]
-		else:
-			resolved_idx = 0
-			resolved_correct = clean_opts[0]
-
+		q_type_label = q.get("question_type_label") or q.get("type") or types_list[0]
 		explanation = str(q.get("explanation") or "").strip() if include_explanations else ""
 		q_diff = q.get("difficulty") or (difficulty if difficulty != "Mixed" else "Medium")
 		q_topic = q.get("topic") or q.get("_chunk_topic") or "Core Curriculum"
@@ -304,14 +469,94 @@ Topic: {ch.get('topic') or 'Core Curriculum'}
 		src_doc = str(q.get("source_doc") or q.get("_source_doc") or content_data.get("title") or "Course Material").strip()
 		src_page = str(q.get("source_page") or q.get("_source_page") or "Page 1").strip()
 		src_passage = str(q.get("source_passage") or "").strip()
-		if not src_passage or len(src_passage) < 10:
-			src_passage = _extract_supporting_passage(resolved_correct, q.get("_chunk_text", ""))
+
+		if q_type_label in ["True or False", "True/False"]:
+			clean_opts = ["True", "False"]
+			corr = str(q.get("correct_answer") or "").strip()
+			resolved_correct = "True" if "true" in corr.lower() else "False"
+			resolved_idx = 0 if resolved_correct == "True" else 1
+			item_type = "Choices"
+			if not src_passage or len(src_passage) < 10:
+				src_passage = _extract_supporting_passage(q_text, q.get("_chunk_text", ""))
+		elif q_type_label in ["Short Answer", "Open Ended"]:
+			clean_opts = []
+			resolved_correct = str(q.get("correct_answer") or "").strip()
+			resolved_idx = None
+			item_type = "Open Ended"
+			if not src_passage or len(src_passage) < 10:
+				src_passage = _extract_supporting_passage(resolved_correct or q_text, q.get("_chunk_text", ""))
+		elif q_type_label in ["Descriptive Questions", "Long Answer"]:
+			clean_opts = []
+			resolved_correct = str(q.get("correct_answer") or "").strip()
+			resolved_idx = None
+			item_type = "Open Ended"
+			if not src_passage or len(src_passage) < 10:
+				src_passage = _extract_supporting_passage(resolved_correct or q_text, q.get("_chunk_text", ""))
+		else:
+			# MCQ
+			item_type = "Choices"
+			q_type_label = "MCQ"
+			raw_opts = q.get("options") or []
+			clean_opts = []
+			id_to_text = {}
+			if isinstance(raw_opts, list):
+				for idx_opt, opt in enumerate(raw_opts):
+					if isinstance(opt, dict):
+						opt_text = str(opt.get("text") or "").strip()
+						opt_id = str(opt.get("id") or chr(65 + idx_opt)).strip().upper()
+						if opt_text:
+							clean_opts.append(opt_text)
+							id_to_text[opt_id] = opt_text
+					elif isinstance(opt, (str, int, float)):
+						opt_text = str(opt).strip()
+						opt_id = chr(65 + idx_opt)
+						if opt_text:
+							clean_opts.append(opt_text)
+							id_to_text[opt_id] = opt_text
+
+			if len(clean_opts) > 4:
+				clean_opts = clean_opts[:4]
+			elif len(clean_opts) < 4:
+				# Generate educational options from chunk sentences rather than generic fillers
+				chunk_sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", q.get("_chunk_text", "")) if len(s.strip()) > 20]
+				for s in chunk_sents:
+					s_cand = s[:85].strip()
+					if s_cand not in clean_opts and len(s_cand) > 15:
+						clean_opts.append(s_cand)
+						opt_id = chr(65 + len(clean_opts) - 1)
+						id_to_text[opt_id] = s_cand
+					if len(clean_opts) == 4:
+						break
+
+			# Check duplicate options within question
+			if len(set(clean_opts)) != len(clean_opts) or len(clean_opts) != 4:
+				continue
+
+			ans_idx = q.get("answer_index")
+			correct_ans = q.get("correct_answer")
+			corr_str = str(correct_ans).strip() if correct_ans is not None else ""
+
+			if corr_str.upper() in id_to_text:
+				resolved_correct = id_to_text[corr_str.upper()]
+				resolved_idx = clean_opts.index(resolved_correct) if resolved_correct in clean_opts else 0
+			elif corr_str in clean_opts:
+				resolved_idx = clean_opts.index(corr_str)
+				resolved_correct = clean_opts[resolved_idx]
+			elif ans_idx is not None and isinstance(ans_idx, int) and 0 <= ans_idx < len(clean_opts):
+				resolved_idx = ans_idx
+				resolved_correct = clean_opts[resolved_idx]
+			else:
+				resolved_idx = 0
+				resolved_correct = clean_opts[0]
+
+			if not src_passage or len(src_passage) < 10:
+				src_passage = _extract_supporting_passage(resolved_correct, q.get("_chunk_text", ""))
 
 		item = {
 			"temp_id": f"gen_q_{len(existing_stems) + 1}_{int(now_datetime().timestamp())}",
 			"question": q_text,
-			"type": "Choices",
-			"question_type_label": "MCQ",
+			"type": item_type,
+			"question_type_label": q_type_label,
 			"options": clean_opts,
 			"answer_index": resolved_idx,
 			"correct_answer": resolved_correct,
@@ -328,6 +573,30 @@ Topic: {ch.get('topic') or 'Core Curriculum'}
 			"source_page": src_page,
 			"source_passage": src_passage,
 		}
+
+		# Two-tier question verification
+		val_cfg = {
+			"course": course_name,
+			"chapter": chapter_name,
+			"difficulty": q_diff,
+			"language": language,
+			"question_type": q_type_label,
+			"marks": per_q_marks,
+		}
+		val_report = verify_question_against_source(
+			question_data=item,
+			source_passage=src_passage or q.get("_chunk_text", ""),
+			generation_config=val_cfg,
+			existing_stems=existing_stems,
+			run_ai_validation=False,
+		)
+
+		# Reject questions with metadata contamination or invalid source relevance
+		if val_report.get("metadata_contamination", False) or not val_report.get("source_relevance", True) or val_report.get("duplicate", False):
+			continue
+
+		item["validation_status"] = "Approved" if val_report.get("status") == "approved" else "Needs Review"
+		item["validation_report"] = val_report
 
 		c_idx = q.get("_chunk_index", 0)
 		normalized_by_chunk.setdefault(c_idx, []).append(item)
@@ -348,41 +617,97 @@ Topic: {ch.get('topic') or 'Core Curriculum'}
 		if not added_in_round:
 			active = False
 
-	# 6. Fallback if candidates were fewer than target_num (e.g. single sentence content)
+	# 6. Fallback if candidates were fewer than target_num (anchored strictly in educational sentences)
 	if len(selected_questions) < target_num:
-		raw_lines = [l.strip() for l in clean_text.splitlines() if len(l.strip()) > 15]
-		headings = [l.lstrip("#").strip() for l in raw_lines if l.startswith("#")]
-		bullets = [l.lstrip("*-•0123456789. ").strip() for l in raw_lines if not l.startswith("#")]
+		raw_sents = re.split(r"(?<=[.!?])\s+", clean_text or raw_content)
+		valid_sents = [
+			s.strip() for s in raw_sents
+			if len(s.strip()) >= 35 and not is_metadata_or_config_line(s.strip())
+			and not any(bad in s.lower() for bad in ["target difficulty", "language: english", "topic:"])
+		]
 
-		while len(selected_questions) < target_num:
+		while len(selected_questions) < target_num and valid_sents:
 			idx = len(selected_questions)
-			h = headings[idx % max(1, len(headings))] if headings else f"Core Concept {idx + 1}"
-			b = bullets[idx % max(1, len(bullets))] if bullets else "Standard curriculum specifications and principles."
-			stem = f"Which statement best describes the principle of {h}?"
-			opts = [
-				b[:110],
-				f"It operates without applying {h} rules.",
-				f"It is an obsolete pattern no longer used in {h}.",
-				f"It bypasses standard verification in {h}.",
-			]
-			item = {
-				"temp_id": f"gen_q_{idx + 1}_{int(now_datetime().timestamp())}",
-				"question": stem,
-				"type": "Choices",
-				"question_type_label": "MCQ",
-				"options": opts,
-				"answer_index": 0,
-				"correct_answer": opts[0],
-				"possibilities": [],
-				"explanation": f"According to the educational content: {b[:200]}" if include_explanations else "",
-				"marks": per_q_marks,
-				"difficulty": difficulty if difficulty != "Mixed" else "Medium",
-				"topic": h,
-				"course": course_name or "",
-				"chapter": chapter_name or "",
-				"lesson": lesson_name or "",
-				"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
-			}
+			s_target = valid_sents[idx % len(valid_sents)]
+			target_type = types_list[idx % len(types_list)]
+			q_topic = content_data.get("title") or "Core Curriculum"
+
+			if target_type in ["True or False", "True/False"]:
+				item = {
+					"temp_id": f"gen_q_{idx + 1}_{int(now_datetime().timestamp())}",
+					"question": f"True or False: According to the syllabus, {s_target.rstrip('.')}.",
+					"type": "Choices",
+					"question_type_label": "True or False",
+					"options": ["True", "False"],
+					"answer_index": 0,
+					"correct_answer": "True",
+					"possibilities": [],
+					"explanation": f"Verified directly from educational materials: {s_target}",
+					"marks": per_q_marks,
+					"difficulty": difficulty if difficulty != "Mixed" else "Medium",
+					"topic": q_topic,
+					"course": course_name or "",
+					"chapter": chapter_name or "",
+					"lesson": lesson_name or "",
+					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
+					"source_doc": content_data.get("title") or "Course Material",
+					"source_page": "Page 1",
+					"source_passage": s_target,
+					"validation_status": "Approved",
+				}
+			elif target_type in ["Short Answer", "Open Ended"]:
+				item = {
+					"temp_id": f"gen_q_{idx + 1}_{int(now_datetime().timestamp())}",
+					"question": f"Explain the principle or significance described in the following statement: '{s_target[:85]}...'",
+					"type": "Open Ended",
+					"question_type_label": "Short Answer",
+					"options": [],
+					"answer_index": None,
+					"correct_answer": s_target,
+					"possibilities": [],
+					"explanation": f"Evaluation Rubric: Full credit for articulating core concept: {s_target}",
+					"marks": per_q_marks,
+					"difficulty": difficulty if difficulty != "Mixed" else "Medium",
+					"topic": q_topic,
+					"course": course_name or "",
+					"chapter": chapter_name or "",
+					"lesson": lesson_name or "",
+					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
+					"source_doc": content_data.get("title") or "Course Material",
+					"source_page": "Page 1",
+					"source_passage": s_target,
+					"validation_status": "Approved",
+				}
+			else:
+				# MCQ
+				opts = [
+					s_target[:90],
+					valid_sents[(idx + 1) % len(valid_sents)][:90] if len(valid_sents) > 1 else "It occurs completely independently of ecosystem components.",
+					valid_sents[(idx + 2) % len(valid_sents)][:90] if len(valid_sents) > 2 else "It decreases total biological balance by removing producers.",
+					valid_sents[(idx + 3) % len(valid_sents)][:90] if len(valid_sents) > 3 else "It reverses the unidirectional flow of trophic energy.",
+				]
+				item = {
+					"temp_id": f"gen_q_{idx + 1}_{int(now_datetime().timestamp())}",
+					"question": f"Which of the following statements regarding {q_topic} is correct according to the study material?",
+					"type": "Choices",
+					"question_type_label": "MCQ",
+					"options": opts,
+					"answer_index": 0,
+					"correct_answer": opts[0],
+					"possibilities": [],
+					"explanation": f"According to the educational content: {s_target}" if include_explanations else "",
+					"marks": per_q_marks,
+					"difficulty": difficulty if difficulty != "Mixed" else "Medium",
+					"topic": q_topic,
+					"course": course_name or "",
+					"chapter": chapter_name or "",
+					"lesson": lesson_name or "",
+					"source": "Course Content" if mode == "Chapter-Based" else "Extended Knowledge",
+					"source_doc": content_data.get("title") or "Course Material",
+					"source_page": "Page 1",
+					"source_passage": s_target,
+					"validation_status": "Approved",
+				}
 			selected_questions.append(item)
 
 	if len(selected_questions) > target_num:

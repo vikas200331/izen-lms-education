@@ -272,7 +272,10 @@ def generate_question_paper(
 	)
 
 	batch_line = f"Batch / Cohort: {batch_title}\n" if batch_title else ""
-	user_prompt = f"""Generate a complete Question Paper.
+	user_prompt = f"""SYSTEM INSTRUCTIONS:
+You are an expert examination question paper setter. Generate a formal curriculum question paper.
+
+TASK CONFIGURATION:
 School Name: Izensphere International School
 Academic Year: {academic_year}
 Class: {class_level}
@@ -287,13 +290,18 @@ Language: {language}
 Blueprint of Sections to create:
 {sections_prompt_desc}
 
-Provide continuous question numbering starting at 1.
-Include step-by-step solutions for every question.
-For 5-mark and 4-mark questions, include an alternative internal choice question ('internal_choice_question').
-
-<content>
+SOURCE CONTENT:
+--- SOURCE CONTENT START ---
 {clean_content[:28000] if clean_content else combined_content[:28000]}
-</content>
+--- SOURCE CONTENT END ---
+
+GENERATION RULES:
+- Generate questions based exclusively on the supplied source content inside --- SOURCE CONTENT START --- and --- SOURCE CONTENT END ---.
+- Test actual educational concepts, processes, definitions, and applications explained in the source.
+- Do NOT generate questions about configuration variables, parameters, prompt instructions, or lesson metadata.
+- Provide continuous question numbering starting at 1.
+- Include step-by-step solutions and point-by-point marking schemes for every question.
+- For 5-mark and 4-mark questions, include an alternative internal choice question ('internal_choice_question').
 """
 
 	result = call_openai_json(
