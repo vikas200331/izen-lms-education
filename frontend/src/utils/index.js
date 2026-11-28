@@ -534,6 +534,22 @@ const getSidebarItems = (forMobile = false) => {
 						return !forMobile && userResource?.data?.is_principal
 					},
 				},
+				{
+					label: 'Paper Audit Trail',
+					icon: 'FileLock2',
+					to: 'QuestionPaperAuditDashboard',
+					activeFor: ['QuestionPaperAuditDashboard'],
+					condition: () => {
+						return (
+							!forMobile &&
+							Boolean(
+								userResource?.data?.is_principal ||
+									userResource?.data?.is_system_manager ||
+									userResource?.data?.name === 'Administrator'
+							)
+						)
+					},
+				},
 			],
 		},
 		{

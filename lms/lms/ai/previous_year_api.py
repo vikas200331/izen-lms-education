@@ -395,18 +395,30 @@ def api_generate_model_paper_from_history(
 
 @frappe.whitelist()
 def api_download_model_paper_pdf(paper_name: str, doc_type: str = "question_paper"):
-	"""Download PDF of model question paper or separate answer key."""
-	verify_teacher_or_admin()
+	"""Download PDF of model question paper or separate answer key with audit logging."""
+	from lms.lms.ai.paper_audit import authorize_paper_access, record_paper_audit
 
 	if doc_type not in ("question_paper", "answer_key", "detailed_solutions"):
 		doc_type = "question_paper"
 
+	paper_doc = authorize_paper_access(paper_name, doc_type=doc_type, action="Downloaded")
 	html_content = get_paper_html(paper_name, doc_type=doc_type)
 	pdf_data = get_pdf(html_content)
 
-	paper_doc = frappe.get_doc("AI Question Paper", paper_name)
+	record_paper_audit(
+		"Downloaded",
+		paper=paper_doc,
+		document_type=doc_type,
+		status="Success",
+		details=f"Downloaded historical model paper PDF ({doc_type}).",
+	)
+
 	filename = f"{paper_doc.title.replace(' ', '_')}_{doc_type}.pdf"
 
 	frappe.response.filename = filename
 	frappe.response.filecontent = pdf_data
 	frappe.response.type = "download"
+	frappe.local.response.headers = {
+		"Cache-Control": "no-store, no-cache, must-revalidate, private",
+		"Pragma": "no-cache",
+	}

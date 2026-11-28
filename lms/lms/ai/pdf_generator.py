@@ -44,20 +44,16 @@ def get_paper_html(paper_doc_name: str, doc_type: str = "question_paper") -> str
 	- "answer_key": Concise answer key table for fast grading.
 	- "detailed_solutions": Full step-by-step solutions, rubrics, and marking scheme.
 	"""
-	paper = frappe.get_doc("AI Question Paper", paper_doc_name)
+	from lms.lms.ai.paper_audit import authorize_paper_access
 
-	# Security check: Students are strictly barred from viewing answer key or detailed solutions
-	user = frappe.session.user
-	if user and user != "Guest":
-		roles = frappe.get_roles(user)
-		if doc_type in ("answer_key", "detailed_solutions"):
-			if "LMS Student" in roles and not any(
-				r in roles for r in ["System Manager", "Course Creator", "Instructor", "Principal", "Moderator"]
-			):
-				frappe.throw(
-					_("Access Denied: Students are not permitted to download Answer Keys or Solutions."),
-					frappe.PermissionError,
-				)
+	# Normalize UI alias doc_types
+	dt_norm = (doc_type or "question_paper").strip().lower()
+	if dt_norm == "paper":
+		doc_type = "question_paper"
+	elif dt_norm == "solutions":
+		doc_type = "detailed_solutions"
+
+	paper = authorize_paper_access(paper_doc_name, doc_type=doc_type, action="Previewed")
 
 	# Parse sections and questions data
 	sections = []

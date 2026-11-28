@@ -9,6 +9,8 @@
  "field_order": [
   "title",
   "approval_status",
+  "version",
+  "is_archived",
   "examination_type",
   "academic_year",
   "class_level",
@@ -57,7 +59,20 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Approval Status",
-   "options": "Draft\nAI Generated\nTeacher Review\nSubmitted for Approval\nPrincipal Approved\nPublished\nRejected"
+   "options": "Draft\nAI Generated\nTeacher Review\nSubmitted for Approval\nPrincipal Approved\nPublished\nRejected\nArchived"
+  },
+  {
+   "default": "1",
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_archived",
+   "fieldtype": "Check",
+   "label": "Is Archived"
   },
   {
    "default": "Midterm Examination",
@@ -299,10 +314,6 @@
    "role": "Principal",
    "share": 1,
    "write": 1
-  },
-  {
-   "read": 1,
-   "role": "LMS Student"
   }
  ],
  "row_format": "Dynamic",

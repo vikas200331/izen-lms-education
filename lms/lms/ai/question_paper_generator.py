@@ -292,6 +292,7 @@ For 5-mark and 4-mark questions, include an alternative internal choice question
 	result["class_level"] = class_level
 	result["subject"] = subject
 	result["examination_type"] = examination_type
+	result["examination_date"] = examination_date
 	result["duration"] = duration
 	result["total_marks"] = total_target_marks
 	result["course"] = course
@@ -304,6 +305,19 @@ For 5-mark and 4-mark questions, include an alternative internal choice question
 	# Validation
 	validation = validate_paper_structure(result, target_total_marks=total_target_marks)
 	result["validation"] = validation
+
+	from lms.lms.ai.paper_audit import record_paper_audit
+	record_paper_audit(
+		"Generated",
+		paper_title=paper_title_str,
+		course=course,
+		subject=subject,
+		examination_reference=f"{examination_type} ({academic_year})",
+		document_type="question_paper",
+		document_version=1,
+		status="Success",
+		details=f"Generated {total_target_marks} marks paper across {len(result.get('sections', []))} sections (mode={mode}).",
+	)
 
 	return result
 
@@ -417,12 +431,14 @@ def save_ai_question_paper(paper_data: dict, action: str = "Draft") -> dict:
 		approval_status = "Draft"
 
 	doc_name = paper_data.get("name")
-	if doc_name and frappe.db.exists("AI Question Paper", doc_name):
+	is_update = bool(doc_name and frappe.db.exists("AI Question Paper", doc_name))
+	if is_update:
 		doc = frappe.get_doc("AI Question Paper", doc_name)
 		doc.sections = []
 	else:
 		doc = frappe.new_doc("AI Question Paper")
 		doc.created_by_teacher = user
+		doc.version = 1
 
 	doc.title = paper_data.get("title") or f"{paper_data.get('class_level')} {paper_data.get('subject')} Examination"
 	doc.academic_year = paper_data.get("academic_year", "2026-27")
@@ -480,6 +496,19 @@ def save_ai_question_paper(paper_data: dict, action: str = "Draft") -> dict:
 	# Store full JSON representation
 	doc.paper_json = json.dumps(paper_data)
 	doc.save(ignore_permissions=True)
+
+	from lms.lms.ai.paper_audit import record_paper_audit
+	audit_action = "Regenerated" if paper_data.get("is_regeneration") else ("Modified" if is_update else "Generated")
+	record_paper_audit(
+		audit_action,
+		paper=doc,
+		document_type="AI Question Paper",
+		document_version=cint(doc.version) or 1,
+		status="Success",
+		details=f"Paper saved with status={doc.approval_status} (version={doc.version}).",
+		commit=False,
+	)
+
 	frappe.db.commit()
 
 	return {
@@ -487,6 +516,7 @@ def save_ai_question_paper(paper_data: dict, action: str = "Draft") -> dict:
 		"title": doc.title,
 		"total_marks": doc.total_marks,
 		"approval_status": doc.approval_status,
+		"version": doc.version,
 		"sections_count": len(doc.sections),
 		"status": "success",
 	}
