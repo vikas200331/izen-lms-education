@@ -26,7 +26,7 @@
 				</div>
 
 				<div class="flex items-center gap-2">
-					<select v-model="statusFilter" @change="loadTickets" class="rounded-md border px-2.5 py-1.5 text-xs bg-surface-white">
+					<select v-model="statusFilter" @change="loadTickets" class="rounded-md border px-2.5 py-1.5 text-xs bg-surface-base">
 						<option value="All">{{ __('All Statuses') }}</option>
 						<option value="Open">{{ __('Open') }}</option>
 						<option value="In Progress">{{ __('In Progress') }}</option>
@@ -47,7 +47,7 @@
 			<div v-if="loading" class="text-center py-12 text-xs text-ink-gray-5">
 				{{ __('Loading support tickets...') }}
 			</div>
-			<div v-else-if="!tickets.length" class="rounded-xl border p-12 text-center text-sm text-ink-gray-5 bg-surface-white">
+			<div v-else-if="!tickets.length" class="rounded-xl border p-12 text-center text-sm text-ink-gray-5 bg-surface-base">
 				{{ __('No support tickets found in this queue.') }}
 			</div>
 			<div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -58,7 +58,7 @@
 						:key="t.name"
 						type="button"
 						class="w-full text-left rounded-xl border p-3.5 transition-all space-y-1.5"
-						:class="selectedTicket?.name === t.name ? 'border-violet-600 bg-violet-50/40' : 'bg-surface-white hover:border-outline-gray-3'"
+						:class="selectedTicket?.name === t.name ? 'border-violet-600 bg-violet-50/40' : 'bg-surface-base hover:border-outline-gray-3'"
 						@click="openTicket(t.name)"
 					>
 						<div class="flex items-center justify-between gap-2">
@@ -74,7 +74,7 @@
 				</div>
 
 				<!-- Selected Ticket Detail Column -->
-				<div class="lg:col-span-2 rounded-xl border bg-surface-white p-5 shadow-xs space-y-4">
+				<div class="lg:col-span-2 rounded-xl border bg-surface-base p-5 shadow-xs space-y-4">
 					<div v-if="!selectedTicket" class="py-16 text-center text-xs text-ink-gray-5">
 						{{ __('Select a ticket on the left to view details, comments, and status history.') }}
 					</div>
@@ -101,7 +101,7 @@
 								<select
 									:value="selectedTicket.status"
 									@change="updateTicket({ status: $event.target.value })"
-									class="rounded-md border px-2 py-1 text-xs bg-surface-white"
+									class="rounded-md border px-2 py-1 text-xs bg-surface-base"
 								>
 									<option value="Open">{{ __('Open') }}</option>
 									<option value="In Progress">{{ __('In Progress') }}</option>
@@ -122,9 +122,9 @@
 						</div>
 
 						<!-- Description -->
-						<div class="rounded-lg bg-surface-gray-2 p-3 text-sm text-ink-gray-8 prose-sm max-w-none" v-html="selectedTicket.description"></div>
-						<div v-if="selectedTicket.attachment" class="text-xs">
-							<a :href="selectedTicket.attachment" target="_blank" class="text-violet-600 hover:underline font-medium">
+						<div class="rounded-lg bg-surface-gray-2 p-3 text-sm text-ink-gray-8 prose-sm max-w-none" v-safe-html:basic="selectedTicket.description"></div>
+						<div v-if="safeUrl(selectedTicket.attachment)" class="text-xs">
+							<a v-external :href="safeUrl(selectedTicket.attachment)" class="text-violet-600 hover:underline font-medium">
 								{{ __('View Initial Attachment') }}
 							</a>
 						</div>
@@ -138,7 +138,7 @@
 									v-for="c in selectedTicket.comments"
 									:key="c.name"
 									class="rounded-lg border p-3 text-xs space-y-1"
-									:class="c.is_internal ? 'border-amber-300 bg-amber-50/70' : 'bg-surface-white'"
+									:class="c.is_internal ? 'border-amber-300 bg-amber-50/70' : 'bg-surface-base'"
 								>
 									<div class="flex items-center justify-between">
 										<div class="font-semibold text-ink-gray-9">
@@ -194,6 +194,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import PageHeader from '@/components/Layouts/PageHeader.vue'
 import ContactUsEmail from '@/components/ContactUsEmail.vue'
 import { Button, Badge, call, toast } from 'frappe-ui'
+import { safeUrl } from '@/utils/safeUrl'
 
 const loading = ref(false)
 const tickets = ref([])

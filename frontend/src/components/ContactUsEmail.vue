@@ -55,13 +55,13 @@
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<div>
 						<label class="block text-xs font-medium text-ink-gray-7 mb-1">{{ __('Issue Type') }} *</label>
-						<select v-model="issueType" class="w-full rounded-md border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-sm">
+						<select v-model="issueType" class="w-full rounded-md border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-sm">
 							<option v-for="opt in availableIssueTypes" :key="opt" :value="opt">{{ __(opt) }}</option>
 						</select>
 					</div>
 					<div>
 						<label class="block text-xs font-medium text-ink-gray-7 mb-1">{{ __('Priority') }}</label>
-						<select v-model="priority" class="w-full rounded-md border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-sm">
+						<select v-model="priority" class="w-full rounded-md border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-sm">
 							<option value="Low">{{ __('Low') }}</option>
 							<option value="Medium">{{ __('Medium') }}</option>
 							<option value="High">{{ __('High') }}</option>

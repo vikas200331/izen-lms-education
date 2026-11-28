@@ -195,6 +195,11 @@ def api_save_ai_settings(settings: str | dict | None = None, validate_credential
 		doc.default_generation_mode = str(settings["default_mode"]).strip()
 	if "enable_ai_question_validation" in settings:
 		doc.enable_ai_question_validation = cint(settings["enable_ai_question_validation"])
+	elif not frappe.db.sql(
+		"SELECT 1 FROM `tabSingles` WHERE `doctype` = %s AND `field` = %s LIMIT 1",
+		("LMS Settings", "enable_ai_question_validation"),
+	):
+		doc.enable_ai_question_validation = 1
 	if "validation_ai_provider" in settings and settings["validation_ai_provider"] is not None:
 		doc.validation_ai_provider = str(settings["validation_ai_provider"]).strip() or "Ollama"
 	if "validation_ollama_model" in settings and settings["validation_ollama_model"] is not None:

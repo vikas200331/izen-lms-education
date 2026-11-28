@@ -64,6 +64,12 @@ class TestAIQuestionQualityValidation(FrappeTestCase):
 		)
 		lesson.insert(ignore_permissions=True)
 		cls.lesson = lesson.name
+
+		api_save_ai_settings({
+			"enable_ai_question_validation": 1,
+			"validation_ai_provider": "Ollama",
+			"validation_ollama_model": "",
+		})
 		frappe.db.commit()
 
 	def setUp(self):

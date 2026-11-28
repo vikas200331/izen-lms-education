@@ -20,23 +20,23 @@
 		<div v-else class="max-w-7xl mx-auto w-full p-4 md:p-6 space-y-6">
 			<!-- KPI Summary Cards -->
 			<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-				<div class="rounded-xl border bg-surface-white p-4 shadow-xs">
+				<div class="rounded-xl border bg-surface-base p-4 shadow-xs">
 					<div class="text-xs text-ink-gray-6">{{ __('Papers Generated') }}</div>
 					<div class="text-2xl font-bold text-violet-700 mt-1">{{ summary.total_generated || 0 }}</div>
 				</div>
-				<div class="rounded-xl border bg-surface-white p-4 shadow-xs">
+				<div class="rounded-xl border bg-surface-base p-4 shadow-xs">
 					<div class="text-xs text-ink-gray-6">{{ __('Total Downloads') }}</div>
 					<div class="text-2xl font-bold text-emerald-700 mt-1">{{ summary.total_downloads || 0 }}</div>
 				</div>
-				<div class="rounded-xl border bg-surface-white p-4 shadow-xs">
+				<div class="rounded-xl border bg-surface-base p-4 shadow-xs">
 					<div class="text-xs text-ink-gray-6">{{ __('Previews') }}</div>
 					<div class="text-2xl font-bold text-blue-700 mt-1">{{ summary.total_previews || 0 }}</div>
 				</div>
-				<div class="rounded-xl border bg-surface-white p-4 shadow-xs">
+				<div class="rounded-xl border bg-surface-base p-4 shadow-xs">
 					<div class="text-xs text-ink-gray-6">{{ __('Modified / Regen') }}</div>
 					<div class="text-2xl font-bold text-amber-700 mt-1">{{ (summary.total_modified || 0) + (summary.total_regenerated || 0) }}</div>
 				</div>
-				<div class="rounded-xl border bg-surface-white p-4 shadow-xs">
+				<div class="rounded-xl border bg-surface-base p-4 shadow-xs">
 					<div class="text-xs text-ink-gray-6">{{ __('Deleted / Archived') }}</div>
 					<div class="text-2xl font-bold text-slate-700 mt-1">{{ summary.total_deleted_archived || 0 }}</div>
 				</div>
@@ -47,7 +47,7 @@
 			</div>
 
 			<!-- Filters -->
-			<div class="rounded-xl border bg-surface-white p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
+			<div class="rounded-xl border bg-surface-base p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
 				<div>
 					<label class="block text-xs font-medium text-ink-gray-7 mb-1">{{ __('From Date') }}</label>
 					<input type="date" v-model="filters.from_date" class="w-full rounded-md border px-2.5 py-1.5 text-xs" />
@@ -91,7 +91,7 @@
 			<!-- Analytics Breakdown: User Downloads + Date Activity + Paper Access -->
 			<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 				<!-- User-wise Download History -->
-				<div class="rounded-xl border bg-surface-white p-4 shadow-xs space-y-3">
+				<div class="rounded-xl border bg-surface-base p-4 shadow-xs space-y-3">
 					<h3 class="text-sm font-bold text-ink-gray-9">{{ __('User-wise Download History') }}</h3>
 					<div v-if="!userDownloadHistory.length" class="text-xs text-ink-gray-5 py-4 text-center">{{ __('No downloads recorded.') }}</div>
 					<div v-else class="space-y-2 max-h-60 overflow-y-auto text-xs">
@@ -106,7 +106,7 @@
 				</div>
 
 				<!-- Date-wise Activity -->
-				<div class="rounded-xl border bg-surface-white p-4 shadow-xs space-y-3">
+				<div class="rounded-xl border bg-surface-base p-4 shadow-xs space-y-3">
 					<h3 class="text-sm font-bold text-ink-gray-9">{{ __('Date-wise Activity') }}</h3>
 					<div v-if="!dateActivity.length" class="text-xs text-ink-gray-5 py-4 text-center">{{ __('No activity recorded.') }}</div>
 					<div v-else class="space-y-2 max-h-60 overflow-y-auto text-xs">
@@ -122,7 +122,7 @@
 				</div>
 
 				<!-- Question Paper-wise Access History -->
-				<div class="rounded-xl border bg-surface-white p-4 shadow-xs space-y-3">
+				<div class="rounded-xl border bg-surface-base p-4 shadow-xs space-y-3">
 					<h3 class="text-sm font-bold text-ink-gray-9">{{ __('Question Paper-wise Access') }}</h3>
 					<div v-if="!paperAccessHistory.length" class="text-xs text-ink-gray-5 py-4 text-center">{{ __('No paper access recorded.') }}</div>
 					<div v-else class="space-y-2 max-h-60 overflow-y-auto text-xs">
@@ -163,7 +163,7 @@
 			</div>
 
 			<!-- Full Immutable Audit Log Table -->
-			<div class="rounded-xl border bg-surface-white shadow-xs overflow-hidden">
+			<div class="rounded-xl border bg-surface-base shadow-xs overflow-hidden">
 				<div class="px-4 py-3 border-b flex items-center justify-between">
 					<h3 class="text-sm font-bold text-ink-gray-9">{{ __('Immutable Audit Trail Logs') }}</h3>
 					<span class="text-xs text-ink-gray-5">{{ totalCount }} {{ __('records') }}</span>
