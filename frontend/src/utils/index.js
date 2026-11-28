@@ -602,16 +602,24 @@ const getSidebarItems = (forMobile = false) => {
 				{
 					label: 'Contact Us',
 					icon: settings.data?.contact_us_url ? 'Headset' : 'Mail',
+					action: settings.data?.contact_us_url ? undefined : 'contactUs',
 					to: settings.data?.contact_us_url
 						? settings.data?.contact_us_url
 						: settings.data?.contact_us_email,
 					condition: () => {
 						return (
-							(!forMobile &&
-								settings?.data?.contact_us_email &&
-								userResource?.data) ||
+							(!forMobile && userResource?.data) ||
 							settings?.data?.contact_us_url
 						)
+					},
+				},
+				{
+					label: 'Support Tickets',
+					icon: 'LifeBuoy',
+					to: 'SupportTickets',
+					activeFor: ['SupportTickets'],
+					condition: () => {
+						return !forMobile && Boolean(userResource?.data)
 					},
 				},
 			],

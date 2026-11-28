@@ -1,0 +1,261 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "format:TKT-{YYYY}-{#####}",
+ "creation": "2026-11-28 06:24:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "ticket_number",
+  "subject",
+  "support_category",
+  "issue_type",
+  "priority",
+  "status",
+  "column_break_tkt_1",
+  "raised_by",
+  "raised_by_role",
+  "course",
+  "assigned_team",
+  "assigned_to",
+  "section_break_tkt_esc",
+  "is_escalated",
+  "escalated_by",
+  "escalated_on",
+  "column_break_tkt_res",
+  "resolved_on",
+  "closed_on",
+  "section_break_tkt_desc",
+  "description",
+  "attachment",
+  "section_break_tkt_comm",
+  "comments",
+  "section_break_tkt_assign",
+  "assignment_history"
+ ],
+ "fields": [
+  {
+   "fieldname": "ticket_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Ticket Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Subject",
+   "reqd": 1
+  },
+  {
+   "default": "Institution Support",
+   "fieldname": "support_category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Support Category",
+   "options": "Institution Support\niZensphere Technical Support",
+   "reqd": 1
+  },
+  {
+   "default": "Student Query",
+   "fieldname": "issue_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Issue Type",
+   "options": "Student Query\nTeacher Query\nCourse Issue\nExamination Issue\nInstitution Admin Query\nTechnical Error\nAI Provider Issue\nApplication Bug\nLogin & Authentication\nServer & Deployment\nIntegration Issue",
+   "reqd": 1
+  },
+  {
+   "default": "Medium",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Priority",
+   "options": "Low\nMedium\nHigh\nUrgent"
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Open\nIn Progress\nResolved\nClosed",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_tkt_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "raised_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Raised By",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "raised_by_role",
+   "fieldtype": "Data",
+   "label": "Raised By Role",
+   "read_only": 1
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Related Course",
+   "options": "LMS Course"
+  },
+  {
+   "default": "Institution Administration",
+   "fieldname": "assigned_team",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Assigned Team",
+   "options": "Institution Administration\niZensphere Technical Support"
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Assigned To",
+   "options": "User"
+  },
+  {
+   "fieldname": "section_break_tkt_esc",
+   "fieldtype": "Section Break",
+   "label": "Escalation & Lifecycle"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_escalated",
+   "fieldtype": "Check",
+   "label": "Escalated to Technical Support"
+  },
+  {
+   "fieldname": "escalated_by",
+   "fieldtype": "Link",
+   "label": "Escalated By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "escalated_on",
+   "fieldtype": "Datetime",
+   "label": "Escalated On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_tkt_res",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "resolved_on",
+   "fieldtype": "Datetime",
+   "label": "Resolved On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "closed_on",
+   "fieldtype": "Datetime",
+   "label": "Closed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_tkt_desc",
+   "fieldtype": "Section Break",
+   "label": "Query / Issue Details"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description",
+   "reqd": 1
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Attachment"
+  },
+  {
+   "fieldname": "section_break_tkt_comm",
+   "fieldtype": "Section Break",
+   "label": "Comments & Discussions"
+  },
+  {
+   "fieldname": "comments",
+   "fieldtype": "Table",
+   "label": "Comments",
+   "options": "LMS Support Ticket Comment"
+  },
+  {
+   "fieldname": "section_break_tkt_assign",
+   "fieldtype": "Section Break",
+   "label": "Assignment History"
+  },
+  {
+   "fieldname": "assignment_history",
+   "fieldtype": "Table",
+   "label": "Assignment History",
+   "options": "LMS Support Assignment Log",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-28 06:24:00.000000",
+ "modified_by": "Administrator",
+ "module": "LMS",
+ "name": "LMS Support Ticket",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Principal",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Moderator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Course Creator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "LMS Student"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

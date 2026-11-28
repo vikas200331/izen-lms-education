@@ -96,6 +96,7 @@ permission_query_conditions = {
 	"LMS Program": "lms.lms.doctype.lms_program.lms_program.get_permission_query_conditions",
 	"Course Lesson": "lms.lms.doctype.course_lesson.course_lesson.get_permission_query_conditions",
 	"AI Question Paper": "lms.lms.doctype.ai_question_paper.ai_question_paper.get_permission_query_conditions",
+	"LMS Support Ticket": "lms.lms.doctype.lms_support_ticket.lms_support_ticket.get_permission_query_conditions",
 }
 
 has_permission = {
@@ -105,6 +106,7 @@ has_permission = {
 	"LMS Certificate": "lms.lms.doctype.lms_certificate.lms_certificate.has_permission",
 	"Course Lesson": "lms.lms.doctype.course_lesson.course_lesson.has_permission",
 	"AI Question Paper": "lms.lms.doctype.ai_question_paper.ai_question_paper.has_permission",
+	"LMS Support Ticket": "lms.lms.doctype.lms_support_ticket.lms_support_ticket.has_permission",
 	"File": "lms.lms.permissions.file_has_permission",
 }
 

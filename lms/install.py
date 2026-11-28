@@ -37,6 +37,7 @@ def create_lms_roles():
 	create_moderator_role()
 	create_evaluator_role()
 	create_lms_student_role()
+	create_izensphere_support_role()
 
 
 def create_course_creator_role():
@@ -92,6 +93,19 @@ def create_lms_student_role():
 		role.update(
 			{
 				"role_name": "LMS Student",
+				"home_page": "",
+				"desk_access": 0,
+			}
+		)
+		role.save()
+
+
+def create_izensphere_support_role():
+	if not frappe.db.exists("Role", "iZensphere Support"):
+		role = frappe.new_doc("Role")
+		role.update(
+			{
+				"role_name": "iZensphere Support",
 				"home_page": "",
 				"desk_access": 0,
 			}

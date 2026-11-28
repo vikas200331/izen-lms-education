@@ -308,6 +308,11 @@ export const routes = [
 		component: () => import('@/pages/AI/AIProviderSettings.vue'),
 	},
 	{
+		path: '/support',
+		name: 'SupportTickets',
+		component: () => import('@/pages/Support/SupportTickets.vue'),
+	},
+	{
 		path: '/ai-assessment/previous-year-papers',
 		name: 'PreviousYearPapers',
 		component: () => import('@/pages/AI/PreviousYearPapers.vue'),
