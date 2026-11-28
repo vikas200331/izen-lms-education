@@ -1134,6 +1134,15 @@
 									{{ __('Solutions') }}
 								</Button>
 								<Button
+									v-if="!p.is_archived && p.approval_status !== 'Archived'"
+									size="sm"
+									variant="ghost"
+									@click="archiveSavedPaper(p)"
+									:title="__('Archive Question Paper')"
+								>
+									<template #prefix><span class="lucide-archive size-3.5 text-amber-600"></span></template>
+								</Button>
+								<Button
 									size="sm"
 									variant="ghost"
 									theme="red"
@@ -1592,6 +1601,21 @@ async function deleteCurrentPaper() {
 		toast.error(e.message || __('Failed to delete question paper.'))
 	} finally {
 		deleting.value = false
+	}
+}
+
+async function archiveSavedPaper(p) {
+	if (!confirm(__('Archive Question Paper "{0}" ({1})? Audit logs will be preserved.').format(p.title || p.name, p.name))) {
+		return
+	}
+	try {
+		await call('lms.lms.ai.ai_assessment_api.api_archive_question_paper', {
+			name: p.name,
+		})
+		toast.success(__('Question paper archived.'))
+		await loadSavedPapers()
+	} catch (e) {
+		toast.error(e.message || __('Failed to archive question paper.'))
 	}
 }
 

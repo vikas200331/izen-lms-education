@@ -277,6 +277,11 @@ export const routes = [
 		component: () => import('@/pages/AI/AIQuestionPaperGenerator.vue'),
 	},
 	{
+		path: '/ai-assessment/paper-audit',
+		name: 'QuestionPaperAuditDashboard',
+		component: () => import('@/pages/AI/QuestionPaperAuditDashboard.vue'),
+	},
+	{
 		path: '/ai-assessment/question-bank',
 		name: 'AIQuestionBank',
 		component: () => import('@/pages/AI/AIQuestionBank.vue'),

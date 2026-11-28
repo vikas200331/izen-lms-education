@@ -25,6 +25,12 @@ from lms.lms.ai.ai_service import (
 	test_ai_connection,
 )
 from lms.lms.ai.openai_service import get_default_model, get_openai_api_key
+from lms.lms.ai.paper_audit import (
+	PRIVILEGED_PAPER_ROLES,
+	authorize_paper_access,
+	get_audit_dashboard_data,
+	record_paper_audit,
+)
 from lms.lms.ai.pdf_generator import generate_paper_pdf_file, get_paper_html
 from lms.lms.ai.question_bank import (
 	create_or_update_bank_question,
@@ -473,21 +479,33 @@ def api_save_question_paper(paper_data: str | dict, action: str = "Draft"):
 	return save_ai_question_paper(paper_data, action=action)
 
 
+def _strip_answers_for_student(sections: list[dict]) -> list[dict]:
+	"""Remove answer keys, rubrics, and solutions before sending paper JSON to students."""
+	cleaned = []
+	for sec in sections:
+		sec_copy = dict(sec)
+		q_out = []
+		for q in sec.get("questions") or []:
+			qc = {k: v for k, v in q.items() if k not in ("correct_answer", "answer_key_detail", "solution", "explanation")}
+			if isinstance(qc.get("internal_choice_question"), dict):
+				qc["internal_choice_question"] = {
+					k: v for k, v in qc["internal_choice_question"].items()
+					if k not in ("correct_answer", "answer_key_detail", "solution", "explanation")
+				}
+			q_out.append(qc)
+		sec_copy["questions"] = q_out
+		cleaned.append(sec_copy)
+	return cleaned
+
+
 @frappe.whitelist()
 def api_get_question_paper(name: str):
-	"""Retrieves an AI Question Paper with its sections and questions."""
-	if not frappe.db.exists("AI Question Paper", name):
-		frappe.throw(_("Question Paper {0} not found.").format(name), frappe.DoesNotExistError)
+	"""Retrieves an AI Question Paper with its sections, enforcing authorization and audit logging."""
+	doc = authorize_paper_access(name, doc_type="question_paper", action="Previewed")
 
-	doc = frappe.get_doc("AI Question Paper", name)
-
-	# Student permission check
 	user = frappe.session.user
-	if user and user != "Guest":
-		roles = frappe.get_roles(user)
-		if "LMS Student" in roles and not any(r in roles for r in ["System Manager", "Course Creator", "Instructor", "Principal"]):
-			if doc.approval_status not in ("Principal Approved", "Published"):
-				frappe.throw(_("Students can only access published and approved question papers."), frappe.PermissionError)
+	roles = set(frappe.get_roles(user))
+	is_privileged = bool(roles & PRIVILEGED_PAPER_ROLES)
 
 	# Parse sections
 	sections = []
@@ -512,6 +530,17 @@ def api_get_question_paper(name: str):
 			}
 		)
 
+	if not is_privileged:
+		sections = _strip_answers_for_student(sections)
+
+	record_paper_audit(
+		"Previewed",
+		paper=doc,
+		document_type="question_paper",
+		status="Success",
+		details="Viewed question paper details.",
+	)
+
 	res = {
 		"name": doc.name,
 		"title": doc.title,
@@ -530,7 +559,9 @@ def api_get_question_paper(name: str):
 		"instructions": doc.instructions,
 		"generation_mode": doc.generation_mode,
 		"approval_status": doc.approval_status,
-		"rejection_reason": doc.rejection_reason,
+		"version": cint(getattr(doc, "version", 1)) or 1,
+		"is_archived": cint(getattr(doc, "is_archived", 0)),
+		"rejection_reason": doc.rejection_reason if is_privileged else "",
 		"sections": sections,
 		"created_by_teacher": doc.created_by_teacher,
 		"approved_by": doc.approved_by,
@@ -544,13 +575,70 @@ def api_get_question_paper(name: str):
 
 @frappe.whitelist()
 def api_delete_question_paper(name: str):
-	"""Deletes an AI Question Paper and its child sections."""
-	_check_teacher_or_admin_permission()
+	"""Deletes an AI Question Paper while preserving its immutable audit trail."""
+	try:
+		_check_teacher_or_admin_permission()
+	except frappe.PermissionError:
+		record_paper_audit(
+			"Unauthorized Access Attempted",
+			paper_name=name,
+			document_type="AI Question Paper",
+			status="Failure",
+			details=f"Unauthorized user attempted to delete question paper {name}.",
+			commit=True,
+		)
+		raise
+
 	if not frappe.db.exists("AI Question Paper", name):
 		frappe.throw(_("Question Paper {0} not found.").format(name), frappe.DoesNotExistError)
 
+	doc = frappe.get_doc("AI Question Paper", name)
+	record_paper_audit(
+		"Deleted",
+		paper=doc,
+		document_type="AI Question Paper",
+		status="Success",
+		details=f"Question paper {doc.name} ({doc.title}) permanently deleted.",
+		commit=False,
+	)
+	doc.flags.audit_already_logged = True
 	frappe.delete_doc("AI Question Paper", name, ignore_permissions=True)
+	frappe.db.commit()
 	return {"status": "success", "deleted": name}
+
+
+@frappe.whitelist()
+def api_archive_question_paper(name: str):
+	"""Archives an AI Question Paper instead of deleting it, recording an Archived audit event."""
+	try:
+		_check_teacher_or_admin_permission()
+	except frappe.PermissionError:
+		record_paper_audit(
+			"Unauthorized Access Attempted",
+			paper_name=name,
+			document_type="AI Question Paper",
+			status="Failure",
+			details=f"Unauthorized user attempted to archive question paper {name}.",
+			commit=True,
+		)
+		raise
+
+	if not frappe.db.exists("AI Question Paper", name):
+		frappe.throw(_("Question Paper {0} not found.").format(name), frappe.DoesNotExistError)
+
+	doc = frappe.get_doc("AI Question Paper", name)
+	doc.is_archived = 1
+	doc.approval_status = "Archived"
+	doc.save(ignore_permissions=True)
+	record_paper_audit(
+		"Archived",
+		paper=doc,
+		document_type="AI Question Paper",
+		status="Success",
+		details=f"Question paper {doc.name} archived.",
+		commit=True,
+	)
+	return {"status": "success", "archived": name, "approval_status": doc.approval_status, "version": doc.version}
 
 
 @frappe.whitelist()
@@ -560,10 +648,14 @@ def api_list_question_papers(
 	status: str | None = None,
 	batch: str | None = None,
 	course: str | None = None,
+	include_archived: bool | str = False,
 ):
-	"""Returns list of question papers with role-based filtering."""
+	"""Returns list of question papers with strict role-based filtering."""
 	user = frappe.session.user
-	roles = frappe.get_roles(user) if user and user != "Guest" else []
+	if not user or user == "Guest":
+		frappe.throw(_("Authentication required."), frappe.AuthenticationError)
+	roles = set(frappe.get_roles(user))
+	is_privileged = bool(roles & PRIVILEGED_PAPER_ROLES)
 
 	filters = {}
 	if subject:
@@ -577,9 +669,11 @@ def api_list_question_papers(
 	if course:
 		filters["course"] = course
 
-	# If student, only show published
-	if "LMS Student" in roles and not any(r in roles for r in ["System Manager", "Course Creator", "Instructor", "Principal"]):
+	if not is_privileged:
 		filters["approval_status"] = "Published"
+		filters["is_archived"] = 0
+	elif not str(include_archived).lower() in ("1", "true", "yes") and status != "Archived":
+		filters["is_archived"] = 0
 
 	papers = frappe.get_all(
 		"AI Question Paper",
@@ -597,6 +691,8 @@ def api_list_question_papers(
 			"duration",
 			"total_marks",
 			"approval_status",
+			"version",
+			"is_archived",
 			"created_by_teacher",
 			"creation",
 		],
@@ -607,18 +703,77 @@ def api_list_question_papers(
 
 @frappe.whitelist()
 def api_download_paper_pdf(name: str, doc_type: str = "question_paper"):
-	"""Generates and serves the PDF file for download."""
+	"""Generates and serves the PDF file securely with audit logging and no-cache headers."""
+	dt_norm = (doc_type or "question_paper").strip().lower()
+	if dt_norm == "paper":
+		doc_type = "question_paper"
+	elif dt_norm == "solutions":
+		doc_type = "detailed_solutions"
+
+	paper = authorize_paper_access(name, doc_type=doc_type, action="Downloaded")
 	pdf_bytes = generate_paper_pdf_file(name, doc_type=doc_type)
+
+	record_paper_audit(
+		"Downloaded",
+		paper=paper,
+		document_type=doc_type,
+		status="Success",
+		details=f"Downloaded PDF ({doc_type}).",
+	)
+
 	filename = f"{name}_{doc_type}.pdf"
 	frappe.local.response.filename = filename
 	frappe.local.response.filecontent = pdf_bytes
 	frappe.local.response.type = "pdf"
+	frappe.local.response.headers = {
+		"Cache-Control": "no-store, no-cache, must-revalidate, private",
+		"Pragma": "no-cache",
+	}
 
 
 @frappe.whitelist()
 def api_get_paper_html_preview(name: str, doc_type: str = "question_paper"):
-	"""Returns the rendered HTML of the paper for inline preview."""
-	return get_paper_html(name, doc_type=doc_type)
+	"""Returns the rendered HTML of the paper for inline preview with audit logging."""
+	dt_norm = (doc_type or "question_paper").strip().lower()
+	if dt_norm == "paper":
+		doc_type = "question_paper"
+	elif dt_norm == "solutions":
+		doc_type = "detailed_solutions"
+
+	paper = authorize_paper_access(name, doc_type=doc_type, action="Previewed")
+	html = get_paper_html(name, doc_type=doc_type)
+	record_paper_audit(
+		"Previewed",
+		paper=paper,
+		document_type=doc_type,
+		status="Success",
+		details=f"HTML preview rendered ({doc_type}).",
+	)
+	return html
+
+
+@frappe.whitelist()
+def api_get_paper_audit_dashboard(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	course: str | None = None,
+	examination: str | None = None,
+	action: str | None = None,
+	start: int = 0,
+	page_length: int = 50,
+):
+	"""Returns Question Paper Audit Dashboard analytics and logs (Principal / System Manager only)."""
+	return get_audit_dashboard_data(
+		from_date=from_date,
+		to_date=to_date,
+		user_filter=user,
+		course_filter=course,
+		examination_filter=examination,
+		action_filter=action,
+		start=cint(start) or 0,
+		page_length=cint(page_length) or 50,
+	)
 
 
 @frappe.whitelist()
@@ -793,6 +948,7 @@ def api_submit_for_approval(doctype: str, name: str):
 		paper.approval_status = "Submitted for Approval"
 		paper.reviewed_by = user
 		paper.save(ignore_permissions=True)
+		record_paper_audit("Modified", paper=paper, document_type="AI Question Paper", status="Success", details="Submitted for Principal approval.", commit=False)
 		frappe.db.commit()
 		return {"status": "success", "approval_status": paper.approval_status}
 	frappe.throw(_("Unsupported DocType."))
@@ -816,6 +972,7 @@ def api_approve_assessment(doctype: str, name: str):
 		paper.approval_status = "Principal Approved"
 		paper.approved_by = user
 		paper.save(ignore_permissions=True)
+		record_paper_audit("Modified", paper=paper, document_type="AI Question Paper", status="Success", details="Principal approved question paper.", commit=False)
 		frappe.db.commit()
 		return {"status": "success", "approval_status": paper.approval_status}
 	frappe.throw(_("Unsupported DocType."))
@@ -839,6 +996,7 @@ def api_publish_assessment(doctype: str, name: str):
 		paper.approval_status = "Published"
 		paper.approved_by = user
 		paper.save(ignore_permissions=True)
+		record_paper_audit("Modified", paper=paper, document_type="AI Question Paper", status="Success", details="Published question paper.", commit=False)
 		frappe.db.commit()
 		return {"status": "success", "approval_status": paper.approval_status}
 	frappe.throw(_("Unsupported DocType."))
@@ -860,6 +1018,7 @@ def api_reject_assessment(doctype: str, name: str, reason: str = ""):
 		paper.approval_status = "Rejected"
 		paper.rejection_reason = reason
 		paper.save(ignore_permissions=True)
+		record_paper_audit("Modified", paper=paper, document_type="AI Question Paper", status="Success", details=f"Rejected question paper: {reason}", commit=False)
 		frappe.db.commit()
 		return {"status": "success", "approval_status": paper.approval_status}
 	frappe.throw(_("Unsupported DocType."))

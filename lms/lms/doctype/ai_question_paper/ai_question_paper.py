@@ -7,12 +7,38 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint
 
+from lms.lms.ai.paper_audit import PRIVILEGED_PAPER_ROLES, record_paper_audit
+
 
 class AIQuestionPaper(Document):
 	def validate(self):
 		self.validate_total_marks()
 		self.validate_difficulty_distribution()
 		self.validate_student_access()
+		self.bump_version_if_modified()
+
+	def bump_version_if_modified(self):
+		if self.is_new():
+			if not self.version:
+				self.version = 1
+			return
+		prev = self.get_doc_before_save()
+		if not prev:
+			return
+		watched = ("title", "paper_json", "instructions", "total_marks", "approval_status", "is_archived")
+		if any(self.get(f) != prev.get(f) for f in watched) or len(self.sections or []) != len(prev.sections or []):
+			self.version = cint(prev.version or self.version or 1) + 1
+
+	def on_trash(self):
+		if not getattr(self.flags, "audit_already_logged", False):
+			record_paper_audit(
+				"Deleted",
+				paper=self,
+				document_type="AI Question Paper",
+				status="Success",
+				details=f"Question paper {self.name} deleted.",
+				commit=False,
+			)
 
 	def validate_total_marks(self):
 		if not self.total_marks or cint(self.total_marks) <= 0:
@@ -41,11 +67,29 @@ class AIQuestionPaper(Document):
 			)
 
 	def validate_student_access(self):
-		# If current user is student, ensure paper is published
 		user = frappe.session.user
 		if user and user != "Guest":
-			roles = frappe.get_roles(user)
-			if "LMS Student" in roles and not any(r in roles for r in ["System Manager", "Course Creator", "Instructor", "Principal", "Moderator"]):
-				if self.approval_status not in ("Principal Approved", "Published"):
+			roles = set(frappe.get_roles(user))
+			if "LMS Student" in roles and not (roles & PRIVILEGED_PAPER_ROLES):
+				if self.approval_status not in ("Principal Approved", "Published") or cint(self.is_archived):
 					frappe.throw(_("Students can only access published and approved question papers."), frappe.PermissionError)
 
+
+def get_permission_query_conditions(user=None):
+	user = user or frappe.session.user
+	if not user or user == "Guest":
+		return "1=0"
+	roles = set(frappe.get_roles(user))
+	if roles & PRIVILEGED_PAPER_ROLES or user == "Administrator":
+		return ""
+	return "1=0"
+
+
+def has_permission(doc, ptype="read", user=None):
+	user = user or frappe.session.user
+	if not user or user == "Guest":
+		return False
+	roles = set(frappe.get_roles(user))
+	if roles & PRIVILEGED_PAPER_ROLES or user == "Administrator":
+		return True
+	return False
