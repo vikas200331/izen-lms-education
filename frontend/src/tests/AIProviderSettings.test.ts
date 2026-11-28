@@ -179,4 +179,40 @@ describe('AIProviderSettings.vue', () => {
 		expect(wrapper.text()).toContain('Administrator Access Required')
 		expect(callMock).not.toHaveBeenCalled()
 	})
+
+	it('validates Claude credentials before saving and blocks activation if validation fails', async () => {
+		callMock
+			.mockResolvedValueOnce(defaultConfigResponse)
+			.mockResolvedValueOnce({
+				success: false,
+				provider: 'Claude',
+				message: 'Invalid Claude API key.',
+			})
+
+		const wrapper = mount(AIProviderSettings, {
+			global: { mocks: { __: (s: string) => s } },
+		})
+		await flushPromises()
+
+		await wrapper.find('#ai-provider-select').setValue('Claude')
+		await flushPromises()
+
+		await wrapper.find('input[type="password"]').setValue('sk-ant-bad-key')
+
+		const saveBtn = wrapper
+			.findAll('button')
+			.find((b) => b.text().includes('Save Settings'))
+		await saveBtn!.trigger('click')
+		await flushPromises()
+
+		expect(callMock).toHaveBeenCalledWith(
+			'lms.lms.ai.ai_assessment_api.api_test_ai_connection',
+			expect.objectContaining({ provider: 'Claude', api_key: 'sk-ant-bad-key' })
+		)
+		const saveCall = callMock.mock.calls.find(
+			(c) => c[0] === 'lms.lms.ai.ai_assessment_api.api_save_ai_settings'
+		)
+		expect(saveCall).toBeUndefined()
+		expect(toastMock.error).toHaveBeenCalledWith('Invalid Claude API key.')
+	})
 })

@@ -125,7 +125,7 @@ def api_test_ai_connection(provider: str | None = None, base_url: str | None = N
 
 
 @frappe.whitelist()
-def api_save_ai_settings(settings: str | dict | None = None):
+def api_save_ai_settings(settings: str | dict | None = None, validate_credentials: bool | str = False):
 	"""Save AI Provider configuration into LMS Settings (System Manager / Administrator only)."""
 	_check_system_manager_permission()
 
@@ -179,11 +179,38 @@ def api_save_ai_settings(settings: str | dict | None = None):
 	if "default_mode" in settings and settings["default_mode"] is not None:
 		doc.default_generation_mode = str(settings["default_mode"]).strip()
 
+	new_openai_key = str(settings["openai_api_key"]).strip() if settings.get("openai_api_key") else ""
+	new_claude_key = str(settings["claude_api_key"]).strip() if settings.get("claude_api_key") else ""
+
+	# Ensure Claude cannot be activated without an API key, and validate credentials when requested
+	active_provider = normalize_provider(doc.ai_provider) or "Ollama"
+	if active_provider == "Claude":
+		from lms.lms.ai.ai_service import get_claude_api_key
+		effective_claude_key = new_claude_key or get_claude_api_key()
+		if not effective_claude_key:
+			frappe.throw(
+				_("Claude API Key is required before activating Claude AI."),
+				frappe.ValidationError,
+			)
+		should_validate = str(validate_credentials).lower() in ("1", "true", "yes")
+		if should_validate:
+			conn = test_ai_connection(
+				provider="Claude",
+				base_url=doc.claude_base_url or DEFAULT_CLAUDE_BASE_URL,
+				model=doc.claude_model or DEFAULT_CLAUDE_MODEL,
+				api_key=effective_claude_key,
+			)
+			if not conn.get("success"):
+				frappe.throw(
+					_(conn.get("message") or "Claude API credential validation failed."),
+					frappe.ValidationError,
+				)
+
 	# Save password fields only if non-empty values are explicitly provided (preserves other provider keys)
-	if settings.get("openai_api_key") and str(settings["openai_api_key"]).strip():
-		doc.openai_api_key = str(settings["openai_api_key"]).strip()
-	if settings.get("claude_api_key") and str(settings["claude_api_key"]).strip():
-		doc.claude_api_key = str(settings["claude_api_key"]).strip()
+	if new_openai_key:
+		doc.openai_api_key = new_openai_key
+	if new_claude_key:
+		doc.claude_api_key = new_claude_key
 
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()

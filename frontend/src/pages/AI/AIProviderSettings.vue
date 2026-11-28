@@ -501,6 +501,12 @@ const saving = ref(false)
 const testingConnection = ref(false)
 const testResult = ref(null)
 const configData = ref({})
+const lastValidatedClaudeSig = ref('')
+
+function getClaudeSignature() {
+	const keyMarker = form.claude_api_key ? `new:${form.claude_api_key}` : configData.value?.has_claude_key ? 'saved' : 'none'
+	return `${(form.claude_base_url || '').trim()}|${(form.claude_model || '').trim()}|${keyMarker}`
+}
 
 const defaultClaudeModels = [
 	{ id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6 (Recommended - Balanced)' },
@@ -635,17 +641,28 @@ async function testConnection(targetProvider) {
 		})
 		testResult.value = res
 		if (res?.success) {
+			if (targetProvider === 'Claude') {
+				lastValidatedClaudeSig.value = getClaudeSignature()
+			}
 			toast.success(res.message)
 		} else {
+			if (targetProvider === 'Claude') {
+				lastValidatedClaudeSig.value = ''
+			}
 			toast.error(res?.message || __('Connection failed.'))
 		}
+		return res
 	} catch (e) {
 		testResult.value = {
 			success: false,
 			provider: targetProvider,
 			message: String(e.message || e),
 		}
+		if (targetProvider === 'Claude') {
+			lastValidatedClaudeSig.value = ''
+		}
 		toast.error(testResult.value.message)
+		return testResult.value
 	} finally {
 		testingConnection.value = false
 	}
@@ -654,6 +671,35 @@ async function testConnection(targetProvider) {
 async function saveSettings() {
 	saving.value = true
 	try {
+		if (form.provider === 'Claude') {
+			if (!form.claude_api_key && !configData.value?.has_claude_key) {
+				const msg = __('Claude API Key is required before activating Claude AI.')
+				testResult.value = { success: false, provider: 'Claude', message: msg }
+				toast.error(msg)
+				return
+			}
+			const sig = getClaudeSignature()
+			const alreadyValidated =
+				lastValidatedClaudeSig.value === sig &&
+				testResult.value?.provider === 'Claude' &&
+				testResult.value?.success
+			if (!alreadyValidated) {
+				const check = await call('lms.lms.ai.ai_assessment_api.api_test_ai_connection', {
+					provider: 'Claude',
+					base_url: form.claude_base_url,
+					model: form.claude_model,
+					api_key: form.claude_api_key || undefined,
+				})
+				testResult.value = check
+				if (!check?.success) {
+					lastValidatedClaudeSig.value = ''
+					toast.error(check?.message || __('Claude API credential validation failed.'))
+					return
+				}
+				lastValidatedClaudeSig.value = sig
+			}
+		}
+
 		const payload = {
 			enable_ai_assessment: form.enable_ai_assessment,
 			provider: form.provider,
@@ -684,6 +730,7 @@ async function saveSettings() {
 		await loadConfig()
 		form.openai_api_key = '' // Clear password inputs after saving
 		form.claude_api_key = ''
+		lastValidatedClaudeSig.value = ''
 	} catch (e) {
 		toast.error(e.message || __('Failed to save AI settings.'))
 	} finally {

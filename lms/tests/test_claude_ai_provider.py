@@ -625,3 +625,31 @@ class TestClaudeAIProviderIntegration(FrappeTestCase):
 		self.assertGreater(calculate_cost("claude-haiku-4-5-20251001", 1000, 1000), 0)
 		self.assertGreater(calculate_cost("claude-opus-4-6", 1000, 1000), calculate_cost("claude-haiku-4-5", 1000, 1000))
 		self.assertEqual(calculate_cost("ollama:llama3.2", 1000, 1000), 0.0)
+
+	def test_10_claude_credential_validation_before_save(self):
+		"""Verify Claude activation validates credentials when requested and preserves Ollama if validation fails."""
+		api_save_ai_settings({"provider": "Ollama"})
+		with patch("lms.lms.ai.ai_service.requests.post") as mock_post:
+			mock_post.return_value = _mock_http_response(
+				401,
+				{"type": "error", "error": {"type": "authentication_error", "message": "invalid x-api-key"}},
+			)
+			with self.assertRaises(frappe.ValidationError):
+				api_save_ai_settings(
+					{"provider": "Claude", "claude_api_key": "sk-ant-invalid-key-0000"},
+					validate_credentials=True,
+				)
+			# Provider must remain Ollama after failed validation
+			self.assertEqual(api_get_ai_config()["provider"], "Ollama")
+
+		with patch("lms.lms.ai.ai_service.requests.post") as mock_post, patch(
+			"lms.lms.ai.ai_service.requests.get"
+		) as mock_get:
+			mock_post.return_value = _claude_messages_response({"ok": True})
+			mock_get.return_value = _mock_http_response(200, {"data": [{"id": "claude-sonnet-4-6"}]})
+			res = api_save_ai_settings(
+				{"provider": "Claude", "claude_api_key": "sk-ant-valid-key-0001"},
+				validate_credentials=True,
+			)
+			self.assertTrue(res["success"])
+			self.assertEqual(api_get_ai_config()["provider"], "Claude")
