@@ -257,11 +257,26 @@ const userDropdownOptions = computed(() => {
 					},
 				},
 				{
+					icon: 'lucide-globe',
+					label: __('Website Home'),
+					onClick: () => {
+						window.location.href = '/'
+					},
+				},
+				{
+					icon: 'lucide-shield',
+					label: __('Role Portals'),
+					onClick: () => {
+						window.location.href = '/portal'
+					},
+				},
+				{
 					icon: 'lucide-log-out',
 					label: 'Log out',
 					onClick: () => {
 						logout.submit().then(() => {
 							isLoggedIn = false
+							window.location.href = '/'
 						})
 					},
 					condition: () => {

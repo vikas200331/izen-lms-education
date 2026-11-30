@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Multi-Role Login Portal — iZenSphere iLMS</title>
+	
+	<!-- Favicon & Fonts -->
+	<link rel="icon" type="image/png" href="/izensphere-logo.png" />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" />
+	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+	
+	<!-- Tailwind CSS CDN -->
+	<script src="https://cdn.tailwindcss.com"></script>
+	<script>
+		tailwind.config = {
+			theme: {
+				extend: {
+					fontFamily: {
+						sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+						mono: ['"JetBrains Mono"', 'monospace'],
+					},
+					colors: {
+						brand: {
+							navy: '#0B1528',
+							dark: '#070D18',
+							blue: '#1E3A8A',
+							accent: '#F59E0B',
+							gold: '#D97706',
+						}
+					}
+				}
+			}
+		}
+	</script>
+	
+	<!-- Lucide Icons -->
+	<script src="https://unpkg.com/lucide@latest"></script>
+
+	<style>
+		body {
+			font-family: 'Plus Jakarta Sans', sans-serif;
+		}
+		.portal-mesh {
+			background-color: #070D18;
+			background-image: 
+				radial-gradient(at 15% 15%, rgba(30, 58, 138, 0.45) 0px, transparent 50%),
+				radial-gradient(at 85% 85%, rgba(217, 119, 6, 0.2) 0px, transparent 50%),
+				radial-gradient(at 50% 50%, rgba(15, 23, 42, 0.8) 0px, transparent 100%);
+		}
+	</style>
+</head>
+<body class="portal-mesh min-h-screen text-slate-800 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-900">
+
+	<!-- TOP HEADER -->
+	<header class="w-full border-b border-blue-900/40 bg-brand-navy/80 backdrop-blur-md px-4 sm:px-8 py-4">
+		<div class="max-w-7xl mx-auto flex items-center justify-between">
+			<!-- Logo -->
+			<a href="/" class="flex items-center gap-3 group">
+				<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-amber-400/40 p-0.5 bg-black shrink-0 shadow group-hover:border-amber-400 transition-all">
+					<img src="/izensphere-logo.png" alt="iZenSphere Logo" class="w-full h-full object-cover rounded-full" />
+				</div>
+				<div class="flex flex-col">
+					<div class="flex items-center gap-1.5 leading-none">
+						<span class="text-white text-lg font-extrabold tracking-tight">iZenSphere</span>
+						<span class="text-amber-400 text-lg font-black">iLMS</span>
+					</div>
+					<span class="text-[10px] font-medium text-blue-200/80 tracking-wider uppercase mt-0.5">Role-Based Authentication Hub</span>
+				</div>
+			</a>
+
+			<div class="flex items-center gap-4 text-xs font-semibold text-slate-300">
+				<a href="/" class="inline-flex items-center gap-1.5 hover:text-amber-400 transition-colors">
+					<i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+					<span>Back to Main Website</span>
+				</a>
+			</div>
+		</div>
+	</header>
+
+	<!-- MAIN CONTENT CONTAINER -->
+	<main class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+		<div class="w-full max-w-xl">
+			
+			<!-- Card Header -->
+			<div class="text-center mb-6 space-y-2">
+				<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/30 text-amber-400 text-[11px] font-bold uppercase tracking-wider">
+					<i data-lucide="shield" class="w-3.5 h-3.5"></i>
+					<span>Authorized Portal Access</span>
+				</div>
+				<h1 class="text-3xl font-extrabold text-white tracking-tight">
+					Select Your Login Portal
+				</h1>
+				<p class="text-xs text-slate-300">
+					Select your institutional persona below to access your dedicated dashboard.
+				</p>
+			</div>
+
+			<!-- Role Selection Tabs -->
+			<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 bg-slate-900/80 rounded-2xl border border-slate-700/60 mb-6 backdrop-blur-md">
+				<!-- Student Tab -->
+				<button type="button" onclick="selectRole('student')" id="tab-student" class="role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+					<i data-lucide="graduation-cap" class="w-4 h-4"></i>
+					<span>Student</span>
+				</button>
+
+				<!-- Teacher Tab -->
+				<button type="button" onclick="selectRole('instructor')" id="tab-instructor" class="role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+					<i data-lucide="presentation" class="w-4 h-4"></i>
+					<span>Teacher</span>
+				</button>
+
+				<!-- Principal Tab -->
+				<button type="button" onclick="selectRole('principal')" id="tab-principal" class="role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+					<i data-lucide="shield-check" class="w-4 h-4"></i>
+					<span>Principal</span>
+				</button>
+
+				<!-- Admin Tab -->
+				<button type="button" onclick="selectRole('admin')" id="tab-admin" class="role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+					<i data-lucide="settings" class="w-4 h-4"></i>
+					<span>Admin</span>
+				</button>
+			</div>
+
+			<!-- Main Login Card -->
+			<div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl p-6 sm:p-8 relative overflow-hidden">
+				
+				<!-- Role Banner Info -->
+				<div id="role-banner" class="mb-6 p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3.5">
+					<div id="role-icon-box" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+						<i id="role-icon" data-lucide="graduation-cap" class="w-5 h-5"></i>
+					</div>
+					<div>
+						<div class="flex items-center gap-2">
+							<h3 id="role-headline" class="text-base font-bold text-slate-900">Student Learning Portal</h3>
+							<span id="role-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">Learner</span>
+						</div>
+						<p id="role-subhead" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+							Sign in to access registered courses, video lessons, AI quizzes, and digital certificates.
+						</p>
+					</div>
+				</div>
+
+				<!-- Alert Container -->
+				<div id="alert-box" class="hidden mb-4 p-3.5 rounded-xl text-xs flex items-center gap-2"></div>
+
+				{% if is_logged_in %}
+				<!-- Already Logged In Banner -->
+				<div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-3">
+					<div class="flex items-center gap-2 font-bold text-sm">
+						<i data-lucide="user-check" class="w-4 h-4 text-amber-600"></i>
+						<span>Already Logged In as {{ full_name }}</span>
+					</div>
+					<p class="text-xs text-amber-800">
+						You are currently authenticated as <strong>{{ current_user }}</strong>. You can proceed directly to your active portal or sign out.
+					</p>
+					<div class="flex items-center gap-3 pt-1">
+						<a href="{{ primary_portal }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-colors">
+							<span>Go to {{ portal_label }}</span>
+							<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+						</a>
+						<a href="/api/method/logout" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline">
+							Sign Out / Switch User
+						</a>
+					</div>
+				</div>
+				{% endif %}
+
+				<!-- Login Form -->
+				<form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+					<div>
+						<label for="login-id" class="block text-xs font-bold text-slate-700 mb-1.5">
+							Email or Username
+						</label>
+						<div class="relative">
+							<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+								<i data-lucide="mail" class="w-4 h-4"></i>
+							</span>
+							<input
+								type="text"
+								id="login-id"
+								required
+								autocomplete="username"
+								placeholder="Enter your email or username"
+								class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
+							/>
+						</div>
+					</div>
+
+					<div>
+						<div class="flex items-center justify-between mb-1.5">
+							<label for="login-password" class="block text-xs font-bold text-slate-700">
+								Password
+							</label>
+							<a href="/update-password" class="text-xs font-semibold text-blue-600 hover:underline">
+								Forgot password?
+							</a>
+						</div>
+						<div class="relative">
+							<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+								<i data-lucide="lock" class="w-4 h-4"></i>
+							</span>
+							<input
+								type="password"
+								id="login-password"
+								required
+								autocomplete="current-password"
+								placeholder="Enter your password"
+								class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all font-mono"
+							/>
+							<button
+								type="button"
+								onclick="togglePassword()"
+								class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+							>
+								<i id="eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+							</button>
+						</div>
+					</div>
+
+					<div class="flex items-center justify-between text-xs pt-1">
+						<label class="flex items-center gap-2 cursor-pointer select-none text-slate-600">
+							<input type="checkbox" id="remember-me" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+							<span>Keep me signed in</span>
+						</label>
+						<span id="target-portal-label" class="text-slate-500 font-mono text-[11px]">Destination: /lms/courses</span>
+					</div>
+
+					<button
+						type="submit"
+						id="submit-btn"
+						class="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-bold text-sm shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+					>
+						<span id="btn-spinner" class="hidden">
+							<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+						</span>
+						<span id="btn-text">Sign In to Student Portal</span>
+						<i id="btn-arrow" data-lucide="arrow-right" class="w-4 h-4"></i>
+					</button>
+				</form>
+
+				<!-- Quick Role Demo Helper -->
+				<div class="mt-6 pt-5 border-t border-slate-100 text-center">
+					<span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+						Role Testing Shortcuts
+					</span>
+					<div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+						<button type="button" onclick="fillDemo('student')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors">
+							Student Demo
+						</button>
+						<button type="button" onclick="fillDemo('instructor')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors">
+							Teacher Demo
+						</button>
+						<button type="button" onclick="fillDemo('principal')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors">
+							Principal Demo
+						</button>
+						<button type="button" onclick="fillDemo('admin')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors">
+							Admin Demo
+						</button>
+					</div>
+				</div>
+
+			</div>
+
+			<!-- Bottom Help Link -->
+			<div class="text-center mt-6 text-xs text-slate-400">
+				Need help logging in? Contact support at <a href="mailto:support@izensphere.com" class="text-amber-400 hover:underline font-mono">support@izensphere.com</a>
+			</div>
+		</div>
+	</main>
+
+	<!-- FOOTER -->
+	<footer class="w-full text-center py-4 text-xs text-slate-500 border-t border-blue-900/20">
+		© 2026 iZenSphere Consulting. Smart AI Learning Management System.
+	</footer>
+
+	<!-- JAVASCRIPT LOGIC -->
+	<script>
+		const roleConfigs = {
+			student: {
+				name: 'Student Portal',
+				badge: 'Learner',
+				icon: 'graduation-cap',
+				targetPath: '/lms/courses',
+				headline: 'Student Learning Portal',
+				subhead: 'Sign in to access registered courses, video lessons, AI quizzes, and digital certificates.',
+				btnClass: 'bg-blue-600 hover:bg-blue-700',
+				bannerClass: 'bg-blue-50 border-blue-200',
+				iconBoxClass: 'bg-blue-600 text-white',
+				badgeClass: 'bg-blue-100 text-blue-800',
+				demoUser: 'test@example.com'
+			},
+			instructor: {
+				name: 'Teacher Portal',
+				badge: 'Faculty',
+				icon: 'presentation',
+				targetPath: '/lms/batches',
+				headline: 'Teacher & Instructor Portal',
+				subhead: 'Manage student batches, schedule live Google Meet classes, and generate AI quizzes.',
+				btnClass: 'bg-purple-600 hover:bg-purple-700',
+				bannerClass: 'bg-purple-50 border-purple-200',
+				iconBoxClass: 'bg-purple-600 text-white',
+				badgeClass: 'bg-purple-100 text-purple-800',
+				demoUser: 'sup_teacher@example.com'
+			},
+			principal: {
+				name: 'Principal Portal',
+				badge: 'Academic Leadership',
+				icon: 'shield-check',
+				targetPath: '/lms/principal-dashboard',
+				headline: 'Principal & Evaluator Portal',
+				subhead: 'Access institutional analytics, generate standardized question papers, and audit curriculum.',
+				btnClass: 'bg-amber-600 hover:bg-amber-700',
+				bannerClass: 'bg-amber-50 border-amber-200',
+				iconBoxClass: 'bg-amber-600 text-white',
+				badgeClass: 'bg-amber-100 text-amber-800',
+				demoUser: 'principal@example.com'
+			},
+			admin: {
+				name: 'Administrator Portal',
+				badge: 'System Admin',
+				icon: 'settings',
+				targetPath: '/lms',
+				headline: 'System Administration Portal',
+				subhead: 'Configure multi-model AI providers (Google Gemini / OpenAI / Ollama) and security roles.',
+				btnClass: 'bg-slate-900 hover:bg-slate-800',
+				bannerClass: 'bg-slate-100 border-slate-300',
+				iconBoxClass: 'bg-slate-900 text-white',
+				badgeClass: 'bg-slate-200 text-slate-900',
+				demoUser: 'Administrator'
+			}
+		};
+
+		let currentRole = '{{ initial_role }}' || 'student';
+
+		function selectRole(roleKey) {
+			if (!roleConfigs[roleKey]) roleKey = 'student';
+			currentRole = roleKey;
+			const cfg = roleConfigs[roleKey];
+
+			// Update Tab Styles
+			['student', 'instructor', 'principal', 'admin'].forEach(k => {
+				const tab = document.getElementById(`tab-${k}`);
+				if (k === roleKey) {
+					tab.className = 'role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all bg-amber-400 text-slate-950 shadow-md';
+				} else {
+					tab.className = 'role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-white/5';
+				}
+			});
+
+			// Update Banner
+			const banner = document.getElementById('role-banner');
+			banner.className = `mb-6 p-4 rounded-2xl border transition-all duration-300 flex items-start gap-3.5 ${cfg.bannerClass}`;
+
+			document.getElementById('role-icon-box').className = `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${cfg.iconBoxClass}`;
+			document.getElementById('role-icon').setAttribute('data-lucide', cfg.icon);
+			document.getElementById('role-headline').innerText = cfg.headline;
+			document.getElementById('role-badge').innerText = cfg.badge;
+			document.getElementById('role-badge').className = `text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${cfg.badgeClass}`;
+			document.getElementById('role-subhead').innerText = cfg.subhead;
+
+			// Update Button
+			const btn = document.getElementById('submit-btn');
+			btn.className = `w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-bold text-sm shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer ${cfg.btnClass}`;
+			document.getElementById('btn-text').innerText = `Sign In to ${cfg.name}`;
+			document.getElementById('target-portal-label').innerText = `Destination: ${cfg.targetPath}`;
+
+			lucide.createIcons();
+		}
+
+		function togglePassword() {
+			const inp = document.getElementById('login-password');
+			const eye = document.getElementById('eye-icon');
+			if (inp.type === 'password') {
+				inp.type = 'text';
+				eye.setAttribute('data-lucide', 'eye-off');
+			} else {
+				inp.type = 'password';
+				eye.setAttribute('data-lucide', 'eye');
+			}
+			lucide.createIcons();
+		}
+
+		function fillDemo(roleKey) {
+			selectRole(roleKey);
+			const cfg = roleConfigs[roleKey];
+			document.getElementById('login-id').value = cfg.demoUser;
+			document.getElementById('login-password').focus();
+		}
+
+		function showAlert(message, isSuccess = false) {
+			const box = document.getElementById('alert-box');
+			box.className = isSuccess 
+				? 'mb-4 p-3.5 rounded-xl text-xs flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-900' 
+				: 'mb-4 p-3.5 rounded-xl text-xs flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-900';
+			box.innerHTML = `
+				<i data-lucide="${isSuccess ? 'check-circle' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i>
+				<span class="font-medium">${message}</span>
+			`;
+			box.classList.remove('hidden');
+			lucide.createIcons();
+		}
+
+		async function handleLogin(e) {
+			e.preventDefault();
+			const usr = document.getElementById('login-id').value.trim();
+			const pwd = document.getElementById('login-password').value;
+			const remember = document.getElementById('remember-me').checked;
+
+			if (!usr || !pwd) {
+				showAlert('Please enter your email/username and password.');
+				return;
+			}
+
+			const btn = document.getElementById('submit-btn');
+			const spinner = document.getElementById('btn-spinner');
+			const arrow = document.getElementById('btn-arrow');
+			const btnText = document.getElementById('btn-text');
+
+			btn.disabled = true;
+			btn.classList.add('opacity-80');
+			spinner.classList.remove('hidden');
+			arrow.classList.add('hidden');
+			btnText.innerText = 'Authenticating...';
+
+			try {
+				const response = await fetch('/api/method/login', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						'Accept': 'application/json',
+					},
+					body: JSON.stringify({
+						usr: usr,
+						pwd: pwd,
+					})
+				});
+
+				const data = await response.json();
+
+				if (response.ok && (data.message === 'Logged In' || data.home_page)) {
+					showAlert(`Authentication successful! Redirecting to ${roleConfigs[currentRole].name}...`, true);
+					
+					// Determine target redirection path
+					const targetPath = roleConfigs[currentRole].targetPath || '/lms';
+					setTimeout(() => {
+						window.location.href = targetPath;
+					}, 700);
+				} else {
+					const errMsg = data.message || (data._server_messages ? JSON.parse(data._server_messages)[0] : 'Invalid login credentials. Please check your username and password.');
+					showAlert(typeof errMsg === 'string' ? errMsg : 'Invalid username or password.');
+					btn.disabled = false;
+					btn.classList.remove('opacity-80');
+					spinner.classList.add('hidden');
+					arrow.classList.remove('hidden');
+					btnText.innerText = `Sign In to ${roleConfigs[currentRole].name}`;
+				}
+			} catch (err) {
+				showAlert('Network communication error connecting to server. Please try again.');
+				btn.disabled = false;
+				btn.classList.remove('opacity-80');
+				spinner.classList.add('hidden');
+				arrow.classList.remove('hidden');
+				btnText.innerText = `Sign In to ${roleConfigs[currentRole].name}`;
+			}
+		}
+
+		// Initialize on load
+		document.addEventListener('DOMContentLoaded', () => {
+			const urlParams = new URLSearchParams(window.location.search);
+			const requestedRole = urlParams.get('role');
+			if (requestedRole && roleConfigs[requestedRole]) {
+				selectRole(requestedRole);
+			} else {
+				selectRole(currentRole);
+			}
+		});
+	</script>
+</body>
+</html>

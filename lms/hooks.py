@@ -53,12 +53,17 @@ web_include_js = []
 # ----------
 
 # application home page (will override Website Settings)
-# home_page = "login"
+home_page = "index"
 
 # website user home page (by Role)
-# role_home_page = {
-# 	"Role": "home_page"
-# }
+role_home_page = {
+	"Principal": "lms/principal-dashboard",
+	"Instructor": "lms/batches",
+	"Course Creator": "lms/courses",
+	"LMS Student": "lms/courses",
+	"System Manager": "lms",
+	"Administrator": "lms",
+}
 
 # Generators
 # ----------
@@ -188,6 +193,8 @@ override_whitelisted_methods = {
 
 # Add all simple route rules here
 website_route_rules = [
+	{"from_route": "/", "to_route": "index"},
+	{"from_route": "/portal", "to_route": "portal"},
 	{"from_route": f"/{get_lms_path()}/<path:app_path>", "to_route": "_lms"},
 	{"from_route": f"/{get_lms_path()}", "to_route": "_lms"},
 	{
