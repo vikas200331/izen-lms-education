@@ -13,8 +13,29 @@ DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 GEMINI_MODEL_OPTIONS = [
 	{
+		"id": "gemini-2.5-pro",
+		"label": "Gemini 2.5 Pro (Recommended Pro - Deep Reasoning & Analysis)",
+		"context_window": 2097152,
+		"output_limit": 8192,
+		"pricing": {"prompt": 1.25, "completion": 5.00},
+	},
+	{
+		"id": "gemini-2.5-flash",
+		"label": "Gemini 2.5 Flash (Recommended Flash - Fast & High Quality)",
+		"context_window": 1048576,
+		"output_limit": 8192,
+		"pricing": {"prompt": 0.075, "completion": 0.30},
+	},
+	{
+		"id": "gemini-flash-latest",
+		"label": "Gemini Flash Latest",
+		"context_window": 1048576,
+		"output_limit": 8192,
+		"pricing": {"prompt": 0.075, "completion": 0.30},
+	},
+	{
 		"id": "gemini-3.5-flash-lite",
-		"label": "Gemini 3.5 Flash Lite (Recommended - Ultra Fast & Reliable)",
+		"label": "Gemini 3.5 Flash Lite (Ultra Fast & Lightweight)",
 		"context_window": 1048576,
 		"output_limit": 8192,
 		"pricing": {"prompt": 0.05, "completion": 0.20},
@@ -27,13 +48,6 @@ GEMINI_MODEL_OPTIONS = [
 		"pricing": {"prompt": 0.075, "completion": 0.30},
 	},
 	{
-		"id": "gemini-2.5-flash",
-		"label": "Gemini 2.5 Flash (Legacy)",
-		"context_window": 1048576,
-		"output_limit": 8192,
-		"pricing": {"prompt": 0.075, "completion": 0.30},
-	},
-	{
 		"id": "gemini-2.0-flash",
 		"label": "Gemini 2.0 Flash (Next-Gen Multimodal)",
 		"context_window": 1048576,
@@ -41,18 +55,18 @@ GEMINI_MODEL_OPTIONS = [
 		"pricing": {"prompt": 0.10, "completion": 0.40},
 	},
 	{
-		"id": "gemini-1.5-flash",
-		"label": "Gemini 1.5 Flash (Fast & Lightweight - 1M Context)",
-		"context_window": 1048576,
-		"output_limit": 8192,
-		"pricing": {"prompt": 0.075, "completion": 0.30},
-	},
-	{
 		"id": "gemini-1.5-pro",
-		"label": "Gemini 1.5 Pro (Deep Reasoning & Analysis - 2M Context)",
+		"label": "Gemini 1.5 Pro (Legacy Pro)",
 		"context_window": 2097152,
 		"output_limit": 8192,
 		"pricing": {"prompt": 1.25, "completion": 5.00},
+	},
+	{
+		"id": "gemini-1.5-flash",
+		"label": "Gemini 1.5 Flash (Legacy Flash)",
+		"context_window": 1048576,
+		"output_limit": 8192,
+		"pricing": {"prompt": 0.075, "completion": 0.30},
 	},
 ]
 
