@@ -121,9 +121,13 @@ class LMSLiveClass(Document):
 
 	def sync_with_google_calendar(self, event, calendar):
 		event.reload()
+		cal_id = frappe.db.get_value("Google Calendar", calendar, "google_calendar_id")
+		if not isinstance(cal_id, str) or not cal_id.strip():
+			cal_id = "primary"
 		update_data = {
 			"sync_with_google_calendar": 1,
 			"google_calendar": calendar,
+			"google_calendar_id": cal_id,
 			"description": self.build_event_description(),
 		}
 		event.update(update_data)

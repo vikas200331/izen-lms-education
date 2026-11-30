@@ -254,11 +254,13 @@ def add_participants(evaluation: dict, event: Document):
 
 def update_meeting_details(evaluation: dict, event: Document, calendar: str):
 	event.reload()
+	cal_id = frappe.db.get_value("Google Calendar", calendar, "google_calendar_id")
 	event.update(
 		{
 			"sync_with_google_calendar": 1,
 			"add_video_conferencing": 1,
 			"google_calendar": calendar,
+			"google_calendar_id": cal_id or "primary",
 		}
 	)
 

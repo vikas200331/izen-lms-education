@@ -9,36 +9,29 @@ from frappe import _
 from frappe.utils import cint, flt, now_datetime
 
 GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest"
 
 GEMINI_MODEL_OPTIONS = [
 	{
-		"id": "gemini-2.5-pro",
-		"label": "Gemini 2.5 Pro (Recommended Pro - Deep Reasoning & Analysis)",
-		"context_window": 2097152,
-		"output_limit": 8192,
-		"pricing": {"prompt": 1.25, "completion": 5.00},
-	},
-	{
-		"id": "gemini-2.5-flash",
-		"label": "Gemini 2.5 Flash (Recommended Flash - Fast & High Quality)",
-		"context_window": 1048576,
-		"output_limit": 8192,
-		"pricing": {"prompt": 0.075, "completion": 0.30},
-	},
-	{
-		"id": "gemini-flash-latest",
-		"label": "Gemini Flash Latest",
-		"context_window": 1048576,
-		"output_limit": 8192,
-		"pricing": {"prompt": 0.075, "completion": 0.30},
-	},
-	{
-		"id": "gemini-3.5-flash-lite",
-		"label": "Gemini 3.5 Flash Lite (Ultra Fast & Lightweight)",
+		"id": "gemini-flash-lite-latest",
+		"label": "Gemini Flash-Lite Latest (Recommended - Fast, Stable & High Quota)",
 		"context_window": 1048576,
 		"output_limit": 8192,
 		"pricing": {"prompt": 0.05, "completion": 0.20},
+	},
+	{
+		"id": "gemini-3.5-flash-lite",
+		"label": "Gemini 3.5 Flash Lite (Ultra Fast & Lightweight - 1M Context)",
+		"context_window": 1048576,
+		"output_limit": 8192,
+		"pricing": {"prompt": 0.05, "completion": 0.20},
+	},
+	{
+		"id": "gemini-3.8-flash",
+		"label": "Gemini 3.8 Flash (Latest Flash Generation)",
+		"context_window": 1048576,
+		"output_limit": 8192,
+		"pricing": {"prompt": 0.075, "completion": 0.30},
 	},
 	{
 		"id": "gemini-3.5-flash",
@@ -48,11 +41,32 @@ GEMINI_MODEL_OPTIONS = [
 		"pricing": {"prompt": 0.075, "completion": 0.30},
 	},
 	{
-		"id": "gemini-2.0-flash",
-		"label": "Gemini 2.0 Flash (Next-Gen Multimodal)",
+		"id": "gemini-3.1-pro-preview",
+		"label": "Gemini 3.1 Pro (Deep Reasoning & Analysis)",
+		"context_window": 2097152,
+		"output_limit": 8192,
+		"pricing": {"prompt": 1.25, "completion": 5.00},
+	},
+	{
+		"id": "gemini-flash-latest",
+		"label": "Gemini Flash Latest",
 		"context_window": 1048576,
 		"output_limit": 8192,
-		"pricing": {"prompt": 0.10, "completion": 0.40},
+		"pricing": {"prompt": 0.075, "completion": 0.30},
+	},
+	{
+		"id": "gemini-2.5-flash",
+		"label": "Gemini 2.5 Flash (Existing Projects Only)",
+		"context_window": 1048576,
+		"output_limit": 8192,
+		"pricing": {"prompt": 0.075, "completion": 0.30},
+	},
+	{
+		"id": "gemini-2.5-pro",
+		"label": "Gemini 2.5 Pro (Existing Projects Only)",
+		"context_window": 2097152,
+		"output_limit": 8192,
+		"pricing": {"prompt": 1.25, "completion": 5.00},
 	},
 	{
 		"id": "gemini-1.5-pro",
@@ -194,7 +208,9 @@ def call_gemini_api(
 		elif resp.status_code == 403:
 			raise PermissionError(_("Gemini API Access Forbidden: {0}").format(safe_err))
 		elif resp.status_code == 404:
-			raise ValueError(_("Gemini Model '{0}' not found. Please verify the model name.").format(model_name))
+			if "no longer available" in err_msg or "not found" in err_msg or "not supported" in err_msg:
+				raise ValueError(_("Gemini Model Error: {0}").format(safe_err))
+			raise ValueError(_("Gemini Model '{0}' not found. Please select a supported model such as 'gemini-flash-lite-latest' or 'gemini-3.5-flash-lite'.").format(model_name))
 		elif resp.status_code == 429:
 			raise Exception(_("Gemini API Rate Limit or Quota Exceeded (429): {0}").format(safe_err))
 		elif resp.status_code >= 500:

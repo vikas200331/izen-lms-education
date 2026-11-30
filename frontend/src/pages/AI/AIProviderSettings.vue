@@ -693,10 +693,10 @@
 							<input
 								type="text"
 								v-model="form.gemini_model"
-								placeholder="gemini-2.5-flash"
+								placeholder="gemini-flash-lite-latest"
 								class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono shadow-sm focus:border-sky-500 dark:bg-gray-800 dark:border-gray-700"
 							/>
-							<p class="text-[11px] text-ink-gray-5 mt-1">{{ __('Select a preset above or enter any valid Gemini model identifier (e.g. gemini-2.5-flash, gemini-1.5-pro).') }}</p>
+							<p class="text-[11px] text-ink-gray-5 mt-1">{{ __('Select a preset above or enter any valid Gemini model identifier (e.g. gemini-flash-lite-latest, gemini-3.5-flash-lite, gemini-3.8-flash).') }}</p>
 						</div>
 
 						<div>
@@ -934,14 +934,14 @@ const claudeModelOptions = computed(() => {
 })
 
 const defaultGeminiModels = [
-	{ id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Recommended Pro - Deep Reasoning & 2M Context)' },
-	{ id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Recommended Flash - Fast & High Quality)' },
-	{ id: 'gemini-flash-latest', label: 'Gemini Flash Latest' },
-	{ id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite (Ultra Fast & Lightweight)' },
+	{ id: 'gemini-flash-lite-latest', label: 'Gemini Flash-Lite Latest (Recommended - Fast, Stable & High Quota)' },
+	{ id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite (Ultra Fast & Lightweight - 1M Context)' },
+	{ id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Latest Flash Generation)' },
 	{ id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash (Advanced Generation - 1M Context)' },
-	{ id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Next-Gen Multimodal)' },
-	{ id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Legacy Pro)' },
-	{ id: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Legacy Flash)' },
+	{ id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro (Deep Reasoning & Analysis)' },
+	{ id: 'gemini-flash-latest', label: 'Gemini Flash Latest' },
+	{ id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Existing Projects Only)' },
+	{ id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Existing Projects Only)' },
 ]
 
 const geminiModelOptions = computed(() => {
@@ -1074,7 +1074,7 @@ async function loadConfig() {
 			form.claude_model = res.claude_model || 'claude-sonnet-4-6'
 			form.claude_max_tokens = res.claude_max_tokens ?? 4096
 			form.claude_temperature = res.claude_temperature ?? 0.7
-			form.gemini_model = res.gemini_model || 'gemini-2.5-flash'
+			form.gemini_model = res.gemini_model || 'gemini-flash-lite-latest'
 			form.gemini_max_tokens = res.gemini_max_tokens ?? 8192
 			form.gemini_temperature = res.gemini_temperature ?? 0.7
 			form.gemini_timeout = res.gemini_timeout ?? 60.0
