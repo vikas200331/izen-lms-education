@@ -3,14 +3,14 @@
 		<div class="mt-10 space-y-10">
 			<UpcomingEvaluations :forHome="true" />
 			<div v-if="myLiveClasses.data?.length">
-				<h2 class="font-semibold text-md mb-3 text-ink-gray-9">
+				<h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
 					{{ __('Upcoming Live Classes') }}
 				</h2>
 				<div class="grid grid-cols-1 md:grid-cols-4 gap-5">
 					<div
 						v-for="cls in myLiveClasses.data"
 						:key="cls.name"
-						class="border rounded-md hover:border-outline-gray-3 p-3"
+						class="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl hover:border-blue-400 hover:shadow-lg transition-all p-4 shadow-sm flex flex-col h-full"
 					>
 						<div class="font-semibold text-ink-gray-9 leading-5 mb-1">
 							{{ cls.title }}
@@ -74,8 +74,8 @@
 		</div>
 
 		<div v-if="myCourses.data?.length" class="mt-10">
-			<div class="flex items-center justify-between mb-3">
-				<h2 class="font-semibold text-md text-ink-gray-9">
+			<div class="flex items-center justify-between mb-4">
+				<h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
 					{{
 						myCourses.data[0].membership
 							? __('My Courses')
@@ -86,13 +86,10 @@
 					:to="{
 						name: 'Courses',
 					}"
+					class="group inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
 				>
-					<span class="flex items-center gap-x-1 text-ink-gray-5 text-xs">
-						<span>
-							{{ __('See all') }}
-						</span>
-						<span class="lucide-move-right size-3 rtl:rotate-180" />
-					</span>
+					<span>{{ __('See all') }}</span>
+					<span class="lucide-move-right size-3.5 group-hover:translate-x-0.5 transition-transform rtl:rotate-180" />
 				</router-link>
 			</div>
 			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -107,8 +104,8 @@
 		</div>
 
 		<div v-if="myBatches.data?.length" class="mt-10">
-			<div class="flex items-center justify-between mb-3">
-				<h2 class="font-semibold text-md text-ink-gray-9">
+			<div class="flex items-center justify-between mb-4">
+				<h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
 					{{
 						myBatches.data?.[0].students?.includes(user.data?.name)
 							? __('My Batches')
@@ -119,13 +116,10 @@
 					:to="{
 						name: 'Batches',
 					}"
+					class="group inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
 				>
-					<span class="flex items-center gap-x-1 text-ink-gray-5 text-xs">
-						<span>
-							{{ __('See all') }}
-						</span>
-						<span class="lucide-move-right size-3 rtl:rotate-180" />
-					</span>
+					<span>{{ __('See all') }}</span>
+					<span class="lucide-move-right size-3.5 group-hover:translate-x-0.5 transition-transform rtl:rotate-180" />
 				</router-link>
 			</div>
 			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

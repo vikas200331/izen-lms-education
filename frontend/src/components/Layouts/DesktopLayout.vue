@@ -7,13 +7,13 @@
 		>
 			{{ __('Skip to main content') }}
 		</a>
-		<div class="h-full border-e bg-blue-100">
+		<div class="h-full border-e border-gray-200 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-sm">
 			<AppSidebar />
 		</div>
 		<main
 			id="main-content"
 			tabindex="-1"
-			class="flex-1 flex flex-col h-full overflow-auto focus:outline-none bg-transparent"
+			class="flex-1 flex flex-col h-full overflow-auto focus:outline-none bg-slate-50/70 dark:bg-slate-950"
 		>
 			<slot />
 		</main>

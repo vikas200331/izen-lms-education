@@ -15,9 +15,19 @@
    chosen theme instead of the OS's. Precedent: helpdesk/desk/src/index.css
    styles `html, body` from the same token set. */
 html, body {
-	background: linear-gradient(to bottom right, #fffbeb, #fde68a);
+	background-color: #f8fafc;
+	background-image: 
+		radial-gradient(at 0% 0%, rgba(241, 245, 249, 0.9) 0px, transparent 50%),
+		radial-gradient(at 100% 0%, rgba(238, 242, 255, 0.6) 0px, transparent 50%),
+		radial-gradient(at 50% 100%, rgba(248, 250, 252, 1) 0px, transparent 50%);
 	background-attachment: fixed;
 	color-scheme: light;
+}
+
+[data-theme='dark'] html, [data-theme='dark'] body {
+	background-color: #0b1120;
+	background-image: radial-gradient(at 50% 0%, rgba(30, 41, 59, 0.5) 0px, transparent 50%);
+	color-scheme: dark;
 }
 
 /* Icons are 1.5 stroke everywhere. frappe-ui already normalises the two lucide
@@ -48,7 +58,7 @@ svg.lucide {
 }
 
 .header-frame {
-	@apply flex shrink-0 items-center border-b border-outline-gray-1 bg-blue-100 px-5;
+	@apply flex shrink-0 items-center border-b border-gray-200 bg-white px-5;
 	min-height: var(--header-frame-h);
 }
 

@@ -1,8 +1,8 @@
 <template>
 	<div>
-		<div class="mt-10 space-y-10">
+		<div class="mt-8 space-y-8">
 			<div v-if="evals?.data?.length">
-				<div class="text-lg-semibold text-ink-gray-9 mb-3">
+				<div class="text-xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
 					{{ __('Upcoming Evaluations') }}
 				</div>
 				<div class="grid grid-cols-1 md:grid-cols-4 gap-5">
@@ -11,38 +11,38 @@
 						v-for="evaluation in evals?.data"
 						:key="evaluation.name"
 						:to="profileRoute(user.data?.username, 'ProfileEvaluationSchedule')"
-						class="border rounded-md p-3 flex flex-col h-full"
+						class="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm flex flex-col h-full hover:border-blue-400 hover:shadow-lg transition-all"
 						:class="
 							user.data?.username
-								? 'cursor-pointer hover:border-outline-gray-3'
+								? 'cursor-pointer'
 								: ''
 						"
 					>
-						<div class="text-ink-gray-9 text-lg-semibold leading-5 mb-3">
+						<div class="text-slate-900 dark:text-white text-base font-bold leading-5 mb-3">
 							{{ evaluation.course_title }}
 						</div>
-						<div class="text-ink-gray-7">
-							<div class="flex items-center mb-3">
-								<span class="lucide-calendar size-4" />
+						<div class="text-slate-600 dark:text-slate-400 text-sm">
+							<div class="flex items-center mb-2.5">
+								<span class="lucide-calendar size-4 text-blue-500" />
 								<span class="ms-2">
 									{{ dayjs(evaluation.date).format('DD MMMM YYYY') }}
 								</span>
 							</div>
-							<div class="flex items-center mb-3">
-								<span class="lucide-clock size-4" />
+							<div class="flex items-center mb-2.5">
+								<span class="lucide-clock size-4 text-amber-500" />
 								<span class="ms-2">
 									{{ formatTime(evaluation.start_time) }}
 								</span>
 							</div>
-							<div v-if="evaluation.timezone" class="flex items-center mb-3">
-								<span class="lucide-globe size-4" />
+							<div v-if="evaluation.timezone" class="flex items-center mb-2.5">
+								<span class="lucide-globe size-4 text-emerald-500" />
 								<span class="ms-2">
 									{{ formatTimezone(evaluation.timezone, evaluation.date) }}
 								</span>
 							</div>
 							<div class="flex items-center">
-								<span class="lucide-graduation-cap size-4" />
-								<span class="ms-2">
+								<span class="lucide-graduation-cap size-4 text-purple-500" />
+								<span class="ms-2 font-medium">
 									{{ evaluation.member_name }}
 								</span>
 							</div>
@@ -51,14 +51,14 @@
 				</div>
 			</div>
 			<div v-if="liveClasses?.data?.length">
-				<div class="text-lg-semibold text-ink-gray-9 mb-3">
+				<div class="text-xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
 					{{ __('Upcoming Live Classes') }}
 				</div>
 				<div class="grid grid-cols-1 md:grid-cols-4 gap-5">
 					<div
 						v-for="cls in liveClasses?.data"
 						:key="cls.name"
-						class="border hover:border-outline-gray-3 rounded-md p-3"
+						class="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm flex flex-col h-full hover:border-blue-400 hover:shadow-lg transition-all"
 					>
 						<div class="text-ink-gray-9 text-lg-semibold leading-5 mb-1">
 							{{ cls.title }}
