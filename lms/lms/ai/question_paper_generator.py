@@ -176,14 +176,14 @@ def generate_question_paper(
 
 	# Auto-adjust class_level and subject to match actual Course / Batch
 	if course_title:
-		if not subject or subject == "Science":
+		if not subject or subject in ["Science", "Class 10"] or ("python" in course_title.lower() and "java" in (subject or "").lower()):
 			subject = course_title
-		if not class_level or class_level == "Class 10":
+		if not class_level or class_level in ["Class 10", "Science"]:
 			class_level = course_title
 	if batch_title:
-		if not class_level or class_level == "Class 10" or (course_title and class_level == course_title):
+		if not class_level or class_level in ["Class 10", "Science"] or (course_title and class_level == course_title):
 			class_level = batch_title
-		if not subject or subject == "Science":
+		if not subject or subject in ["Science", "Class 10"]:
 			subject = batch_res.get("category") or batch_title
 
 	combined_content = "\n\n---\n\n".join(all_content_texts).strip()

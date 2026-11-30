@@ -1297,6 +1297,17 @@ async function onCourseSelect() {
 		await updateContentPreview()
 		return
 	}
+
+	// Synchronize subject and class level with selected course
+	const cList = batchCoursesList.value.length ? batchCoursesList.value : coursesList.value
+	const courseObj = cList.find((c) => (c.course || c.name) === form.course)
+	if (courseObj) {
+		form.subject = courseObj.title || courseObj.name
+		if (!form.batch) {
+			form.class_level = courseObj.title || courseObj.name
+		}
+	}
+
 	try {
 		const res = await call('frappe.client.get_list', {
 			doctype: 'Course Chapter',

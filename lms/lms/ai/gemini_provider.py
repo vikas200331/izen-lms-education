@@ -10,6 +10,11 @@ from frappe.utils import cint, flt, now_datetime
 
 GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest"
+FALLBACK_GEMINI_MODELS = [
+	"gemini-flash-lite-latest",
+	"gemini-3.5-flash-lite",
+	"gemini-3.5-flash",
+]
 
 GEMINI_MODEL_OPTIONS = [
 	{
@@ -27,15 +32,15 @@ GEMINI_MODEL_OPTIONS = [
 		"pricing": {"prompt": 0.05, "completion": 0.20},
 	},
 	{
-		"id": "gemini-3.8-flash",
-		"label": "Gemini 3.8 Flash (Latest Flash Generation)",
+		"id": "gemini-3.5-flash",
+		"label": "Gemini 3.5 Flash (Advanced Generation - 1M Context)",
 		"context_window": 1048576,
 		"output_limit": 8192,
 		"pricing": {"prompt": 0.075, "completion": 0.30},
 	},
 	{
-		"id": "gemini-3.5-flash",
-		"label": "Gemini 3.5 Flash (Advanced Generation - 1M Context)",
+		"id": "gemini-3.8-flash",
+		"label": "Gemini 3.8 Flash (Latest Flash Generation)",
 		"context_window": 1048576,
 		"output_limit": 8192,
 		"pricing": {"prompt": 0.075, "completion": 0.30},
@@ -56,35 +61,38 @@ GEMINI_MODEL_OPTIONS = [
 	},
 	{
 		"id": "gemini-2.5-flash",
-		"label": "Gemini 2.5 Flash (Existing Projects Only)",
+		"label": "Gemini 2.5 Flash",
 		"context_window": 1048576,
 		"output_limit": 8192,
 		"pricing": {"prompt": 0.075, "completion": 0.30},
 	},
 	{
 		"id": "gemini-2.5-pro",
-		"label": "Gemini 2.5 Pro (Existing Projects Only)",
+		"label": "Gemini 2.5 Pro",
 		"context_window": 2097152,
 		"output_limit": 8192,
 		"pricing": {"prompt": 1.25, "completion": 5.00},
 	},
-	{
+]
+
+MODEL_SPECS = {m["id"]: m for m in GEMINI_MODEL_OPTIONS}
+# Keep specs for legacy models for backwards compatibility
+MODEL_SPECS.update({
+	"gemini-1.5-pro": {
 		"id": "gemini-1.5-pro",
 		"label": "Gemini 1.5 Pro (Legacy Pro)",
 		"context_window": 2097152,
 		"output_limit": 8192,
 		"pricing": {"prompt": 1.25, "completion": 5.00},
 	},
-	{
+	"gemini-1.5-flash": {
 		"id": "gemini-1.5-flash",
 		"label": "Gemini 1.5 Flash (Legacy Flash)",
 		"context_window": 1048576,
 		"output_limit": 8192,
 		"pricing": {"prompt": 0.075, "completion": 0.30},
 	},
-]
-
-MODEL_SPECS = {m["id"]: m for m in GEMINI_MODEL_OPTIONS}
+})
 
 
 def get_gemini_model_limits(model_name: str) -> dict:
@@ -135,6 +143,7 @@ def call_gemini_api(
 	max_output_tokens: int = 8192,
 	timeout: float = 60.0,
 	enforce_json: bool = True,
+	allow_fallback: bool = False,
 ) -> dict:
 	"""Execute an official Google Gemini Developer API request.
 	Endpoint: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
@@ -178,6 +187,23 @@ def call_gemini_api(
 	try:
 		resp = requests.post(endpoint, headers=headers, json=body, timeout=flt(timeout))
 	except requests.exceptions.Timeout:
+		if allow_fallback:
+			for fb in FALLBACK_GEMINI_MODELS:
+				if fb != model_name:
+					try:
+						return call_gemini_api(
+							api_key=api_key,
+							model=fb,
+							system_prompt=system_prompt,
+							user_prompt=user_prompt,
+							temperature=temperature,
+							max_output_tokens=max_output_tokens,
+							timeout=timeout,
+							enforce_json=enforce_json,
+							allow_fallback=False,
+						)
+					except Exception:
+						continue
 		raise TimeoutError(_("Gemini API request timed out after {0} seconds.").format(timeout))
 	except requests.exceptions.RequestException as e:
 		safe_msg = redact_gemini_key(str(e), api_key)
@@ -200,6 +226,27 @@ def call_gemini_api(
 
 		safe_err = redact_gemini_key(err_msg, api_key)
 
+		# If fallback is allowed and error is model not found (404), demand spike (503), or quota (429), try fallbacks
+		if allow_fallback and (resp.status_code in (404, 429, 503) or "no longer available" in err_msg or "not found" in err_msg):
+			for fb in FALLBACK_GEMINI_MODELS:
+				if fb != model_name:
+					try:
+						res = call_gemini_api(
+							api_key=api_key,
+							model=fb,
+							system_prompt=system_prompt,
+							user_prompt=user_prompt,
+							temperature=temperature,
+							max_output_tokens=max_output_tokens,
+							timeout=timeout,
+							enforce_json=enforce_json,
+							allow_fallback=False,
+						)
+						frappe.logger("ai_assessment").info(f"Gemini fallback to '{fb}' succeeded after '{model_name}' failed with {resp.status_code}.")
+						return res
+					except Exception:
+						continue
+
 		# Explicit, actionable error descriptions for all HTTP codes & Google reasons
 		if resp.status_code == 401 or err_reason == "ACCESS_TOKEN_TYPE_UNSUPPORTED":
 			raise PermissionError(
@@ -209,7 +256,7 @@ def call_gemini_api(
 			raise PermissionError(_("Gemini API Access Forbidden: {0}").format(safe_err))
 		elif resp.status_code == 404:
 			if "no longer available" in err_msg or "not found" in err_msg or "not supported" in err_msg:
-				raise ValueError(_("Gemini Model Error: {0}").format(safe_err))
+				raise ValueError(_("Gemini Model Error: {0}. Please use a supported model such as 'gemini-flash-lite-latest' or 'gemini-3.5-flash-lite'.").format(safe_err))
 			raise ValueError(_("Gemini Model '{0}' not found. Please select a supported model such as 'gemini-flash-lite-latest' or 'gemini-3.5-flash-lite'.").format(model_name))
 		elif resp.status_code == 429:
 			raise Exception(_("Gemini API Rate Limit or Quota Exceeded (429): {0}").format(safe_err))

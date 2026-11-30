@@ -525,6 +525,7 @@ def extract_course_content(course_name: str, selected_chapters: list[str] | None
 	stats = get_content_stats(full_text)
 
 	return {
+		"course": course.name,
 		"name": course.name,
 		"title": course.title,
 		"chapters": chapter_data,

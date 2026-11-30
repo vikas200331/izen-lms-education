@@ -1509,8 +1509,10 @@ def _call_gemini_provider(
 			max_output_tokens=tokens_limit,
 			timeout=timeout,
 			enforce_json=True,
+			allow_fallback=True,
 		)
 
+		actual_model = res.get("usage", {}).get("model") or model_name
 		raw_text = res["text"]
 		parsed = _parse_ai_json_response(raw_text, generation_type=generation_type)
 		usage = res.get("usage", {})
@@ -1519,7 +1521,7 @@ def _call_gemini_provider(
 			user=frappe.session.user,
 			generation_type=generation_type,
 			status="Success",
-			model=f"gemini:{model_name}",
+			model=f"gemini:{actual_model}",
 			mode=mode,
 			prompt_tokens=usage.get("prompt_tokens", 0),
 			completion_tokens=usage.get("completion_tokens", 0),

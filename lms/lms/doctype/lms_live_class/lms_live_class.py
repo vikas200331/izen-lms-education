@@ -107,12 +107,17 @@ class LMSLiveClass(Document):
 
 	def add_event_participants(self, event, calendar, add_video_conferencing=False):
 		for participant in self.get_participants():
+			email = participant
+			if not email or "@" not in email:
+				user_email = frappe.db.get_value("User", participant, "email")
+				if user_email and "@" in user_email:
+					email = user_email
 			frappe.get_doc(
 				{
 					"doctype": "Event Participants",
 					"reference_doctype": "User",
 					"reference_docname": participant,
-					"email": participant,
+					"email": email,
 					"parent": event.name,
 					"parenttype": "Event",
 					"parentfield": "event_participants",
@@ -122,7 +127,7 @@ class LMSLiveClass(Document):
 	def sync_with_google_calendar(self, event, calendar):
 		event.reload()
 		cal_id = frappe.db.get_value("Google Calendar", calendar, "google_calendar_id")
-		if not isinstance(cal_id, str) or not cal_id.strip():
+		if not isinstance(cal_id, str) or not cal_id.strip() or ("@" not in cal_id and cal_id != "primary"):
 			cal_id = "primary"
 		update_data = {
 			"sync_with_google_calendar": 1,
@@ -130,8 +135,14 @@ class LMSLiveClass(Document):
 			"google_calendar_id": cal_id,
 			"description": self.build_event_description(),
 		}
+		if self.conferencing_provider == "Google Meet":
+			update_data["add_video_conferencing"] = 1
 		event.update(update_data)
-		event.save()
+		try:
+			event.save()
+		except Exception as e:
+			frappe.log_error(f"Failed syncing live class event with Google Calendar: {e}", "Google Calendar Sync")
+			frappe.msgprint(_("Warning: Could not sync with Google Calendar: {0}").format(str(e)), indicator="orange", alert=True)
 
 	def add_video_conferencing_to_event(self, event):
 		event.reload()

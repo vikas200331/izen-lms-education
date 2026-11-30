@@ -155,7 +155,7 @@
 							<Badge theme="blue" variant="subtle">{{ __('Google Cloud AI') }}</Badge>
 						</div>
 						<p class="text-xs text-ink-gray-6 leading-relaxed">
-							{{ __('Official Google Gemini API with 1M+ context window. Supports Gemini 2.5 Flash, 2.0 Flash, 1.5 Flash, and 1.5 Pro.') }}
+							{{ __('Official Google Gemini API with 1M+ context window. Supports Gemini Flash-Lite Latest, Gemini 3.5 Flash, Gemini 3.8 Flash, and Gemini 3.1 Pro.') }}
 						</p>
 					</div>
 				</div>
@@ -767,7 +767,8 @@
 										v-for="m in testResult.models.slice(0, 10)"
 										:key="m"
 										type="button"
-										class="px-2 py-0.5 rounded bg-white dark:bg-gray-800 border text-[11px] font-mono hover:border-sky-500"
+										class="px-2 py-0.5 rounded border text-[11px] font-mono transition-colors cursor-pointer"
+										:class="form.gemini_model === m ? 'border-sky-600 bg-sky-50 text-sky-800 font-bold dark:bg-sky-950 dark:text-sky-200' : 'bg-white dark:bg-gray-800 hover:border-sky-400 text-ink-gray-7'"
 										@click="form.gemini_model = m"
 									>
 										{{ m }}
@@ -975,7 +976,7 @@ const form = reactive({
 	claude_max_tokens: 4096,
 	claude_temperature: 0.7,
 	gemini_api_key: '',
-	gemini_model: 'gemini-3.5-flash-lite',
+	gemini_model: 'gemini-flash-lite-latest',
 	gemini_max_tokens: 8192,
 	gemini_temperature: 0.7,
 	gemini_timeout: 60.0,
