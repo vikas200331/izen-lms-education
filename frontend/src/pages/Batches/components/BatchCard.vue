@@ -1,9 +1,9 @@
 <template>
 	<div
-		class="flex flex-col border border-gray-200 bg-white rounded-xl p-5 h-full shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300"
+		class="flex flex-col border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-5 h-full shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group"
 		style="min-height: 150px"
 	>
-		<div class="text-lg-semibold leading-5 mb-2 text-ink-gray-9">
+		<div class="font-bold text-base leading-snug mb-2 text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">
 			{{ batch.title }}
 		</div>
 		<Badge
