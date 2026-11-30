@@ -9,12 +9,26 @@ from frappe import _
 from frappe.utils import cint, flt, now_datetime
 
 GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 GEMINI_MODEL_OPTIONS = [
 	{
+		"id": "gemini-3.5-flash-lite",
+		"label": "Gemini 3.5 Flash Lite (Recommended - Ultra Fast & Reliable)",
+		"context_window": 1048576,
+		"output_limit": 8192,
+		"pricing": {"prompt": 0.05, "completion": 0.20},
+	},
+	{
+		"id": "gemini-3.5-flash",
+		"label": "Gemini 3.5 Flash (Advanced Generation - 1M Context)",
+		"context_window": 1048576,
+		"output_limit": 8192,
+		"pricing": {"prompt": 0.075, "completion": 0.30},
+	},
+	{
 		"id": "gemini-2.5-flash",
-		"label": "Gemini 2.5 Flash (Recommended - Fastest & High Quality)",
+		"label": "Gemini 2.5 Flash (Legacy)",
 		"context_window": 1048576,
 		"output_limit": 8192,
 		"pricing": {"prompt": 0.075, "completion": 0.30},

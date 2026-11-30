@@ -934,7 +934,9 @@ const claudeModelOptions = computed(() => {
 })
 
 const defaultGeminiModels = [
-	{ id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Recommended - Fastest & High Quality)' },
+	{ id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite (Recommended - Ultra Fast & Reliable)' },
+	{ id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash (Advanced Generation - 1M Context)' },
+	{ id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Legacy)' },
 	{ id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Next-Gen Multimodal)' },
 	{ id: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Fast & Lightweight - 1M Context)' },
 	{ id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Deep Reasoning & Analysis - 2M Context)' },
@@ -971,7 +973,7 @@ const form = reactive({
 	claude_max_tokens: 4096,
 	claude_temperature: 0.7,
 	gemini_api_key: '',
-	gemini_model: 'gemini-2.5-flash',
+	gemini_model: 'gemini-3.5-flash-lite',
 	gemini_max_tokens: 8192,
 	gemini_temperature: 0.7,
 	gemini_timeout: 60.0,

@@ -894,7 +894,9 @@ def _test_gemini_connection(
 	"""Comprehensive 5-step diagnostic verification of Google Gemini API connection and model readiness."""
 	if cfg is None:
 		cfg = get_ai_settings()
-	gemini_key = api_key if api_key is not None and api_key != "" else (cfg.get("gemini_api_key") if api_key is None else "")
+	gemini_key = (api_key or "").strip()
+	if not gemini_key or set(gemini_key) == {"*"}:
+		gemini_key = cfg.get("gemini_api_key") or get_gemini_api_key() or ""
 	gemini_model = (model or cfg.get("gemini_model") or DEFAULT_GEMINI_MODEL).strip()
 	timeout = flt(cfg.get("gemini_timeout") or 30.0)
 
