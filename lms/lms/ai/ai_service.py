@@ -11,6 +11,15 @@ from frappe import _
 from frappe.utils import cint, flt, now_datetime
 from lms.lms.ai.curriculum_paper_builder import build_curriculum_question_paper_sections
 from lms.lms.ai.content_extractor import is_metadata_or_config_line, clean_educational_text
+from lms.lms.ai.gemini_provider import (
+	GEMINI_MODEL_OPTIONS,
+	DEFAULT_GEMINI_MODEL,
+	call_gemini_api,
+	test_gemini_connection,
+	get_gemini_model_limits,
+	redact_gemini_key,
+	normalize_gemini_model_name,
+)
 
 # Anthropic Messages API Configuration
 ANTHROPIC_API_VERSION = "2023-06-01"
@@ -25,7 +34,7 @@ CLAUDE_MODEL_OPTIONS = [
 	{"id": "claude-haiku-4-5-20251001", "label": "Claude Haiku 4.5 (2025-10-01)"},
 ]
 
-SUPPORTED_PROVIDERS = ("Ollama", "OpenAI", "Claude")
+SUPPORTED_PROVIDERS = ("Ollama", "OpenAI", "Claude", "Gemini")
 
 # Model Pricing per 1M tokens (USD) for Cloud AI models
 MODEL_PRICING = {
@@ -42,6 +51,11 @@ MODEL_PRICING = {
 	"claude-opus-4-6": {"prompt": 15.00, "completion": 75.00},
 	"claude-3-7-sonnet": {"prompt": 3.00, "completion": 15.00},
 	"claude-3-5-haiku": {"prompt": 0.80, "completion": 4.00},
+	# Google Gemini
+	"gemini-2.5-flash": {"prompt": 0.075, "completion": 0.30},
+	"gemini-2.0-flash": {"prompt": 0.10, "completion": 0.40},
+	"gemini-1.5-flash": {"prompt": 0.075, "completion": 0.30},
+	"gemini-1.5-pro": {"prompt": 1.25, "completion": 5.00},
 }
 
 
@@ -64,6 +78,17 @@ def normalize_provider(provider: str | None) -> str:
 		"claude ai (anthropic) – cloud ai",
 	):
 		return "Claude"
+	if lower in (
+		"gemini",
+		"google gemini",
+		"google",
+		"gemini api",
+		"gemini – google ai",
+		"gemini (google)",
+		"google gemini – cloud ai",
+		"google gemini ai",
+	):
+		return "Gemini"
 	return val
 
 
@@ -86,6 +111,8 @@ def _redact_secrets(text: str | None, secrets: list[str] | None = None) -> str |
 			redacted = redacted.replace(secret, "[REDACTED]")
 	redacted = re.sub(r"sk-ant-[A-Za-z0-9\-_]+", "[REDACTED]", redacted)
 	redacted = re.sub(r"sk-(?:proj-)?[A-Za-z0-9\-_]{20,}", "[REDACTED]", redacted)
+	redacted = re.sub(r"AQ\.[A-Za-z0-9_\-]{20,}", "[REDACTED]", redacted)
+	redacted = re.sub(r"AIzaSy[A-Za-z0-9_\-]{25,}", "[REDACTED]", redacted)
 	return redacted
 
 
@@ -342,6 +369,22 @@ def get_ai_settings() -> dict:
 			settings["claude_max_tokens"] = cint(doc.claude_max_tokens)
 		if doc.get("claude_temperature") is not None and str(doc.get("claude_temperature")).strip() != "":
 			settings["claude_temperature"] = flt(doc.claude_temperature)
+		if doc.get("gemini_model"):
+			settings["gemini_model"] = doc.gemini_model.strip()
+		else:
+			settings["gemini_model"] = DEFAULT_GEMINI_MODEL
+		if doc.get("gemini_temperature") is not None and str(doc.get("gemini_temperature")).strip() != "":
+			settings["gemini_temperature"] = flt(doc.gemini_temperature)
+		else:
+			settings["gemini_temperature"] = 0.7
+		if doc.get("gemini_max_tokens"):
+			settings["gemini_max_tokens"] = cint(doc.gemini_max_tokens)
+		else:
+			settings["gemini_max_tokens"] = 8192
+		if doc.get("gemini_timeout"):
+			settings["gemini_timeout"] = flt(doc.gemini_timeout)
+		else:
+			settings["gemini_timeout"] = 60.0
 		if doc.get("ai_temperature") is not None and str(doc.get("ai_temperature")).strip() != "":
 			settings["temperature"] = flt(doc.ai_temperature)
 		if doc.get("ai_max_tokens"):
@@ -356,6 +399,7 @@ def get_ai_settings() -> dict:
 	# Secure API Key retrieval for cloud providers
 	settings["openai_api_key"] = get_openai_api_key()
 	settings["claude_api_key"] = get_claude_api_key()
+	settings["gemini_api_key"] = get_gemini_api_key()
 
 	return settings
 
@@ -404,6 +448,36 @@ def get_claude_api_key() -> str | None:
 		decrypted = get_decrypted_password("LMS Settings", "LMS Settings", "claude_api_key", raise_exception=False)
 		if decrypted and set(str(decrypted).strip()) != {"*"}:
 			return decrypted
+	except Exception:
+		pass
+
+	return None
+
+
+def get_gemini_api_key() -> str | None:
+	"""Retrieve Google Gemini API key securely from site config, environment, or LMS Settings."""
+	if frappe.conf and frappe.conf.get("gemini_api_key"):
+		return frappe.conf.get("gemini_api_key")
+
+	if os.environ.get("GEMINI_API_KEY"):
+		return os.environ.get("GEMINI_API_KEY")
+
+	env_key = _read_env_value("GEMINI_API_KEY")
+	if env_key:
+		return env_key
+
+	try:
+		from frappe.utils.password import get_decrypted_password
+		decrypted = get_decrypted_password("LMS Settings", "LMS Settings", "gemini_api_key", raise_exception=False)
+		if decrypted and set(str(decrypted).strip()) != {"*"}:
+			return decrypted
+	except Exception:
+		pass
+
+	try:
+		key = frappe.db.get_single_value("LMS Settings", "gemini_api_key")
+		if key and set(str(key).strip()) != {"*"}:
+			return key
 	except Exception:
 		pass
 
@@ -497,11 +571,13 @@ def log_generation(
 
 
 def _test_ollama_connection(
-	cfg: dict,
+	cfg: dict | None = None,
 	base_url: str | None = None,
 	model: str | None = None,
 	api_key: str | None = None,
 ) -> dict:
+	if cfg is None:
+		cfg = get_ai_settings()
 	ollama_url = (base_url or cfg.get("ollama_base_url") or "http://localhost:11434").rstrip("/")
 	ollama_model = model or cfg.get("ollama_model") or "llama3.2"
 
@@ -558,7 +634,7 @@ def _test_ollama_connection(
 		try:
 			ps_resp = requests.get(f"{ollama_url}/api/ps", timeout=3.0)
 			if ps_resp.status_code == 200:
-				running_models = [m.get("name") for m in ps_resp.json().get("models", [])]
+				running_models = [m.get("name") or m.get("model") for m in ps_resp.json().get("models", [])]
 		except Exception:
 			pass
 
@@ -624,7 +700,8 @@ def _test_ollama_connection(
 			}
 
 		param_str = f" ({model_details.get('parameter_size')}, {model_details.get('quantization_level')})" if model_details.get("parameter_size") else ""
-		is_running_str = " (currently active in memory)" if any(matched_name in r for r in running_models) else ""
+		is_running = any(r and matched_name in r for r in running_models)
+		is_running_str = " (currently active in memory)" if is_running else ""
 
 		return {
 			"success": True,
@@ -632,11 +709,14 @@ def _test_ollama_connection(
 			"base_url": ollama_url,
 			"active_model": matched_name,
 			"model_found": True,
+			"is_running": is_running,
 			"models": available_models,
 			"running_models": running_models,
 			"server_version": server_version,
 			"model_details": model_details,
+			"model_info": model_details,
 			"verification_steps": verification_steps,
+			"steps": verification_steps,
 			"message": f"Ollama verified successfully! Model '{matched_name}'{param_str} is ready{is_running_str}. Test generation and JSON output verified.",
 		}
 
@@ -649,15 +729,18 @@ def _test_ollama_connection(
 			"message": f"Could not connect to Ollama at {ollama_url}. Please ensure Ollama is installed and running (`ollama serve`). ({str(e)})",
 			"models": [],
 			"verification_steps": verification_steps,
+			"steps": verification_steps,
 		}
 
 
 def _test_openai_connection(
-	cfg: dict,
+	cfg: dict | None = None,
 	base_url: str | None = None,
 	model: str | None = None,
 	api_key: str | None = None,
 ) -> dict:
+	if cfg is None:
+		cfg = get_ai_settings()
 	openai_key = api_key if api_key is not None and api_key != "" else (cfg.get("openai_api_key") if api_key is None else "")
 	openai_model = model or cfg.get("openai_model") or "gpt-4o-mini"
 	openai_url = (base_url or cfg.get("openai_base_url") or "https://api.openai.com/v1").rstrip("/")
@@ -689,12 +772,14 @@ def _test_openai_connection(
 
 
 def _test_claude_connection(
-	cfg: dict,
+	cfg: dict | None = None,
 	base_url: str | None = None,
 	model: str | None = None,
 	api_key: str | None = None,
 ) -> dict:
 	"""Verify Anthropic API key, connectivity, credits, and selected Claude model accessibility."""
+	if cfg is None:
+		cfg = get_ai_settings()
 	claude_key = api_key if api_key is not None and api_key != "" else (cfg.get("claude_api_key") if api_key is None else "")
 	claude_model = (model or cfg.get("claude_model") or DEFAULT_CLAUDE_MODEL).strip()
 	claude_url = _normalize_claude_base_url(base_url or cfg.get("claude_base_url"))
@@ -800,10 +885,27 @@ def _test_claude_connection(
 		}
 
 
+def _test_gemini_connection(
+	cfg: dict | None = None,
+	base_url: str | None = None,
+	model: str | None = None,
+	api_key: str | None = None,
+) -> dict:
+	"""Comprehensive 5-step diagnostic verification of Google Gemini API connection and model readiness."""
+	if cfg is None:
+		cfg = get_ai_settings()
+	gemini_key = api_key if api_key is not None and api_key != "" else (cfg.get("gemini_api_key") if api_key is None else "")
+	gemini_model = (model or cfg.get("gemini_model") or DEFAULT_GEMINI_MODEL).strip()
+	timeout = flt(cfg.get("gemini_timeout") or 30.0)
+
+	return test_gemini_connection(api_key=gemini_key, model=gemini_model, timeout=timeout)
+
+
 PROVIDER_TESTERS = {
 	"Ollama": _test_ollama_connection,
 	"OpenAI": _test_openai_connection,
 	"Claude": _test_claude_connection,
+	"Gemini": _test_gemini_connection,
 }
 
 
@@ -1340,10 +1442,131 @@ def _call_claude_provider(
 		frappe.throw(_(msg), frappe.ValidationError)
 
 
+def _call_gemini_provider(
+	cfg: dict,
+	system_prompt: str,
+	user_prompt: str,
+	model: str | None = None,
+	temperature: float | None = None,
+	max_tokens: int | None = None,
+	generation_type: str = "Quiz",
+	mode: str = "Chapter-Based",
+	course: str | None = None,
+	chapter: str | None = None,
+	lesson: str | None = None,
+	batch: str | None = None,
+	reference_doctype: str | None = None,
+	reference_name: str | None = None,
+	format_schema: dict | None = None,
+) -> dict:
+	"""Provider adapter: Google Gemini Developer API (generateContent endpoint)."""
+	gen_lower = (generation_type or "").lower()
+	if "val" in gen_lower:
+		default_temp = 0.0
+	else:
+		default_temp = cfg.get("gemini_temperature", 0.7)
+
+	temp = flt(temperature) if temperature is not None else flt(default_temp)
+	tokens_limit = cint(max_tokens or cfg.get("gemini_max_tokens", 8192))
+	model_name = normalize_gemini_model_name(model or cfg.get("gemini_model", DEFAULT_GEMINI_MODEL))
+	timeout = flt(cfg.get("gemini_timeout", 60.0))
+	api_key = cfg.get("gemini_api_key") or get_gemini_api_key()
+
+	if not api_key:
+		msg = "Google Gemini API Key is missing. Please configure your Gemini API Key in LMS Settings."
+		frappe.logger("ai_assessment").error(msg)
+		log_generation(
+			user=frappe.session.user,
+			generation_type=generation_type,
+			status="Failed",
+			model=model_name,
+			mode=mode,
+			error_message=msg,
+			course=course,
+			chapter=chapter,
+			lesson=lesson,
+			reference_doctype=reference_doctype,
+			reference_name=reference_name,
+		)
+		frappe.throw(_(msg), frappe.ValidationError)
+
+	try:
+		res = call_gemini_api(
+			api_key=api_key,
+			model=model_name,
+			system_prompt=system_prompt,
+			user_prompt=user_prompt,
+			temperature=temp,
+			max_output_tokens=tokens_limit,
+			timeout=timeout,
+			enforce_json=True,
+		)
+
+		raw_text = res["text"]
+		parsed = _parse_ai_json_response(raw_text, generation_type=generation_type)
+		usage = res.get("usage", {})
+
+		log_generation(
+			user=frappe.session.user,
+			generation_type=generation_type,
+			status="Success",
+			model=f"gemini:{model_name}",
+			mode=mode,
+			prompt_tokens=usage.get("prompt_tokens", 0),
+			completion_tokens=usage.get("completion_tokens", 0),
+			total_tokens=usage.get("total_tokens", 0),
+			estimated_cost=usage.get("estimated_cost", 0.0),
+			course=course,
+			chapter=chapter,
+			lesson=lesson,
+			reference_doctype=reference_doctype,
+			reference_name=reference_name,
+			request_payload=f"System: {system_prompt[:2000]}\nUser: {user_prompt[:2000]}",
+			response_payload=raw_text[:20000],
+		)
+		return parsed
+
+	except json.JSONDecodeError as e:
+		msg = f"Gemini returned an invalid non-JSON output format: {e}"
+		frappe.logger("ai_assessment").error(msg)
+		log_generation(
+			user=frappe.session.user,
+			generation_type=generation_type,
+			status="Failed",
+			model=f"gemini:{model_name}",
+			mode=mode,
+			error_message=msg,
+			course=course,
+			chapter=chapter,
+			lesson=lesson,
+			reference_doctype=reference_doctype,
+			reference_name=reference_name,
+		)
+		frappe.throw(_(msg), frappe.ValidationError)
+	except Exception as e:
+		err_msg = redact_gemini_key(str(e), api_key)
+		frappe.logger("ai_assessment").error(f"Gemini AI generation failed: {err_msg}")
+		log_generation(
+			user=frappe.session.user,
+			generation_type=generation_type,
+			status="Failed",
+			model=f"gemini:{model_name}",
+			mode=mode,
+			error_message=err_msg,
+			course=course,
+			chapter=chapter,
+			lesson=lesson,
+			reference_doctype=reference_doctype,
+			reference_name=reference_name,
+		)
+		frappe.throw(_(err_msg), frappe.ValidationError)
+
+
 PROVIDER_HANDLERS = {
 	"Ollama": _call_ollama_provider,
 	"OpenAI": _call_openai_provider,
 	"Claude": _call_claude_provider,
+	"Gemini": _call_gemini_provider,
 }
 
 

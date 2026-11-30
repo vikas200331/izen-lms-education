@@ -383,7 +383,7 @@ def extract_lesson_content(lesson_name: str) -> dict:
 	full_text = "\n\n".join(t for t in text_sections if t and t.strip()).strip()
 	stats = get_content_stats(full_text)
 	stats["estimated_tokens"] = estimate_token_count(full_text)
-	chunks = chunk_educational_content(full_text, target_words=800, overlap_words=100) if stats["word_count"] > 1000 else []
+	chunks = chunk_educational_content(full_text, chunk_size_words=800, overlap_words=100) if stats["word_count"] > 1000 else []
 
 	return {
 		"name": lesson.name,
@@ -799,10 +799,13 @@ def chunk_educational_content(
 	text: str,
 	chunk_size_words: int = 750,
 	overlap_words: int = 100,
+	target_words: int | None = None,
 ) -> list[dict]:
 	"""Split educational text into coherent chunks of about 500-1000 words with small overlap.
 	Respects paragraph and sentence boundaries.
 	"""
+	if target_words is not None:
+		chunk_size_words = target_words
 	clean = clean_educational_text(text)
 	if not clean:
 		return []
@@ -897,3 +900,68 @@ def chunk_content(text: str, max_chunk_tokens: int = 3500, overlap_tokens: int =
 		chunks.append("\n\n".join(current_chunk))
 
 	return chunks or [text]
+
+
+def chunk_large_lesson_content(
+	text: str,
+	max_chunk_tokens: int = 30000,
+	overlap_tokens: int = 500,
+) -> list[dict]:
+	"""Splits very large educational content (exceeding 50,000 tokens) into semantically coherent
+	windows for LLM processing (such as Gemini 1M+ context models) without truncating educational material.
+	Preserves heading context and paragraph boundaries.
+	"""
+	if not text:
+		return []
+
+	clean_text = clean_educational_text(text)
+	paragraphs = [p.strip() for p in clean_text.split("\n\n") if p.strip()]
+	if not paragraphs:
+		paragraphs = [clean_text] if clean_text.strip() else []
+
+	raw_chunks = []
+	current_paras = []
+	current_tokens = 0
+
+	for para in paragraphs:
+		p_tokens = int(max(len(para) / 3.5, len(para.split()) * 1.3))
+		if current_tokens + p_tokens > max_chunk_tokens and current_paras:
+			chunk_body = "\n\n".join(current_paras)
+			raw_chunks.append(chunk_body)
+
+			# Retain overlap paragraphs
+			overlap_paras = []
+			overlap_toks = 0
+			for op in reversed(current_paras):
+				op_toks = int(max(len(op) / 3.5, len(op.split()) * 1.3))
+				if overlap_toks + op_toks <= overlap_tokens:
+					overlap_paras.insert(0, op)
+					overlap_toks += op_toks
+				else:
+					break
+
+			current_paras = overlap_paras + [para]
+			current_tokens = overlap_toks + p_tokens
+		else:
+			current_paras.append(para)
+			current_tokens += p_tokens
+
+	if current_paras:
+		raw_chunks.append("\n\n".join(current_paras))
+
+	if not raw_chunks:
+		raw_chunks = [clean_text]
+
+	total = len(raw_chunks)
+	result = []
+	for idx, chunk_str in enumerate(raw_chunks):
+		est_tokens = int(max(len(chunk_str) / 3.5, len(chunk_str.split()) * 1.3))
+		result.append({
+			"chunk_index": idx,
+			"total_chunks": total,
+			"text": chunk_str,
+			"token_count": est_tokens,
+			"word_count": len(chunk_str.split()),
+			"topic": _extract_topic_hint(chunk_str),
+		})
+	return result

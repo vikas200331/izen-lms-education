@@ -116,6 +116,11 @@
 		"claude_model",
 		"claude_max_tokens",
 		"claude_temperature",
+		"gemini_api_key",
+		"gemini_model",
+		"gemini_temperature",
+		"gemini_max_tokens",
+		"gemini_timeout",
 		"ai_temperature",
 		"ai_max_tokens",
 		"enable_ai_question_validation",
@@ -624,7 +629,7 @@
 			"fieldname": "ai_provider",
 			"fieldtype": "Select",
 			"label": "AI Provider",
-			"options": "Ollama\nOpenAI\nClaude"
+			"options": "Ollama\nOpenAI\nClaude\nGemini\nGoogle Gemini"
 		},
 		{
 			"default": "http://localhost:11434",
@@ -756,6 +761,36 @@
 			"label": "Claude Temperature"
 		},
 		{
+			"fieldname": "gemini_api_key",
+			"fieldtype": "Password",
+			"label": "Google Gemini API Key"
+		},
+		{
+			"default": "gemini-2.5-flash",
+			"description": "e.g. gemini-2.5-flash, gemini-2.0-flash, gemini-1.5-flash, gemini-1.5-pro",
+			"fieldname": "gemini_model",
+			"fieldtype": "Data",
+			"label": "Gemini Model Name"
+		},
+		{
+			"default": "0.7",
+			"fieldname": "gemini_temperature",
+			"fieldtype": "Float",
+			"label": "Gemini Temperature"
+		},
+		{
+			"default": "8192",
+			"fieldname": "gemini_max_tokens",
+			"fieldtype": "Int",
+			"label": "Gemini Max Output Tokens"
+		},
+		{
+			"default": "60.0",
+			"fieldname": "gemini_timeout",
+			"fieldtype": "Float",
+			"label": "Gemini Request Timeout"
+		},
+		{
 			"default": "0.7",
 			"fieldname": "ai_temperature",
 			"fieldtype": "Float",
@@ -778,7 +813,7 @@
 			"fieldname": "validation_ai_provider",
 			"fieldtype": "Select",
 			"label": "Validation AI Provider",
-			"options": "Ollama\nGLM (Ollama Local)"
+			"options": "Ollama\nGLM (Ollama Local)\nGemini\nGoogle Gemini"
 		},
 		{
 			"fieldname": "validation_ollama_model",

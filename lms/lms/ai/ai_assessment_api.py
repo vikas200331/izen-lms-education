@@ -19,6 +19,8 @@ from lms.lms.ai.ai_service import (
 	CLAUDE_MODEL_OPTIONS,
 	DEFAULT_CLAUDE_BASE_URL,
 	DEFAULT_CLAUDE_MODEL,
+	DEFAULT_GEMINI_MODEL,
+	GEMINI_MODEL_OPTIONS,
 	SUPPORTED_PROVIDERS,
 	get_ai_settings,
 	normalize_provider,
@@ -107,6 +109,9 @@ def api_get_ai_config():
 	elif active_provider == "Claude":
 		active_model = cfg.get("claude_model", DEFAULT_CLAUDE_MODEL)
 		has_active_key = bool(cfg.get("claude_api_key"))
+	elif active_provider == "Gemini":
+		active_model = cfg.get("gemini_model", DEFAULT_GEMINI_MODEL)
+		has_active_key = bool(cfg.get("gemini_api_key"))
 	else:
 		active_model = cfg.get("ollama_model", "llama3.2")
 		has_active_key = False
@@ -136,6 +141,12 @@ def api_get_ai_config():
 		"claude_temperature": cfg.get("claude_temperature", 0.7),
 		"has_claude_key": bool(cfg.get("claude_api_key")),
 		"claude_model_options": CLAUDE_MODEL_OPTIONS,
+		"gemini_model": cfg.get("gemini_model", DEFAULT_GEMINI_MODEL),
+		"gemini_temperature": cfg.get("gemini_temperature", 0.7),
+		"gemini_max_tokens": cfg.get("gemini_max_tokens", 8192),
+		"gemini_timeout": cfg.get("gemini_timeout", 60.0),
+		"has_gemini_key": bool(cfg.get("gemini_api_key")),
+		"gemini_model_options": GEMINI_MODEL_OPTIONS,
 		"has_api_key": has_active_key,
 		"temperature": cfg.get("temperature", 0.7),
 		"max_tokens": cfg.get("max_tokens", 4000),
@@ -152,7 +163,7 @@ def api_get_ai_config():
 
 @frappe.whitelist()
 def api_test_ai_connection(provider: str | None = None, base_url: str | None = None, model: str | None = None, api_key: str | None = None):
-	"""Test connectivity and model readiness for Ollama, OpenAI, or Claude (System Manager only)."""
+	"""Test connectivity and model readiness for Ollama, OpenAI, Claude, or Google Gemini (System Manager only)."""
 	_check_system_manager_permission()
 	return test_ai_connection(provider=provider, base_url=base_url, model=model, api_key=api_key)
 
@@ -225,6 +236,20 @@ def api_save_ai_settings(settings: str | dict | None = None, validate_credential
 		if c_temp < 0.0 or c_temp > 1.0:
 			frappe.throw(_("Claude Temperature must be between 0.0 and 1.0."), frappe.ValidationError)
 		doc.claude_temperature = c_temp
+	if "gemini_model" in settings and settings["gemini_model"] is not None:
+		doc.gemini_model = str(settings["gemini_model"]).strip() or DEFAULT_GEMINI_MODEL
+	if "gemini_max_tokens" in settings and settings["gemini_max_tokens"] is not None:
+		g_max = cint(settings["gemini_max_tokens"])
+		if g_max < 1:
+			frappe.throw(_("Gemini Max Tokens must be greater than 0."), frappe.ValidationError)
+		doc.gemini_max_tokens = g_max
+	if "gemini_temperature" in settings and settings["gemini_temperature"] is not None:
+		g_temp = flt(settings["gemini_temperature"])
+		if g_temp < 0.0 or g_temp > 1.0:
+			frappe.throw(_("Gemini Temperature must be between 0.0 and 1.0."), frappe.ValidationError)
+		doc.gemini_temperature = g_temp
+	if "gemini_timeout" in settings and settings["gemini_timeout"] is not None:
+		doc.gemini_timeout = flt(settings["gemini_timeout"])
 	if "temperature" in settings and settings["temperature"] is not None:
 		doc.ai_temperature = flt(settings["temperature"])
 	if "max_tokens" in settings and settings["max_tokens"] is not None:
@@ -249,6 +274,7 @@ def api_save_ai_settings(settings: str | dict | None = None, validate_credential
 
 	new_openai_key = str(settings["openai_api_key"]).strip() if settings.get("openai_api_key") else ""
 	new_claude_key = str(settings["claude_api_key"]).strip() if settings.get("claude_api_key") else ""
+	new_gemini_key = str(settings["gemini_api_key"]).strip() if settings.get("gemini_api_key") else ""
 
 	# Ensure Claude cannot be activated without an API key, and validate credentials when requested
 	active_provider = normalize_provider(doc.ai_provider) or "Ollama"
@@ -274,11 +300,34 @@ def api_save_ai_settings(settings: str | dict | None = None, validate_credential
 					frappe.ValidationError,
 				)
 
+	if active_provider == "Gemini":
+		from lms.lms.ai.ai_service import get_gemini_api_key
+		effective_gemini_key = new_gemini_key or get_gemini_api_key()
+		if not effective_gemini_key:
+			frappe.throw(
+				_("Google Gemini API Key is required before activating Gemini AI."),
+				frappe.ValidationError,
+			)
+		should_validate = str(validate_credentials).lower() in ("1", "true", "yes")
+		if should_validate:
+			conn = test_ai_connection(
+				provider="Gemini",
+				model=doc.gemini_model or DEFAULT_GEMINI_MODEL,
+				api_key=effective_gemini_key,
+			)
+			if not conn.get("success"):
+				frappe.throw(
+					_(conn.get("message") or "Gemini API credential validation failed."),
+					frappe.ValidationError,
+				)
+
 	# Save password fields only if non-empty values are explicitly provided (preserves other provider keys)
 	if new_openai_key:
 		doc.openai_api_key = new_openai_key
 	if new_claude_key:
 		doc.claude_api_key = new_claude_key
+	if new_gemini_key:
+		doc.gemini_api_key = new_gemini_key
 
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()

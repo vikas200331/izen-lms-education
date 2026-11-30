@@ -70,6 +70,7 @@ class TestOllamaTokenLimitsAndBatchGeneration(FrappeTestCase):
 		frappe.set_user("Administrator")
 		# Reset default settings before each test
 		default_settings = {
+			"provider": "Ollama",
 			"ollama_mcq_temperature": 0.2,
 			"ollama_paper_temperature": 0.2,
 			"ollama_validation_temperature": 0.0,
@@ -223,9 +224,9 @@ class TestOllamaTokenLimitsAndBatchGeneration(FrappeTestCase):
 		self.assertGreater(est_tokens, 8192)
 
 		# Normal fits
-		fits_ok, est_ok, max_pred_ok = check_context_capacity("Normal educational content", num_ctx=8192, min_reserve_output=500)
+		fits_ok, est_ok, err_ok = check_context_capacity("Normal educational content", num_ctx=8192, min_reserve_output=500)
 		self.assertTrue(fits_ok)
-		self.assertEqual(max_pred_ok, 6000)
+		self.assertEqual(err_ok, "")
 
 	def test_05_html_cleaning_preserves_structure_markdown(self):
 		"""Verify HTML conversion preserves headings, tables, code, and lists in Markdown."""

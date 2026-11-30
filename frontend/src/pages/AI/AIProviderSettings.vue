@@ -78,14 +78,15 @@
 						<option value="Ollama">{{ __('Ollama – Free Local AI') }}</option>
 						<option value="OpenAI">{{ __('OpenAI – Cloud AI') }}</option>
 						<option value="Claude">{{ __('Claude – Anthropic Cloud AI') }}</option>
+						<option value="Gemini">{{ __('Google Gemini – Cloud AI') }}</option>
 					</select>
 					<p class="text-[11px] text-ink-gray-5 mt-1">
 						{{ __('Switching providers preserves all saved configurations for other providers.') }}
 					</p>
 				</div>
 
-				<!-- 3-Provider Quick Selection Cards -->
-				<div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+				<!-- Provider Quick Selection Cards -->
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
 					<!-- Ollama Card -->
 					<div
 						class="rounded-xl border-2 p-4 cursor-pointer transition-all space-y-2.5"
@@ -137,6 +138,24 @@
 						</div>
 						<p class="text-xs text-ink-gray-6 leading-relaxed">
 							{{ __('Powered by Anthropic Messages API. Supports Claude Sonnet, Claude Haiku, and Claude Opus models.') }}
+						</p>
+					</div>
+
+					<!-- Google Gemini Card -->
+					<div
+						class="rounded-xl border-2 p-4 cursor-pointer transition-all space-y-2.5"
+						:class="form.provider === 'Gemini' ? 'border-sky-600 bg-sky-50/40 dark:bg-sky-950/20 shadow-sm' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'"
+						@click="form.provider = 'Gemini'"
+					>
+						<div class="flex items-center justify-between gap-2">
+							<div class="flex items-center gap-2">
+								<input type="radio" v-model="form.provider" value="Gemini" class="text-sky-600" />
+								<div class="font-bold text-sm text-ink-gray-9">{{ __('Google Gemini') }}</div>
+							</div>
+							<Badge theme="blue" variant="subtle">{{ __('Google Cloud AI') }}</Badge>
+						</div>
+						<p class="text-xs text-ink-gray-6 leading-relaxed">
+							{{ __('Official Google Gemini API with 1M+ context window. Supports Gemini 2.5 Flash, 2.0 Flash, 1.5 Flash, and 1.5 Pro.') }}
 						</p>
 					</div>
 				</div>
@@ -613,14 +632,160 @@
 					</div>
 				</div>
 
+				<!-- GOOGLE GEMINI SETTINGS -->
+				<div v-if="form.provider === 'Gemini'" class="space-y-4">
+					<div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+						<h3 class="text-sm font-bold text-ink-gray-9 flex items-center gap-2">
+							<span class="lucide-sparkles size-4 text-sky-600"></span>
+							{{ __('Google Gemini Configuration') }}
+						</h3>
+						<div class="flex items-center gap-2">
+							<Badge v-if="testResult && testResult.provider === 'Gemini'" :theme="testResult.success ? 'green' : 'red'" variant="subtle">
+								{{ testResult.success ? __('Connected') : __('Connection Failed') }}
+							</Badge>
+							<Button
+								variant="subtle"
+								theme="blue"
+								size="sm"
+								:loading="testingConnection"
+								@click="testConnection('Gemini')"
+							>
+								<template #prefix><span class="lucide-wifi size-3.5"></span></template>
+								{{ __('Test Gemini Connection') }}
+							</Button>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<div class="md:col-span-2">
+							<div class="flex items-center justify-between mb-1">
+								<label class="block text-xs font-semibold text-ink-gray-7">{{ __('Gemini API Key') }} *</label>
+								<Badge v-if="configData.has_gemini_key" theme="green" variant="subtle" size="sm">
+									{{ __('API Key Configured') }}
+								</Badge>
+							</div>
+							<input
+								type="password"
+								v-model="form.gemini_api_key"
+								autocomplete="new-password"
+								:placeholder="configData.has_gemini_key ? '•••••••••••••••••••••••••••••••• (leave blank to keep saved key)' : 'AQ... or AIzaSy...'"
+								class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-sky-500 dark:bg-gray-800 dark:border-gray-700 font-mono"
+							/>
+							<p class="text-[11px] text-ink-gray-5 mt-1">{{ __('Stored securely using Frappe server-side password encryption. Never exposed to the browser, students, or logs.') }}</p>
+						</div>
+
+						<div>
+							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Quick Select Gemini Model') }}</label>
+							<select
+								:value="selectedGeminiPreset"
+								@change="onSelectGeminiPreset($event.target.value)"
+								class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-sky-500 dark:bg-gray-800 dark:border-gray-700"
+							>
+								<option v-for="opt in geminiModelOptions" :key="opt.id" :value="opt.id">
+									{{ opt.label }}
+								</option>
+								<option value="__custom__">{{ __('Custom Model ID (enter below)') }}</option>
+							</select>
+						</div>
+
+						<div>
+							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Gemini Model Name') }} *</label>
+							<input
+								type="text"
+								v-model="form.gemini_model"
+								placeholder="gemini-2.5-flash"
+								class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono shadow-sm focus:border-sky-500 dark:bg-gray-800 dark:border-gray-700"
+							/>
+							<p class="text-[11px] text-ink-gray-5 mt-1">{{ __('Select a preset above or enter any valid Gemini model identifier (e.g. gemini-2.5-flash, gemini-1.5-pro).') }}</p>
+						</div>
+
+						<div>
+							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Max Output Tokens') }}</label>
+							<input
+								type="number"
+								min="128"
+								max="8192"
+								v-model.number="form.gemini_max_tokens"
+								class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-sky-500 dark:bg-gray-800 dark:border-gray-700"
+							/>
+							<p class="text-[11px] text-ink-gray-5 mt-1">{{ __('Maximum output tokens per response (default 8192).') }}</p>
+						</div>
+
+						<div>
+							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Temperature') }} ({{ form.gemini_temperature }})</label>
+							<input
+								type="range"
+								min="0.0"
+								max="1.0"
+								step="0.05"
+								v-model.number="form.gemini_temperature"
+								class="w-full text-sky-600 mt-2"
+							/>
+							<div class="flex justify-between text-[10px] text-ink-gray-5 mt-0.5">
+								<span>0.0 (Deterministic)</span>
+								<span>0.7 (Balanced)</span>
+								<span>1.0 (Creative)</span>
+							</div>
+						</div>
+
+						<div>
+							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Request Timeout (seconds)') }}</label>
+							<input
+								type="number"
+								min="5"
+								max="300"
+								v-model.number="form.gemini_timeout"
+								class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-sky-500 dark:bg-gray-800 dark:border-gray-700"
+							/>
+							<p class="text-[11px] text-ink-gray-5 mt-1">{{ __('Timeout in seconds for Gemini API requests (default 60s).') }}</p>
+						</div>
+					</div>
+
+					<!-- Gemini Connection Test Result Banner with 5-Step Diagnostic -->
+					<div v-if="testResult && testResult.provider === 'Gemini'" class="rounded-lg p-3.5 text-xs border transition-all" :class="testResult.success ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'">
+						<div class="flex items-start gap-2.5">
+							<span :class="testResult.success ? 'lucide-check-circle text-emerald-600' : 'lucide-alert-circle text-rose-600'" class="size-4 shrink-0 mt-0.5"></span>
+							<div class="space-y-2 flex-1">
+								<div class="font-bold">{{ testResult.message }}</div>
+
+								<!-- 5 Diagnostic Steps Status Badges -->
+								<div v-if="testResult.steps" class="flex flex-wrap gap-2 pt-1 border-t border-current/10">
+									<div
+										v-for="(status, stepKey) in testResult.steps"
+										:key="stepKey"
+										class="px-2 py-0.5 rounded text-[11px] font-mono flex items-center gap-1.5"
+										:class="status === 'PASSED' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : status === 'FAILED' ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'"
+									>
+										<span>{{ status === 'PASSED' ? '✓' : status === 'FAILED' ? '✗' : '—' }}</span>
+										<span>{{ stepKey.replace(/^\d+_/, '').replace(/_/g, ' ') }}</span>
+									</div>
+								</div>
+
+								<div v-if="testResult.models && testResult.models.length" class="flex flex-wrap items-center gap-1.5 pt-1">
+									<span class="text-ink-gray-7 font-medium">{{ __('Detected Models:') }}</span>
+									<button
+										v-for="m in testResult.models.slice(0, 10)"
+										:key="m"
+										type="button"
+										class="px-2 py-0.5 rounded bg-white dark:bg-gray-800 border text-[11px] font-mono hover:border-sky-500"
+										@click="form.gemini_model = m"
+									>
+										{{ m }}
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
 				<!-- COMMON PARAMETERS -->
 				<div class="border-t pt-4 space-y-4">
 					<h3 class="text-xs font-bold text-ink-gray-7 uppercase tracking-wider">
-						{{ form.provider === 'Claude' ? __('Assessment & Institution Defaults') : __('Generation Parameters') }}
+						{{ form.provider === 'Claude' || form.provider === 'Gemini' ? __('Assessment & Institution Defaults') : __('Generation Parameters') }}
 					</h3>
 
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-						<div v-if="form.provider !== 'Claude'">
+						<div v-if="form.provider !== 'Claude' && form.provider !== 'Gemini'">
 							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Temperature') }} ({{ form.temperature }})</label>
 							<input
 								type="range"
@@ -637,7 +802,7 @@
 							</div>
 						</div>
 
-						<div v-if="form.provider !== 'Claude'">
+						<div v-if="form.provider !== 'Claude' && form.provider !== 'Gemini'">
 							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Max Tokens') }}</label>
 							<input
 								type="number"
@@ -646,7 +811,7 @@
 							/>
 						</div>
 
-						<div :class="form.provider === 'Claude' ? 'sm:col-span-3 md:col-span-1' : ''">
+						<div :class="form.provider === 'Claude' || form.provider === 'Gemini' ? 'sm:col-span-3 md:col-span-1' : ''">
 							<label class="block text-xs font-semibold text-ink-gray-7 mb-1">{{ __('Default Generation Mode') }}</label>
 							<select
 								v-model="form.default_mode"
@@ -742,10 +907,16 @@ const testingConnection = ref(false)
 const testResult = ref(null)
 const configData = ref({})
 const lastValidatedClaudeSig = ref('')
+const lastValidatedGeminiSig = ref('')
 
 function getClaudeSignature() {
 	const keyMarker = form.claude_api_key ? `new:${form.claude_api_key}` : configData.value?.has_claude_key ? 'saved' : 'none'
 	return `${(form.claude_base_url || '').trim()}|${(form.claude_model || '').trim()}|${keyMarker}`
+}
+
+function getGeminiSignature() {
+	const keyMarker = form.gemini_api_key ? `new:${form.gemini_api_key}` : configData.value?.has_gemini_key ? 'saved' : 'none'
+	return `${(form.gemini_model || '').trim()}|${keyMarker}`
 }
 
 const defaultClaudeModels = [
@@ -760,6 +931,19 @@ const claudeModelOptions = computed(() => {
 	return configData.value?.claude_model_options?.length
 		? configData.value.claude_model_options
 		: defaultClaudeModels
+})
+
+const defaultGeminiModels = [
+	{ id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Recommended - Fastest & High Quality)' },
+	{ id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Next-Gen Multimodal)' },
+	{ id: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Fast & Lightweight - 1M Context)' },
+	{ id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Deep Reasoning & Analysis - 2M Context)' },
+]
+
+const geminiModelOptions = computed(() => {
+	return configData.value?.gemini_model_options?.length
+		? configData.value.gemini_model_options
+		: defaultGeminiModels
 })
 
 const form = reactive({
@@ -786,6 +970,11 @@ const form = reactive({
 	claude_model: 'claude-sonnet-4-6',
 	claude_max_tokens: 4096,
 	claude_temperature: 0.7,
+	gemini_api_key: '',
+	gemini_model: 'gemini-2.5-flash',
+	gemini_max_tokens: 8192,
+	gemini_temperature: 0.7,
+	gemini_timeout: 60.0,
 	temperature: 0.7,
 	max_tokens: 4000,
 	school_name: 'Izensphere International School',
@@ -807,15 +996,28 @@ function onSelectClaudePreset(val) {
 	}
 }
 
+const selectedGeminiPreset = computed(() => {
+	const found = geminiModelOptions.value.find((opt) => opt.id === form.gemini_model)
+	return found ? found.id : '__custom__'
+})
+
+function onSelectGeminiPreset(val) {
+	if (val && val !== '__custom__') {
+		form.gemini_model = val
+	}
+}
+
 const activeProviderBadgeTheme = computed(() => {
 	if (form.provider === 'Ollama') return 'green'
 	if (form.provider === 'Claude') return 'orange'
-	return 'blue'
+	if (form.provider === 'Gemini') return 'blue'
+	return 'violet'
 })
 
 const activeProviderBadgeLabel = computed(() => {
 	if (form.provider === 'Ollama') return __('Ollama – Free Local AI Active')
 	if (form.provider === 'Claude') return __('Claude – Anthropic Cloud Active')
+	if (form.provider === 'Gemini') return __('Google Gemini – Cloud AI Active')
 	return __('OpenAI – Cloud AI Active')
 })
 
@@ -868,6 +1070,10 @@ async function loadConfig() {
 			form.claude_model = res.claude_model || 'claude-sonnet-4-6'
 			form.claude_max_tokens = res.claude_max_tokens ?? 4096
 			form.claude_temperature = res.claude_temperature ?? 0.7
+			form.gemini_model = res.gemini_model || 'gemini-2.5-flash'
+			form.gemini_max_tokens = res.gemini_max_tokens ?? 8192
+			form.gemini_temperature = res.gemini_temperature ?? 0.7
+			form.gemini_timeout = res.gemini_timeout ?? 60.0
 			form.temperature = res.temperature ?? 0.7
 			form.max_tokens = res.max_tokens ?? 4000
 			form.school_name = res.school_name || 'Izensphere International School'
@@ -901,6 +1107,9 @@ async function testConnection(targetProvider) {
 			baseUrl = form.claude_base_url
 			model = form.claude_model
 			apiKey = form.claude_api_key || undefined
+		} else if (targetProvider === 'Gemini') {
+			model = form.gemini_model
+			apiKey = form.gemini_api_key || undefined
 		}
 
 		const res = await call('lms.lms.ai.ai_assessment_api.api_test_ai_connection', {
@@ -913,11 +1122,15 @@ async function testConnection(targetProvider) {
 		if (res?.success) {
 			if (targetProvider === 'Claude') {
 				lastValidatedClaudeSig.value = getClaudeSignature()
+			} else if (targetProvider === 'Gemini') {
+				lastValidatedGeminiSig.value = getGeminiSignature()
 			}
 			toast.success(res.message)
 		} else {
 			if (targetProvider === 'Claude') {
 				lastValidatedClaudeSig.value = ''
+			} else if (targetProvider === 'Gemini') {
+				lastValidatedGeminiSig.value = ''
 			}
 			toast.error(res?.message || __('Connection failed.'))
 		}
@@ -930,6 +1143,8 @@ async function testConnection(targetProvider) {
 		}
 		if (targetProvider === 'Claude') {
 			lastValidatedClaudeSig.value = ''
+		} else if (targetProvider === 'Gemini') {
+			lastValidatedGeminiSig.value = ''
 		}
 		toast.error(testResult.value.message)
 		return testResult.value
@@ -970,6 +1185,34 @@ async function saveSettings() {
 			}
 		}
 
+		if (form.provider === 'Gemini') {
+			if (!form.gemini_api_key && !configData.value?.has_gemini_key) {
+				const msg = __('Google Gemini API Key is required before activating Gemini AI.')
+				testResult.value = { success: false, provider: 'Gemini', message: msg }
+				toast.error(msg)
+				return
+			}
+			const sig = getGeminiSignature()
+			const alreadyValidated =
+				lastValidatedGeminiSig.value === sig &&
+				testResult.value?.provider === 'Gemini' &&
+				testResult.value?.success
+			if (!alreadyValidated) {
+				const check = await call('lms.lms.ai.ai_assessment_api.api_test_ai_connection', {
+					provider: 'Gemini',
+					model: form.gemini_model,
+					api_key: form.gemini_api_key || undefined,
+				})
+				testResult.value = check
+				if (!check?.success) {
+					lastValidatedGeminiSig.value = ''
+					toast.error(check?.message || __('Gemini API credential validation failed.'))
+					return
+				}
+				lastValidatedGeminiSig.value = sig
+			}
+		}
+
 		const payload = {
 			enable_ai_assessment: form.enable_ai_assessment,
 			provider: form.provider,
@@ -992,6 +1235,10 @@ async function saveSettings() {
 			claude_model: form.claude_model,
 			claude_max_tokens: form.claude_max_tokens,
 			claude_temperature: form.claude_temperature,
+			gemini_model: form.gemini_model,
+			gemini_max_tokens: form.gemini_max_tokens,
+			gemini_temperature: form.gemini_temperature,
+			gemini_timeout: form.gemini_timeout,
 			temperature: form.temperature,
 			max_tokens: form.max_tokens,
 			school_name: form.school_name,
@@ -1007,6 +1254,9 @@ async function saveSettings() {
 		if (form.claude_api_key) {
 			payload.claude_api_key = form.claude_api_key
 		}
+		if (form.gemini_api_key) {
+			payload.gemini_api_key = form.gemini_api_key
+		}
 
 		await call('lms.lms.ai.ai_assessment_api.api_save_ai_settings', {
 			settings: JSON.stringify(payload),
@@ -1015,7 +1265,9 @@ async function saveSettings() {
 		await loadConfig()
 		form.openai_api_key = '' // Clear password inputs after saving
 		form.claude_api_key = ''
+		form.gemini_api_key = ''
 		lastValidatedClaudeSig.value = ''
+		lastValidatedGeminiSig.value = ''
 	} catch (e) {
 		toast.error(e.message || __('Failed to save AI settings.'))
 	} finally {
