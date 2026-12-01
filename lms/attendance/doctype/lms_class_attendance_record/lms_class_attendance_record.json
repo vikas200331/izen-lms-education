@@ -1,0 +1,108 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:38:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "student",
+  "student_name",
+  "user",
+  "attendance_status",
+  "attendance_method",
+  "join_time",
+  "leave_time",
+  "total_attended_minutes",
+  "attendance_percentage",
+  "remarks",
+  "verified_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Student",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "student.full_name",
+   "fieldname": "student_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Student Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "default": "Present",
+   "fieldname": "attendance_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Attendance Status",
+   "options": "Present\nAbsent\nLate\nExcused\nPartial",
+   "reqd": 1
+  },
+  {
+   "default": "Manual",
+   "fieldname": "attendance_method",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Attendance Method",
+   "options": "Manual\nQR\nZoom Sync\nGoogle Meet Review"
+  },
+  {
+   "fieldname": "join_time",
+   "fieldtype": "Datetime",
+   "label": "Join Time"
+  },
+  {
+   "fieldname": "leave_time",
+   "fieldtype": "Datetime",
+   "label": "Leave Time"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_attended_minutes",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Total Attended Minutes"
+  },
+  {
+   "default": "0",
+   "fieldname": "attendance_percentage",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Attendance Percentage"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "verified_by",
+   "fieldtype": "Link",
+   "label": "Verified By",
+   "options": "User"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 10:38:00.000000",
+ "modified_by": "Administrator",
+ "module": "Attendance",
+ "name": "LMS Class Attendance Record",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

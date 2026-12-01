@@ -1,0 +1,229 @@
+{
+ "actions": [],
+ "autoname": "format:CA-{YYYY}-{MM}-{DD}-{#####}",
+ "creation": "2026-12-01 10:38:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "course",
+  "batch",
+  "live_class_reference",
+  "class_session_id",
+  "session_date",
+  "start_time",
+  "end_time",
+  "teacher",
+  "column_break_summary",
+  "attendance_method",
+  "status",
+  "sync_source",
+  "last_synced_at",
+  "total_enrolled_students",
+  "present_count",
+  "absent_count",
+  "late_count",
+  "excused_count",
+  "section_break_records",
+  "records"
+ ],
+ "fields": [
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Course",
+   "options": "LMS Course",
+   "search_index": 1
+  },
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Batch",
+   "options": "LMS Batch",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "live_class_reference",
+   "fieldtype": "Link",
+   "label": "Live Class Reference",
+   "options": "LMS Live Class",
+   "search_index": 1
+  },
+  {
+   "fieldname": "class_session_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Class Session ID"
+  },
+  {
+   "fieldname": "session_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Session Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "label": "Start Time"
+  },
+  {
+   "fieldname": "end_time",
+   "fieldtype": "Time",
+   "label": "End Time"
+  },
+  {
+   "fieldname": "teacher",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Teacher",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_summary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Manual",
+   "fieldname": "attendance_method",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Attendance Method",
+   "options": "Manual\nQR\nLive Class Sync"
+  },
+  {
+   "default": "Submitted",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Draft\nSubmitted\nPending Review\nVerified\nCancelled"
+  },
+  {
+   "fieldname": "sync_source",
+   "fieldtype": "Data",
+   "label": "Sync Source",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_synced_at",
+   "fieldtype": "Datetime",
+   "label": "Last Synced At",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_enrolled_students",
+   "fieldtype": "Int",
+   "label": "Total Enrolled Students",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "present_count",
+   "fieldtype": "Int",
+   "label": "Present Count",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "absent_count",
+   "fieldtype": "Int",
+   "label": "Absent Count",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "late_count",
+   "fieldtype": "Int",
+   "label": "Late Count",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "excused_count",
+   "fieldtype": "Int",
+   "label": "Excused Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_records",
+   "fieldtype": "Section Break",
+   "label": "Class Attendance Records"
+  },
+  {
+   "fieldname": "records",
+   "fieldtype": "Table",
+   "label": "Records",
+   "options": "LMS Class Attendance Record"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-01 10:38:00.000000",
+ "modified_by": "Administrator",
+ "module": "Attendance",
+ "name": "LMS Class Attendance",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Moderator",
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Principal"
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Instructor",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Batch Evaluator",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "LMS Student"
+  }
+ ],
+ "sort_field": "session_date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

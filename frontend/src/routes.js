@@ -16,6 +16,11 @@ export const routes = [
 		component: () => import('@/pages/Dashboard/PrincipalDashboard.vue'),
 	},
 	{
+		path: '/attendance',
+		name: 'Attendance',
+		component: () => import('@/pages/Attendance/AttendanceHub.vue'),
+	},
+	{
 		path: '/courses',
 		name: 'Courses',
 		component: () => import('@/pages/Courses/Courses.vue'),

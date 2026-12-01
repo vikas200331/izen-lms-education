@@ -1,0 +1,260 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:38:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enable_daily_attendance",
+  "enable_course_attendance",
+  "enable_qr_attendance",
+  "enable_live_class_attendance",
+  "column_break_thresholds",
+  "minimum_attendance_percentage",
+  "minimum_live_class_attendance_percentage",
+  "qr_token_validity",
+  "qr_attendance_window",
+  "section_break_policies",
+  "allow_teacher_corrections",
+  "require_supervisor_approval",
+  "allow_student_correction_requests",
+  "time_zone",
+  "column_break_calc",
+  "count_late_as_present",
+  "late_weight_percentage",
+  "count_excused_as_present",
+  "count_partial_as_present",
+  "exclude_cancelled_classes",
+  "attendance_calculation_rules",
+  "section_break_notifications",
+  "send_email_notifications",
+  "send_in_app_notifications",
+  "notify_on_attendance_marked",
+  "notify_on_absent",
+  "column_break_notif",
+  "notify_on_low_attendance",
+  "notify_on_correction_request",
+  "notify_on_correction_decision",
+  "notify_on_unmarked_session"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enable_daily_attendance",
+   "fieldtype": "Check",
+   "label": "Enable Daily Attendance"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_course_attendance",
+   "fieldtype": "Check",
+   "label": "Enable Course Attendance"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_qr_attendance",
+   "fieldtype": "Check",
+   "label": "Enable QR Attendance"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_live_class_attendance",
+   "fieldtype": "Check",
+   "label": "Enable Live Class Attendance"
+  },
+  {
+   "fieldname": "column_break_thresholds",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "75",
+   "fieldname": "minimum_attendance_percentage",
+   "fieldtype": "Float",
+   "label": "Minimum Attendance Percentage"
+  },
+  {
+   "default": "60",
+   "fieldname": "minimum_live_class_attendance_percentage",
+   "fieldtype": "Float",
+   "label": "Minimum Live Class Attendance Percentage"
+  },
+  {
+   "default": "120",
+   "description": "Validity in seconds",
+   "fieldname": "qr_token_validity",
+   "fieldtype": "Int",
+   "label": "QR Token Validity"
+  },
+  {
+   "default": "15",
+   "description": "Window in minutes before and after session start",
+   "fieldname": "qr_attendance_window",
+   "fieldtype": "Int",
+   "label": "QR Attendance Window"
+  },
+  {
+   "fieldname": "section_break_policies",
+   "fieldtype": "Section Break",
+   "label": "Policies & Calculation Rules"
+  },
+  {
+   "default": "1",
+   "fieldname": "allow_teacher_corrections",
+   "fieldtype": "Check",
+   "label": "Allow Teacher Corrections"
+  },
+  {
+   "default": "1",
+   "fieldname": "require_supervisor_approval",
+   "fieldtype": "Check",
+   "label": "Require Supervisor Approval"
+  },
+  {
+   "default": "1",
+   "fieldname": "allow_student_correction_requests",
+   "fieldtype": "Check",
+   "label": "Allow Student Correction Requests"
+  },
+  {
+   "default": "Asia/Kolkata",
+   "fieldname": "time_zone",
+   "fieldtype": "Data",
+   "label": "Time Zone"
+  },
+  {
+   "fieldname": "column_break_calc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "count_late_as_present",
+   "fieldtype": "Check",
+   "label": "Count Late as Present"
+  },
+  {
+   "default": "100",
+   "fieldname": "late_weight_percentage",
+   "fieldtype": "Float",
+   "label": "Late Weight Percentage"
+  },
+  {
+   "default": "1",
+   "fieldname": "count_excused_as_present",
+   "fieldtype": "Check",
+   "label": "Count Excused as Present"
+  },
+  {
+   "default": "0",
+   "fieldname": "count_partial_as_present",
+   "fieldtype": "Check",
+   "label": "Count Partial as Present"
+  },
+  {
+   "default": "1",
+   "fieldname": "exclude_cancelled_classes",
+   "fieldtype": "Check",
+   "label": "Exclude Cancelled Classes"
+  },
+  {
+   "fieldname": "attendance_calculation_rules",
+   "fieldtype": "Small Text",
+   "label": "Attendance Calculation Rules"
+  },
+  {
+   "fieldname": "section_break_notifications",
+   "fieldtype": "Section Break",
+   "label": "Notification Settings"
+  },
+  {
+   "default": "1",
+   "fieldname": "send_email_notifications",
+   "fieldtype": "Check",
+   "label": "Send Email Notifications"
+  },
+  {
+   "default": "1",
+   "fieldname": "send_in_app_notifications",
+   "fieldtype": "Check",
+   "label": "Send In-App Notifications"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_on_attendance_marked",
+   "fieldtype": "Check",
+   "label": "Notify on Attendance Marked"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_on_absent",
+   "fieldtype": "Check",
+   "label": "Notify on Absent"
+  },
+  {
+   "fieldname": "column_break_notif",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_on_low_attendance",
+   "fieldtype": "Check",
+   "label": "Notify on Low Attendance"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_on_correction_request",
+   "fieldtype": "Check",
+   "label": "Notify on Correction Request"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_on_correction_decision",
+   "fieldtype": "Check",
+   "label": "Notify on Correction Decision"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_on_unmarked_session",
+   "fieldtype": "Check",
+   "label": "Notify on Unmarked Session"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-01 10:38:00.000000",
+ "modified_by": "Administrator",
+ "module": "Attendance",
+ "name": "LMS Attendance Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Moderator",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Principal"
+  },
+  {
+   "read": 1,
+   "role": "Instructor"
+  },
+  {
+   "read": 1,
+   "role": "Batch Evaluator"
+  },
+  {
+   "read": 1,
+   "role": "LMS Student"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

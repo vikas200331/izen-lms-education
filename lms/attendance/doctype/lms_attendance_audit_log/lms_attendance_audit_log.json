@@ -1,0 +1,135 @@
+{
+ "actions": [],
+ "autoname": "format:AAL-{YYYY}-{#####}",
+ "creation": "2026-12-01 10:38:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "attendance_doctype",
+  "attendance_reference",
+  "student",
+  "previous_status",
+  "new_status",
+  "column_break_audit",
+  "changed_by",
+  "change_timestamp",
+  "approval_reference",
+  "attendance_source",
+  "reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "attendance_doctype",
+   "fieldtype": "Link",
+   "label": "Attendance DocType",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "attendance_reference",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Attendance Reference",
+   "options": "attendance_doctype",
+   "reqd": 1
+  },
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Student",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "previous_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Previous Status"
+  },
+  {
+   "fieldname": "new_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "New Status",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_audit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "changed_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Changed By",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "change_timestamp",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Change Timestamp",
+   "reqd": 1
+  },
+  {
+   "fieldname": "approval_reference",
+   "fieldtype": "Link",
+   "label": "Approval Reference",
+   "options": "LMS Attendance Correction Request"
+  },
+  {
+   "fieldname": "attendance_source",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Attendance Source"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Text",
+   "label": "Reason"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-01 10:38:00.000000",
+ "modified_by": "Administrator",
+ "module": "Attendance",
+ "name": "LMS Attendance Audit Log",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Moderator"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Principal"
+  },
+  {
+   "read": 1,
+   "role": "Instructor"
+  },
+  {
+   "read": 1,
+   "role": "Batch Evaluator"
+  }
+ ],
+ "sort_field": "change_timestamp",
+ "sort_order": "DESC",
+ "states": []
+}

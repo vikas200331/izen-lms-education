@@ -588,6 +588,15 @@ const getSidebarItems = (forMobile = false) => {
 					},
 				},
 				{
+					label: 'Attendance',
+					icon: 'ClipboardCheck',
+					to: 'Attendance',
+					activeFor: ['Attendance'],
+					condition: () => {
+						return userResource?.data
+					},
+				},
+				{
 					label: 'Jobs',
 					icon: 'Briefcase',
 					to: 'Jobs',

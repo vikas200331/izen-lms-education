@@ -112,7 +112,16 @@ has_permission = {
 	"Course Lesson": "lms.lms.doctype.course_lesson.course_lesson.has_permission",
 	"AI Question Paper": "lms.lms.doctype.ai_question_paper.ai_question_paper.has_permission",
 	"LMS Support Ticket": "lms.lms.doctype.lms_support_ticket.lms_support_ticket.has_permission",
+	"LMS Daily Attendance": "lms.attendance.permissions.daily_attendance_has_permission",
+	"LMS Class Attendance": "lms.attendance.permissions.class_attendance_has_permission",
+	"LMS Attendance Correction Request": "lms.attendance.permissions.correction_request_has_permission",
 	"File": "lms.lms.permissions.file_has_permission",
+}
+
+permission_query_conditions = {
+	"LMS Daily Attendance": "lms.attendance.permissions.daily_attendance_query_conditions",
+	"LMS Class Attendance": "lms.attendance.permissions.class_attendance_query_conditions",
+	"LMS Attendance Correction Request": "lms.attendance.permissions.correction_request_query_conditions",
 }
 
 # DocType Class
@@ -155,6 +164,7 @@ scheduler_events = {
 		"lms.lms.doctype.lms_course.lms_course.update_course_statistics",
 		"lms.lms.doctype.lms_certificate_request.lms_certificate_request.mark_eval_as_completed",
 		"lms.lms.doctype.lms_live_class.lms_live_class.update_attendance",
+		"lms.attendance.live_class_sync.sync_all_pending_live_classes",
 	],
 	"daily": [
 		"lms.job.doctype.job_opportunity.job_opportunity.update_job_openings",
@@ -163,6 +173,7 @@ scheduler_events = {
 		"lms.lms.doctype.lms_live_class.lms_live_class.send_live_class_reminder",
 		"lms.lms.doctype.lms_course.lms_course.send_notification_for_published_courses",
 		"lms.lms.doctype.course_lesson.course_lesson.rename_settled_untitled_lessons",
+		"lms.attendance.notifications.send_unmarked_session_reminders",
 	],
 }
 
