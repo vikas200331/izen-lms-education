@@ -1,4 +1,5 @@
 import frappeUIPreset from 'frappe-ui/tailwind'
+import colors from 'tailwindcss/colors'
 import { safeAreaPlugin } from './tailwind/safeArea.js'
 
 export default {
@@ -13,6 +14,14 @@ export default {
 	],
 	theme: {
 		extend: {
+			colors: {
+				slate: colors.slate,
+				emerald: colors.emerald,
+				indigo: colors.indigo,
+				violet: colors.violet,
+				purple: colors.purple,
+				cyan: colors.cyan,
+			},
 			strokeWidth: {
 				1.5: '1.5',
 			},

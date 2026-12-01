@@ -4,25 +4,24 @@
 	<div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto w-full">
 		<!-- Executive Header & KPI Metric Summary Cards -->
 		<div class="space-y-5">
-			<div class="rounded-2xl bg-gradient-to-r from-[#0B1528] via-[#131F3D] to-[#0B1528] text-white p-5 sm:p-6 border border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
-				<div class="absolute inset-0 opacity-[0.04]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
-				<div class="relative z-10 space-y-1.5">
-					<div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-[11px] font-semibold uppercase tracking-wider">
-						<span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
-						{{ __('Academic Governance') }}
+			<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+				<div class="flex items-start sm:items-center gap-4">
+					<div class="w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-950/50 border border-violet-200/80 dark:border-violet-800/60 flex items-center justify-center shrink-0 text-violet-600 dark:text-violet-400">
+						<span class="lucide-shield-check size-6" />
 					</div>
-					<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
-						<span class="lucide-shield-check size-6 text-violet-400"></span>
-						{{ __('Principal Approval Center') }}
-					</h1>
-					<p class="text-xs sm:text-sm text-slate-300 max-w-3xl">
-						{{ __('Centralized approval hub. Review, validate, approve, or request changes for all submitted question papers, quizzes, assessments, courses, batches, lessons, and chapters.') }}
-					</p>
+					<div class="space-y-1">
+						<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+							{{ __('Principal Approval Center') }}
+						</h1>
+						<p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-3xl">
+							{{ __('Centralized approval hub. Review, validate, approve, or request changes for all submitted question papers, quizzes, assessments, courses, batches, lessons, and chapters.') }}
+						</p>
+					</div>
 				</div>
-				<div class="relative z-10 shrink-0 flex items-center gap-3">
-					<div class="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-center backdrop-blur-sm">
-						<div class="text-2xl font-extrabold text-amber-300 leading-none">{{ totalCount }}</div>
-						<div class="text-[11px] text-slate-300 mt-1">{{ __('Pending Reviews') }}</div>
+				<div class="shrink-0 flex items-center gap-3">
+					<div class="rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/60 px-4 py-2.5 text-center">
+						<div class="text-2xl font-extrabold text-violet-700 dark:text-violet-300 leading-none">{{ totalCount }}</div>
+						<div class="text-[11px] font-medium text-violet-600 dark:text-violet-400 mt-1">{{ __('Pending Reviews') }}</div>
 					</div>
 				</div>
 			</div>
