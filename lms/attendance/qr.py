@@ -6,6 +6,7 @@ import hashlib
 import io
 import secrets
 from datetime import timedelta
+from urllib.parse import parse_qs, urlparse
 
 import frappe
 import pyqrcode
@@ -66,8 +67,18 @@ def get_qr_eligible_sessions(session_type: str = "Class Attendance"):
 	]
 
 
+def _extract_raw_token(token_or_url: str) -> str:
+	val = token_or_url.strip()
+	if "qr_token=" in val:
+		parsed = urlparse(val)
+		qs = parse_qs(parsed.query)
+		if qs.get("qr_token"):
+			return qs["qr_token"][0].strip()
+	return val
+
+
 def _hash_token(raw_token: str) -> str:
-	return hashlib.sha256(raw_token.strip().upper().encode("utf-8")).hexdigest()
+	return hashlib.sha256(_extract_raw_token(raw_token).upper().encode("utf-8")).hexdigest()
 
 
 _QR_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -146,10 +157,12 @@ def generate_qr_token(session_type: str, attendance_session: str):
 	)
 	token_doc.insert(ignore_permissions=True)
 
-	qr_svg = _build_qr_svg_data_uri(raw_token)
+	qr_url = frappe.utils.get_url(f"/lms/attendance?qr_token={raw_token}")
+	qr_svg = _build_qr_svg_data_uri(qr_url)
 	return {
 		"token_name": token_doc.name,
 		"raw_token": raw_token,
+		"qr_url": qr_url,
 		"qr_svg": qr_svg,
 		"expires_at": str(expires_at),
 		"validity_seconds": validity_seconds,

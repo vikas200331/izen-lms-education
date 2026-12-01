@@ -93,6 +93,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { createResource, LoadingIndicator } from 'frappe-ui'
 import PageHeader from '@/components/Layouts/PageHeader.vue'
 import AttendanceOverview from './components/AttendanceOverview.vue'
@@ -103,7 +104,8 @@ import CorrectionRequestsView from './components/CorrectionRequestsView.vue'
 import AttendanceReportsView from './components/AttendanceReportsView.vue'
 import AttendanceSettingsView from './components/AttendanceSettingsView.vue'
 
-const activeTab = ref('overview')
+const route = useRoute()
+const activeTab = ref(route.query?.qr_token ? 'qr' : 'overview')
 
 const breadcrumbs = computed(() => [
 	{

@@ -206,10 +206,14 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { Badge, Button, createResource, Dialog, FormControl, toast } from 'frappe-ui'
 
 defineProps({ context: { type: Object, required: true } })
+
+const route = useRoute()
+const router = useRouter()
 
 const sessionType = ref('Class Attendance')
 const attendanceSession = ref('')
@@ -356,15 +360,42 @@ const scanRes = createResource({
 	},
 })
 
+const extractToken = (value) => {
+	const raw = (value || '').trim()
+	if (!raw) return ''
+	if (raw.includes('qr_token=')) {
+		try {
+			const url = new URL(raw, window.location.origin)
+			return (url.searchParams.get('qr_token') || raw).trim()
+		} catch {
+			return raw
+		}
+	}
+	return raw
+}
+
 const submitScan = () => {
-	if (!scanToken.value.trim()) {
+	const clean = extractToken(scanToken.value)
+	if (!clean) {
 		toast.error(__('Please enter a QR token.'))
 		return
 	}
+	scanToken.value = clean
 	scanResult.value = null
 	scanError.value = ''
-	scanRes.submit({ token: scanToken.value.trim() })
+	scanRes.submit({ token: clean })
 }
+
+onMounted(() => {
+	const urlToken = route.query?.qr_token
+	if (typeof urlToken === 'string' && urlToken.trim()) {
+		scanToken.value = urlToken.trim()
+		submitScan()
+		const nextQuery = { ...route.query }
+		delete nextQuery.qr_token
+		router.replace({ query: nextQuery })
+	}
+})
 
 const stopCamera = () => {
 	if (scanLoopId) cancelAnimationFrame(scanLoopId)
@@ -394,7 +425,7 @@ const startCamera = async () => {
 				try {
 					const codes = await detector.detect(videoEl.value)
 					if (codes.length && codes[0].rawValue) {
-						scanToken.value = codes[0].rawValue
+						scanToken.value = extractToken(codes[0].rawValue)
 						submitScan()
 						return
 					}
