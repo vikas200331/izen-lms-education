@@ -2,12 +2,20 @@
 	<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-5">
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<div>
-				<h2 class="text-base font-semibold text-slate-900 dark:text-white">{{ __('Course & Live Class Attendance') }}</h2>
-				<p class="text-xs text-slate-500">{{ __('Select a batch and live class session (each recurring occurrence is tracked separately), or sync Zoom/Meet attendance.') }}</p>
+				<h2 class="text-base font-semibold text-slate-900 dark:text-white">
+					{{ mode === 'course' ? __('Course Attendance') : __('Batch & Live Class Attendance') }}
+				</h2>
+				<p class="text-xs text-slate-500">
+					{{
+						mode === 'course'
+							? __('Select a Course and Session Date to mark attendance for course-enrolled students.')
+							: __('Select a Batch and Live Class session (each recurring occurrence is tracked separately), or sync Zoom/Meet attendance.')
+					}}
+				</p>
 			</div>
 			<div class="flex items-center gap-2">
 				<Button
-					v-if="selectedLiveClass"
+					v-if="mode === 'batch' && selectedLiveClass"
 					size="sm"
 					variant="outline"
 					:loading="syncRes.loading"
@@ -27,8 +35,11 @@
 			</div>
 		</div>
 
-		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+		<div v-if="mode === 'course'" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 			<FormControl v-model="selectedCourse" type="select" :options="courseOptions" :label="__('Course')" />
+			<FormControl v-model="sessionDate" type="date" :label="__('Session Date')" />
+		</div>
+		<div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 			<FormControl v-model="selectedBatch" type="select" :options="batchOptions" :label="__('Batch')" />
 			<FormControl v-model="selectedLiveClass" type="select" :options="liveClassOptions" :label="__('Live Class Session')" />
 		</div>
@@ -84,34 +95,40 @@
 import { computed, ref, watch } from 'vue'
 import { Badge, Button, createResource, FormControl, toast } from 'frappe-ui'
 
-defineProps({ context: { type: Object, required: true } })
+const props = defineProps({
+	context: { type: Object, required: true },
+	mode: { type: String, default: 'batch' },
+})
 
 const selectedCourse = ref('')
 const selectedBatch = ref('')
 const selectedLiveClass = ref('')
+const sessionDate = ref(new Date().toISOString().slice(0, 10))
 const students = ref([])
 
 const filterOpts = createResource({
 	url: 'lms.attendance.api.get_attendance_filter_options',
 	auto: true,
 	onSuccess(data) {
-		if (!selectedBatch.value && data?.batches?.length) {
+		if (props.mode === 'course' && !selectedCourse.value && data?.courses?.length) {
+			selectedCourse.value = data.courses[0].name
+		}
+		if (props.mode === 'batch' && !selectedBatch.value && data?.batches?.length) {
 			selectedBatch.value = data.batches[0].name
 		}
 	},
 })
 
-const courseOptions = computed(() => [
-	{ label: __('All Courses'), value: '' },
-	...(filterOpts.data?.courses || []).map((c) => ({ label: c.title || c.name, value: c.name })),
-])
+const courseOptions = computed(() =>
+	(filterOpts.data?.courses || []).map((c) => ({ label: c.title || c.name, value: c.name }))
+)
 const batchOptions = computed(() =>
 	(filterOpts.data?.batches || []).map((b) => ({ label: b.title || b.name, value: b.name }))
 )
 
 const sessionsRes = createResource({
 	url: 'lms.attendance.api.get_class_attendance_sessions',
-	makeParams: () => ({ batch: selectedBatch.value, course: selectedCourse.value }),
+	makeParams: () => ({ batch: selectedBatch.value }),
 })
 
 const liveClassOptions = computed(() => [
@@ -124,25 +141,32 @@ const liveClassOptions = computed(() => [
 
 const sheetRes = createResource({
 	url: 'lms.attendance.api.get_class_attendance_sheet',
-	makeParams: () => ({
-		batch: selectedBatch.value,
-		course: selectedCourse.value,
-		live_class: selectedLiveClass.value || undefined,
-	}),
+	makeParams: () =>
+		props.mode === 'course'
+			? {
+					course: selectedCourse.value,
+					session_date: sessionDate.value,
+				}
+			: {
+					batch: selectedBatch.value,
+					live_class: selectedLiveClass.value || undefined,
+				},
 	onSuccess(data) {
 		students.value = (data?.students || []).map((s) => ({ ...s }))
 	},
 })
 
-watch([selectedBatch, selectedCourse], () => {
-	if (selectedBatch.value) {
+watch([() => props.mode, selectedBatch, selectedCourse, sessionDate], () => {
+	if (props.mode === 'course' && selectedCourse.value) {
+		sheetRes.fetch()
+	} else if (props.mode === 'batch' && selectedBatch.value) {
 		sessionsRes.fetch()
 		sheetRes.fetch()
 	}
 })
 
 watch(selectedLiveClass, () => {
-	if (selectedBatch.value) {
+	if (props.mode === 'batch' && selectedBatch.value) {
 		sheetRes.fetch()
 	}
 })
@@ -150,7 +174,7 @@ watch(selectedLiveClass, () => {
 const saveRes = createResource({
 	url: 'lms.attendance.api.save_class_attendance',
 	onSuccess() {
-		toast.success(__('Class attendance saved.'))
+		toast.success(__('Attendance saved.'))
 		sheetRes.fetch()
 	},
 	onError(err) {
@@ -160,11 +184,14 @@ const saveRes = createResource({
 
 const saveAttendance = () => {
 	saveRes.submit({
-		batch: selectedBatch.value,
-		course: selectedCourse.value || undefined,
-		live_class_reference: selectedLiveClass.value || undefined,
+		batch: props.mode === 'batch' ? selectedBatch.value : undefined,
+		course: props.mode === 'course' ? selectedCourse.value : undefined,
+		live_class_reference: props.mode === 'batch' ? selectedLiveClass.value || undefined : undefined,
 		class_attendance: sheetRes.data?.existing_name || undefined,
-		session_date: sheetRes.data?.session_date || new Date().toISOString().slice(0, 10),
+		session_date:
+			props.mode === 'course'
+				? sessionDate.value
+				: sheetRes.data?.session_date || new Date().toISOString().slice(0, 10),
 		records: JSON.stringify(students.value),
 	})
 }

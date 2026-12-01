@@ -8,6 +8,8 @@ from frappe.model.document import Document
 
 class LMSClassAttendance(Document):
 	def validate(self):
+		if not self.batch and not self.course:
+			frappe.throw(_("Either Batch or Course is required for Class Attendance."))
 		self._validate_unique_live_class()
 		self._validate_records()
 		self._compute_summary()

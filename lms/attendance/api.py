@@ -314,16 +314,24 @@ def get_class_attendance_sheet(
 		if existing_name:
 			existing_doc = frappe.get_doc("LMS Class Attendance", existing_name)
 
-	if not batch:
-		frappe.throw(_("Batch is required."))
+	if not batch and not course:
+		frappe.throw(_("Either Batch or Course is required."))
 	require_teacher_or_admin(batch=batch, course=course)
 
-	enrolled = frappe.get_all(
-		"LMS Batch Enrollment",
-		filters={"batch": batch},
-		fields=["member", "member_name"],
-		order_by="member_name asc",
-	)
+	if batch:
+		enrolled = frappe.get_all(
+			"LMS Batch Enrollment",
+			filters={"batch": batch},
+			fields=["member", "member_name"],
+			order_by="member_name asc",
+		)
+	else:
+		enrolled = frappe.get_all(
+			"LMS Enrollment",
+			filters={"course": course},
+			fields=["member", "member_name"],
+			order_by="member_name asc",
+		)
 	existing_map = {r.student: r for r in (existing_doc.records or [])} if existing_doc else {}
 
 	rows = []
@@ -355,8 +363,8 @@ def get_class_attendance_sheet(
 @frappe.whitelist()
 def save_class_attendance(
 	records: str | list,
-	batch: str,
 	session_date: str,
+	batch: str | None = None,
 	class_attendance: str | None = None,
 	live_class_reference: str | None = None,
 	course: str | None = None,
@@ -365,15 +373,22 @@ def save_class_attendance(
 	status: str = "Submitted",
 ):
 	user = require_authenticated()
+	if not batch and not course:
+		frappe.throw(_("Either Batch or Course is required."))
 	require_teacher_or_admin(batch=batch, course=course, user=user)
 	settings = _get_settings_dict()
 	if not settings.enable_course_attendance:
 		frappe.throw(_("Course Attendance is disabled in Attendance Settings."))
 
 	parsed_records = _parse_json(records) or []
-	enrolled_set = set(
-		frappe.get_all("LMS Batch Enrollment", filters={"batch": batch}, pluck="member")
-	)
+	if batch:
+		enrolled_set = set(
+			frappe.get_all("LMS Batch Enrollment", filters={"batch": batch}, pluck="member")
+		)
+	else:
+		enrolled_set = set(
+			frappe.get_all("LMS Enrollment", filters={"course": course}, pluck="member")
+		)
 
 	existing_name = class_attendance or (
 		frappe.db.get_value("LMS Class Attendance", {"live_class_reference": live_class_reference}, "name")
@@ -390,7 +405,7 @@ def save_class_attendance(
 		doc.batch = batch
 		doc.course = course
 		doc.live_class_reference = live_class_reference
-		doc.class_session_id = live_class_reference or f"{batch}-{session_date}"
+		doc.class_session_id = live_class_reference or f"{batch or course}-{session_date}"
 		doc.session_date = session_date
 		doc.start_time = start_time
 		doc.end_time = end_time
@@ -406,7 +421,8 @@ def save_class_attendance(
 	for row in parsed_records:
 		student = row.get("student")
 		if student not in enrolled_set:
-			frappe.throw(_("Student {0} is not enrolled in batch {1}.").format(student, batch))
+			target_label = f"batch {batch}" if batch else f"course {course}"
+			frappe.throw(_("Student {0} is not enrolled in {1}.").format(student, target_label))
 		new_status = row.get("attendance_status") or "Present"
 		doc.append(
 			"records",

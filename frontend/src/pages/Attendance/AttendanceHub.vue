@@ -60,8 +60,14 @@
 					:context="ctx.data"
 				/>
 				<ClassAttendanceView
+					v-else-if="activeTab === 'course'"
+					:context="ctx.data"
+					mode="course"
+				/>
+				<ClassAttendanceView
 					v-else-if="activeTab === 'class'"
 					:context="ctx.data"
+					mode="batch"
 				/>
 				<QRAttendanceView
 					v-else-if="activeTab === 'qr'"
@@ -128,8 +134,9 @@ const visibleTabs = computed(() => {
 	]
 	if (isStaff.value) {
 		tabs.push(
-			{ id: 'daily', label: 'Daily Attendance', icon: 'lucide-calendar-check' },
-			{ id: 'class', label: 'Class Attendance', icon: 'lucide-book-open-check' }
+			{ id: 'daily', label: 'Batch Attendance', icon: 'lucide-calendar-check' },
+			{ id: 'course', label: 'Course Attendance', icon: 'lucide-book-open' },
+			{ id: 'class', label: 'Live Class Attendance', icon: 'lucide-video' }
 		)
 	}
 	tabs.push(
