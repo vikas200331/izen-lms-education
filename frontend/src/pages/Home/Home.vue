@@ -1,11 +1,9 @@
 <template>
 	<div class="w-full p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
 		<!-- iZenSphere iLMS Flagship Banner -->
-		<div class="w-full rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-[#070E1E] via-[#0B1528] to-[#142852] text-white p-6 sm:p-8 md:p-10 flex flex-col lg:flex-row items-center justify-between relative border border-blue-900/50">
-			<!-- Subtle background mesh & glow -->
-			<div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 28px 28px;"></div>
-			<div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
-			<div class="absolute -bottom-24 -right-24 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+		<div class="w-full rounded-2xl overflow-hidden shadow-sm bg-gradient-to-r from-[#0B1528] via-[#0E1E3D] to-[#0B1528] text-white p-6 sm:p-8 md:p-9 flex flex-col lg:flex-row items-center justify-between relative border border-slate-800">
+			<!-- Subtle architectural grid texture -->
+			<div class="absolute inset-0 opacity-[0.04]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
 
 			<!-- Left Section -->
 			<div class="flex flex-col space-y-6 z-10 w-full lg:w-3/5">

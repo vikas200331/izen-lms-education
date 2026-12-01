@@ -5,12 +5,9 @@
 			<!-- Active Course Spotlight (2 cols) -->
 			<div
 				v-if="activeCourse"
-				class="lg:col-span-2 rounded-3xl bg-gradient-to-br from-white to-slate-50/90 dark:from-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden"
+				class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative"
 			>
-				<!-- Subtle background accent glow -->
-				<div class="absolute -right-16 -top-16 w-56 h-56 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-				<div class="relative z-10 space-y-4">
+				<div class="space-y-4">
 					<!-- Pill / Status -->
 					<div class="flex items-center justify-between">
 						<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 uppercase tracking-wider">
@@ -68,12 +65,7 @@
 
 			<!-- Live Classroom / AI Practice Hub Card (1 col) -->
 			<div
-				class="rounded-3xl p-6 sm:p-7 shadow-sm border flex flex-col justify-between relative overflow-hidden transition-all"
-				:class="
-					nextLiveClass
-						? 'bg-gradient-to-br from-emerald-950 via-slate-900 to-[#0B1528] text-white border-emerald-900/40'
-						: 'bg-gradient-to-br from-slate-900 to-[#0B1528] text-white border-blue-900/40'
-				"
+				class="rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-800 bg-[#0B1528] text-white flex flex-col justify-between relative transition-all"
 			>
 				<div class="space-y-4 relative z-10">
 					<div class="flex items-center justify-between">

@@ -13,7 +13,7 @@
 		<main
 			id="main-content"
 			tabindex="-1"
-			class="flex-1 flex flex-col h-full overflow-auto focus:outline-none bg-slate-50/70 dark:bg-slate-950"
+			class="flex-1 flex flex-col h-full overflow-auto focus:outline-none bg-transparent"
 		>
 			<slot />
 		</main>
