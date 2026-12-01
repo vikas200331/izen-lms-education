@@ -163,6 +163,28 @@ def deactivate_qr_token(token_name: str):
 	return {"status": "Invalidated", "token_name": token_doc.name}
 
 
+@frappe.whitelist()
+def get_qr_session_status(token_name: str):
+	"""Return live scan count and recent QR check-in audit entries for a token."""
+	token_doc = frappe.get_doc("LMS Attendance QR Token", token_name)
+	require_teacher_or_admin(batch=token_doc.batch)
+	recent = frappe.get_all(
+		"LMS Attendance Audit Log",
+		filters={"reason": f"QR Check-in ({token_doc.name})"},
+		fields=["student", "change_timestamp"],
+		order_by="change_timestamp desc",
+		limit=15,
+	)
+	return {
+		"token_name": token_doc.name,
+		"scan_count": cint(token_doc.scan_count or 0),
+		"active_status": cint(token_doc.active_status),
+		"used_invalidated_status": token_doc.used_invalidated_status,
+		"expires_at": str(token_doc.expires_at),
+		"recent_checkins": recent,
+	}
+
+
 def _check_scan_rate_limit(user: str):
 	cache_key = f"qr_scan_rl:{user}"
 	count = cint(frappe.cache().get_value(cache_key) or 0)
