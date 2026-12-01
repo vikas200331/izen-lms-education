@@ -244,16 +244,18 @@ def scan_qr_attendance(token: str):
 		)
 		frappe.throw(_("This QR code has expired."))
 
-	# Verify batch enrollment on backend
-	if token_row.batch and not frappe.db.exists(
-		"LMS Batch Enrollment", {"batch": token_row.batch, "member": student}
-	):
-		frappe.throw(_("You are not enrolled in the batch for this attendance session."), frappe.PermissionError)
-
-	# Record attendance atomically inside transaction
+	# Verify batch or course enrollment on backend
 	batch, session_doc = _resolve_session_context(
 		token_row.session_type, token_row.attendance_session
 	)
+	if batch:
+		if not frappe.db.exists("LMS Batch Enrollment", {"batch": batch, "member": student}):
+			frappe.throw(_("You are not enrolled in the batch for this attendance session."), frappe.PermissionError)
+	elif getattr(session_doc, "course", None):
+		if not frappe.db.exists("LMS Enrollment", {"course": session_doc.course, "member": student}):
+			frappe.throw(_("You are not enrolled in the course for this attendance session."), frappe.PermissionError)
+
+	# Record attendance atomically inside transaction
 	if getattr(session_doc, "status", None) == "Cancelled":
 		frappe.throw(_("This attendance session has been cancelled."))
 
