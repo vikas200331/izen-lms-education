@@ -67,7 +67,14 @@ def get_qr_eligible_sessions(session_type: str = "Class Attendance"):
 
 
 def _hash_token(raw_token: str) -> str:
-	return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+	return hashlib.sha256(raw_token.strip().upper().encode("utf-8")).hexdigest()
+
+
+_QR_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def _generate_short_token(length: int = 6) -> str:
+	return "".join(secrets.choice(_QR_ALPHABET) for _ in range(length))
 
 
 def _build_qr_svg_data_uri(payload: str) -> str:
@@ -116,7 +123,7 @@ def generate_qr_token(session_type: str, attendance_session: str):
 			{"active_status": 0, "used_invalidated_status": "Invalidated"},
 		)
 
-	raw_token = secrets.token_urlsafe(32)
+	raw_token = _generate_short_token(6)
 	token_hash = _hash_token(raw_token)
 	validity_seconds = max(cint(settings.qr_token_validity or 120), 15)
 	now = now_datetime()
@@ -206,7 +213,7 @@ def scan_qr_attendance(token: str):
 	if not token or not isinstance(token, str):
 		frappe.throw(_("Invalid QR token."))
 
-	token_hash = _hash_token(token.strip())
+	token_hash = _hash_token(token)
 	token_row = frappe.db.get_value(
 		"LMS Attendance QR Token",
 		{"secure_token_hash": token_hash},
