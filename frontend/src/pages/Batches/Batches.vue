@@ -11,6 +11,40 @@
 		empty-icon="lucide-users"
 		@load-more="batches.next()"
 	>
+		<template #banner>
+			<div class="rounded-2xl bg-gradient-to-r from-[#0B1528] via-[#112244] to-[#0B1528] text-white p-5 sm:p-6 border border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+				<div class="absolute inset-0 opacity-[0.04]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+				<div class="relative z-10 space-y-1.5">
+					<div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-semibold uppercase tracking-wider">
+						<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+						{{ __('Cohort & Batch Hub') }}
+					</div>
+					<h2 class="text-xl sm:text-2xl font-bold tracking-tight">
+						{{ user.data?.full_name ? __('Instructor & Cohort Workspace — {0}').format(user.data.full_name) : __('Cohort Batches') }}
+					</h2>
+					<p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+						{{ __('Manage live classroom schedules, student cohorts, assessments, and AI-assisted question papers in one place.') }}
+					</p>
+				</div>
+				<div class="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
+					<router-link
+						to="/lms/ai-question-paper"
+						class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
+					>
+						<span class="lucide-file-text size-3.5 text-amber-400" />
+						{{ __('AI Question Paper') }}
+					</router-link>
+					<router-link
+						to="/lms/courses"
+						class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-colors"
+					>
+						<span class="lucide-book-open size-3.5" />
+						{{ __('Manage Courses') }}
+					</router-link>
+				</div>
+			</div>
+		</template>
+
 		<template #actions>
 			<Dropdown
 				v-if="canCreateBatch()"

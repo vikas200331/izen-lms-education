@@ -20,19 +20,29 @@
 				<Badge v-if="published" theme="green">{{ __('Published') }}</Badge>
 			</template>
 		</div>
-		<div class="flex shrink-0 items-center gap-2">
+		<div class="flex shrink-0 items-center gap-2.5">
+			<span
+				v-if="roleLabel"
+				class="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide"
+				:class="roleBadgeClass"
+			>
+				<span class="h-1.5 w-1.5 rounded-full" :class="roleDotClass"></span>
+				{{ roleLabel }}
+			</span>
 			<slot name="actions" />
 		</div>
 	</header>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { Badge, Breadcrumbs } from 'frappe-ui'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import { useScreenSize } from '@/utils/composables'
 import type { Breadcrumb } from '@/types'
+
+const user = inject<any>('$user', null)
 
 const props = withDefaults(
 	defineProps<{
@@ -52,4 +62,40 @@ const currentLabel = computed<string>(
 const backTo = computed<RouteLocationRaw | null>(
 	() => props.breadcrumbs[props.breadcrumbs.length - 2]?.route ?? null
 )
+
+const roleInfo = computed(() => {
+	const u = user?.data
+	if (!u || !u.name || u.name === 'Guest') return null
+	const roles: string[] = u.roles || []
+	if (roles.includes('Principal')) {
+		return {
+			label: 'Principal Portal',
+			badge: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300',
+			dot: 'bg-violet-500',
+		}
+	}
+	if (u.is_moderator || roles.includes('System Manager')) {
+		return {
+			label: 'Administrator',
+			badge: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300',
+			dot: 'bg-amber-500',
+		}
+	}
+	if (u.is_instructor || u.is_evaluator) {
+		return {
+			label: 'Instructor',
+			badge: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300',
+			dot: 'bg-emerald-500',
+		}
+	}
+	return {
+		label: 'Student',
+		badge: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300',
+		dot: 'bg-blue-500',
+	}
+})
+
+const roleLabel = computed(() => roleInfo.value?.label || '')
+const roleBadgeClass = computed(() => roleInfo.value?.badge || '')
+const roleDotClass = computed(() => roleInfo.value?.dot || '')
 </script>

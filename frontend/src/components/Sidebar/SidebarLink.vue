@@ -2,15 +2,17 @@
 	<button
 		v-if="link && !link.onlyMobile"
 		:data-notifications-trigger="link.panel === 'notifications' ? '' : null"
-		class="flex w-full h-7 cursor-pointer items-center rounded text-ink-gray-8 duration-300 ease-in-out focus:outline-none focus:transition-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-outline-gray-3"
+		class="flex w-full h-8 cursor-pointer items-center rounded-lg duration-200 ease-in-out focus:outline-none focus:transition-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500/40"
 		:class="
-			isActive ? 'bg-surface-elevation-3 shadow-sm' : 'hover:bg-surface-gray-2'
+			isActive
+				? 'bg-blue-50 text-blue-700 font-semibold shadow-2xs ring-1 ring-blue-200/70 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-800/60'
+				: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70'
 		"
 		@click="handleClick"
 	>
 		<div
-			class="flex items-center w-full duration-300 ease-in-out group"
-			:class="isCollapsed ? 'p-1 relative' : 'px-2 py-1'"
+			class="flex items-center w-full duration-200 ease-in-out group"
+			:class="isCollapsed ? 'p-1.5 relative justify-center' : 'px-2.5 py-1.5'"
 		>
 			<Tooltip
 				:text="__(link.label)"
@@ -21,7 +23,8 @@
 					<span class="grid h-5 w-6 flex-shrink-0 place-items-center">
 						<component
 							:is="typeof link.icon === 'string' ? icons[link.icon] : link.icon"
-							class="h-4 w-4 stroke-1.5 text-ink-gray-8"
+							class="h-4 w-4 stroke-1.5 transition-colors"
+							:class="isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 group-hover:text-slate-800 dark:text-slate-400'"
 						/>
 					</span>
 				</slot>

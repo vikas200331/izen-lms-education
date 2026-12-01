@@ -6,6 +6,7 @@
 	</PageHeader>
 
 	<PageBody :title="title" :selecting="selecting">
+		<template v-if="$slots.banner" #banner><slot name="banner" /></template>
 		<template v-if="$slots.name" #name><slot name="name" /></template>
 		<template v-if="$slots.filters" #filters><slot name="filters" /></template>
 

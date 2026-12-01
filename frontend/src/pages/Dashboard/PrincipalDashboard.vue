@@ -3,15 +3,28 @@
 
 	<div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto w-full">
 		<!-- Executive Header & KPI Metric Summary Cards -->
-		<div class="space-y-4">
-			<div>
-				<h1 class="text-2xl font-bold tracking-tight text-ink-gray-9 flex items-center gap-2">
-					<span class="lucide-shield-check size-6 text-violet-600"></span>
-					{{ __('Principal Approval Center') }}
-				</h1>
-				<p class="text-sm text-ink-gray-5 mt-1">
-					{{ __('Centralized approval hub. Review, validate, approve, or request changes for all submitted question papers, quizzes, assessments, courses, batches, lessons, and chapters.') }}
-				</p>
+		<div class="space-y-5">
+			<div class="rounded-2xl bg-gradient-to-r from-[#0B1528] via-[#131F3D] to-[#0B1528] text-white p-5 sm:p-6 border border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+				<div class="absolute inset-0 opacity-[0.04]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+				<div class="relative z-10 space-y-1.5">
+					<div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 text-[11px] font-semibold uppercase tracking-wider">
+						<span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
+						{{ __('Academic Governance') }}
+					</div>
+					<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
+						<span class="lucide-shield-check size-6 text-violet-400"></span>
+						{{ __('Principal Approval Center') }}
+					</h1>
+					<p class="text-xs sm:text-sm text-slate-300 max-w-3xl">
+						{{ __('Centralized approval hub. Review, validate, approve, or request changes for all submitted question papers, quizzes, assessments, courses, batches, lessons, and chapters.') }}
+					</p>
+				</div>
+				<div class="relative z-10 shrink-0 flex items-center gap-3">
+					<div class="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-center backdrop-blur-sm">
+						<div class="text-2xl font-extrabold text-amber-300 leading-none">{{ totalCount }}</div>
+						<div class="text-[11px] text-slate-300 mt-1">{{ __('Pending Reviews') }}</div>
+					</div>
+				</div>
 			</div>
 
 			<!-- KPI Cards Grid (Clickable Category Selectors) -->
@@ -20,7 +33,7 @@
 				<button
 					type="button"
 					class="p-4 rounded-xl border text-left transition-all flex flex-col justify-between"
-					:class="activeCategory === 'All' ? 'border-violet-600 bg-violet-50/80 shadow-sm ring-2 ring-violet-500/20' : 'border-outline-gray-2 bg-surface-white hover:border-outline-gray-3 hover:shadow-xs'"
+					:class="activeCategory === 'All' ? 'border-violet-600 bg-violet-50/90 shadow-sm ring-2 ring-violet-500/20' : 'border-slate-200 bg-white hover:border-slate-300 shadow-2xs hover:shadow-sm'"
 					@click="activeCategory = 'All'"
 				>
 					<div class="flex items-center justify-between text-xs font-medium text-ink-gray-6 mb-2">
@@ -35,7 +48,7 @@
 				<button
 					type="button"
 					class="p-4 rounded-xl border text-left transition-all flex flex-col justify-between"
-					:class="activeCategory === 'Question Paper' ? 'border-violet-600 bg-violet-50/80 shadow-sm ring-2 ring-violet-500/20' : 'border-outline-gray-2 bg-surface-white hover:border-outline-gray-3 hover:shadow-xs'"
+					:class="activeCategory === 'Question Paper' ? 'border-violet-600 bg-violet-50/90 shadow-sm ring-2 ring-violet-500/20' : 'border-slate-200 bg-white hover:border-slate-300 shadow-2xs hover:shadow-sm'"
 					@click="activeCategory = 'Question Paper'"
 				>
 					<div class="flex items-center justify-between text-xs font-medium text-ink-gray-6 mb-2">
@@ -50,7 +63,7 @@
 				<button
 					type="button"
 					class="p-4 rounded-xl border text-left transition-all flex flex-col justify-between"
-					:class="activeCategory === 'Quiz' ? 'border-amber-600 bg-amber-50/80 shadow-sm ring-2 ring-amber-500/20' : 'border-outline-gray-2 bg-surface-white hover:border-outline-gray-3 hover:shadow-xs'"
+					:class="activeCategory === 'Quiz' ? 'border-amber-600 bg-amber-50/90 shadow-sm ring-2 ring-amber-500/20' : 'border-slate-200 bg-white hover:border-slate-300 shadow-2xs hover:shadow-sm'"
 					@click="activeCategory = 'Quiz'"
 				>
 					<div class="flex items-center justify-between text-xs font-medium text-ink-gray-6 mb-2">
@@ -65,7 +78,7 @@
 				<button
 					type="button"
 					class="p-4 rounded-xl border text-left transition-all flex flex-col justify-between"
-					:class="activeCategory === 'Assessment' ? 'border-teal-600 bg-teal-50/80 shadow-sm ring-2 ring-teal-500/20' : 'border-outline-gray-2 bg-surface-white hover:border-outline-gray-3 hover:shadow-xs'"
+					:class="activeCategory === 'Assessment' ? 'border-teal-600 bg-teal-50/90 shadow-sm ring-2 ring-teal-500/20' : 'border-slate-200 bg-white hover:border-slate-300 shadow-2xs hover:shadow-sm'"
 					@click="activeCategory = 'Assessment'"
 				>
 					<div class="flex items-center justify-between text-xs font-medium text-ink-gray-6 mb-2">
@@ -80,7 +93,7 @@
 				<button
 					type="button"
 					class="p-4 rounded-xl border text-left transition-all flex flex-col justify-between"
-					:class="(activeCategory === 'Course' || activeCategory === 'Batch') ? 'border-cyan-600 bg-cyan-50/80 shadow-sm ring-2 ring-cyan-500/20' : 'border-outline-gray-2 bg-surface-white hover:border-outline-gray-3 hover:shadow-xs'"
+					:class="(activeCategory === 'Course' || activeCategory === 'Batch') ? 'border-cyan-600 bg-cyan-50/90 shadow-sm ring-2 ring-cyan-500/20' : 'border-slate-200 bg-white hover:border-slate-300 shadow-2xs hover:shadow-sm'"
 					@click="activeCategory = 'Course'"
 				>
 					<div class="flex items-center justify-between text-xs font-medium text-ink-gray-6 mb-2">
@@ -95,7 +108,7 @@
 				<button
 					type="button"
 					class="p-4 rounded-xl border text-left transition-all flex flex-col justify-between"
-					:class="activeCategory === 'Lesson & Chapter' ? 'border-purple-600 bg-purple-50/80 shadow-sm ring-2 ring-purple-500/20' : 'border-outline-gray-2 bg-surface-white hover:border-outline-gray-3 hover:shadow-xs'"
+					:class="activeCategory === 'Lesson & Chapter' ? 'border-purple-600 bg-purple-50/90 shadow-sm ring-2 ring-purple-500/20' : 'border-slate-200 bg-white hover:border-slate-300 shadow-2xs hover:shadow-sm'"
 					@click="activeCategory = 'Lesson & Chapter'"
 				>
 					<div class="flex items-center justify-between text-xs font-medium text-ink-gray-6 mb-2">

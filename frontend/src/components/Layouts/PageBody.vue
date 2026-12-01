@@ -1,13 +1,16 @@
 <template>
 	<div class="flex flex-1 flex-col sm:min-h-0">
 		<div class="flex flex-1 flex-col sm:min-h-0 sm:overflow-y-auto">
+			<div v-if="$slots.banner" class="px-5 pt-5">
+				<slot name="banner" />
+			</div>
 			<div
 				v-if="hasNameStrip"
 				data-testid="page-header-block"
 				class="mb-5 flex shrink-0 flex-col justify-between gap-4 border-b px-5 pb-4 pt-5 sm:border-b-0 sm:pb-0 md:flex-row md:items-center"
 			>
 				<div class="flex min-w-0 items-center justify-between gap-3">
-					<h1 v-if="hasName" class="text-lg-semibold min-w-0 text-ink-gray-9">
+					<h1 v-if="hasName" class="text-xl font-bold tracking-tight min-w-0 text-slate-900 dark:text-white">
 						<slot name="name">{{ title }}</slot>
 					</h1>
 					<Button
@@ -33,7 +36,7 @@
 				</div>
 				<div
 					v-if="$slots.filters && !isMobile"
-					class="flex flex-wrap items-center gap-3 [&>*]:w-full sm:[&>*]:w-44"
+					class="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-2xs dark:border-slate-800 dark:bg-slate-900 [&>*]:w-full sm:[&>*]:w-44"
 				>
 					<slot name="filters" />
 				</div>

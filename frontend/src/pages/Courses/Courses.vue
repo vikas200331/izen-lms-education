@@ -11,6 +11,40 @@
 		empty-icon="lucide-book-open"
 		@load-more="courses.next()"
 	>
+		<template #banner>
+			<div class="rounded-2xl bg-gradient-to-r from-[#0B1528] via-[#112244] to-[#0B1528] text-white p-5 sm:p-6 border border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+				<div class="absolute inset-0 opacity-[0.04]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+				<div class="relative z-10 space-y-1.5">
+					<div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[11px] font-semibold uppercase tracking-wider">
+						<span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+						{{ __('Learning Catalog') }}
+					</div>
+					<h2 class="text-xl sm:text-2xl font-bold tracking-tight">
+						{{ user.data?.full_name ? __('Welcome back, {0}').format(user.data.full_name) : __('Explore Courses') }}
+					</h2>
+					<p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+						{{ __('Browse industry-ready courses, track your lesson progress, practice with AI quizzes, and earn verified certificates.') }}
+					</p>
+				</div>
+				<div class="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
+					<router-link
+						to="/lms/ai-quiz-generator"
+						class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
+					>
+						<span class="lucide-sparkles size-3.5 text-amber-400" />
+						{{ __('AI Practice Quiz') }}
+					</router-link>
+					<router-link
+						to="/lms/batches"
+						class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-colors"
+					>
+						<span class="lucide-users size-3.5" />
+						{{ __('View Batches') }}
+					</router-link>
+				</div>
+			</div>
+		</template>
+
 		<template #actions>
 			<Dropdown
 				placement="right"

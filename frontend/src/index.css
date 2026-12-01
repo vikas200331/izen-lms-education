@@ -15,17 +15,19 @@
    chosen theme instead of the OS's. Precedent: helpdesk/desk/src/index.css
    styles `html, body` from the same token set. */
 html, body {
-	background-color: #f8fafc;
-	background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
-	background-size: 20px 20px;
+	background-color: #f4f6fa;
+	background-image:
+		radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.06), transparent),
+		linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
 	background-attachment: fixed;
 	color-scheme: light;
 }
 
 [data-theme='dark'] html, [data-theme='dark'] body {
-	background-color: #0b0f19;
-	background-image: radial-gradient(rgba(255, 255, 255, 0.07) 0.75px, transparent 0.75px);
-	background-size: 20px 20px;
+	background-color: #090d16;
+	background-image:
+		radial-gradient(ellipse 80% 45% at 50% -10%, rgba(59, 130, 246, 0.1), transparent),
+		linear-gradient(180deg, #0b1120 0%, #070b14 100%);
 	color-scheme: dark;
 }
 
@@ -57,8 +59,15 @@ svg.lucide {
 }
 
 .header-frame {
-	@apply flex shrink-0 items-center border-b border-gray-200 bg-white px-5;
+	@apply flex shrink-0 items-center border-b border-outline-gray-1 bg-white px-5;
+	background-color: rgba(255, 255, 255, 0.88);
+	backdrop-filter: blur(10px);
 	min-height: var(--header-frame-h);
+}
+
+[data-theme='dark'] .header-frame {
+	background-color: rgba(15, 23, 42, 0.88);
+	border-color: rgba(30, 41, 59, 0.9);
 }
 
 /* #scrollContainer in MobileLayout and NoSidebarLayout, #main-content in
