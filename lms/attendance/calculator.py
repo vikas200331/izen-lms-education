@@ -21,7 +21,7 @@ def get_attendance_settings() -> frappe._dict:
 					if doc.minimum_live_class_attendance_percentage is not None
 					else 60.0
 				),
-				"qr_token_validity": cint(doc.qr_token_validity or 120),
+				"qr_token_validity": cint(doc.qr_token_validity or 600),
 				"qr_attendance_window": cint(doc.qr_attendance_window if doc.qr_attendance_window is not None else 15),
 				"allow_teacher_corrections": cint(doc.allow_teacher_corrections if doc.allow_teacher_corrections is not None else 1),
 				"require_supervisor_approval": cint(doc.require_supervisor_approval if doc.require_supervisor_approval is not None else 1),
@@ -51,7 +51,7 @@ def get_attendance_settings() -> frappe._dict:
 			"enable_live_class_attendance": 1,
 			"minimum_attendance_percentage": 75.0,
 			"minimum_live_class_attendance_percentage": 60.0,
-			"qr_token_validity": 120,
+			"qr_token_validity": 600,
 			"qr_attendance_window": 15,
 			"allow_teacher_corrections": 1,
 			"require_supervisor_approval": 1,

@@ -78,7 +78,7 @@
    "label": "Minimum Live Class Attendance Percentage"
   },
   {
-   "default": "120",
+   "default": "600",
    "description": "Validity in seconds",
    "fieldname": "qr_token_validity",
    "fieldtype": "Int",
