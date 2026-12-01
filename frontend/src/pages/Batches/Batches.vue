@@ -28,14 +28,14 @@
 				</div>
 				<div class="flex flex-wrap items-center gap-2.5 shrink-0">
 					<router-link
-						to="/lms/ai-question-paper"
+						to="/ai-assessment/question-paper"
 						class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 transition-colors"
 					>
 						<span class="lucide-file-text size-3.5 text-amber-500" />
 						{{ __('AI Question Paper') }}
 					</router-link>
 					<router-link
-						to="/lms/courses"
+						to="/courses"
 						class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0B1528] hover:bg-[#142544] text-white transition-colors shadow-2xs"
 					>
 						<span class="lucide-book-open size-3.5" />

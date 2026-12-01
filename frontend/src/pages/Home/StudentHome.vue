@@ -54,7 +54,7 @@
 						<span class="lucide-arrow-right size-4" />
 					</router-link>
 					<router-link
-						to="/lms/ai-quiz-generator"
+						to="/ai-learning/practice"
 						class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all"
 					>
 						<span class="lucide-sparkles size-4 text-amber-500" />
@@ -143,7 +143,7 @@
 					</a>
 					<router-link
 						v-else-if="!nextLiveClass"
-						to="/lms/ai-quiz-generator"
+						to="/ai-learning/practice"
 						class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg shadow-amber-400/20 transition-all hover:scale-[1.02]"
 					>
 						<span class="lucide-sparkles size-4" />
