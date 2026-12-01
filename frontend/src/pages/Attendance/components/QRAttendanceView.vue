@@ -18,10 +18,13 @@
 				/>
 				<FormControl
 					v-model="attendanceSession"
-					type="text"
-					:label="__('Session ID (e.g. CA-... or DA-...)')"
-					placeholder="CA-2026-12-01-00001"
+					type="select"
+					:options="sessionOptions"
+					:label="__('Attendance Session')"
 				/>
+			</div>
+			<div v-if="!sessionOptions.length" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+				{{ __('No saved sessions found for this type. Please save a Daily or Class Attendance session first.') }}
 			</div>
 			<div class="flex items-center gap-2">
 				<Button variant="solid" :loading="genRes.loading" @click="generateQR">{{ __('Generate QR Code') }}</Button>
@@ -66,7 +69,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Button, createResource, FormControl, toast } from 'frappe-ui'
 
 defineProps({ context: { type: Object, required: true } })
@@ -76,6 +79,22 @@ const attendanceSession = ref('')
 const qrData = ref(null)
 const scanToken = ref('')
 const scanResult = ref(null)
+
+const sessionsRes = createResource({
+	url: 'lms.attendance.qr.get_qr_eligible_sessions',
+	makeParams: () => ({ session_type: sessionType.value }),
+	auto: true,
+	onSuccess(data) {
+		attendanceSession.value = data?.[0]?.value || ''
+	},
+})
+
+const sessionOptions = computed(() => sessionsRes.data || [])
+
+watch(sessionType, () => {
+	attendanceSession.value = ''
+	sessionsRes.fetch()
+})
 
 const genRes = createResource({
 	url: 'lms.attendance.qr.generate_qr_token',

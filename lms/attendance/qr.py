@@ -14,9 +14,56 @@ from frappe.utils import cint, get_datetime, now_datetime
 
 from lms.attendance.calculator import get_attendance_settings
 from lms.attendance.permissions import (
+	get_teacher_batches,
+	is_admin_user,
 	require_authenticated,
 	require_teacher_or_admin,
 )
+
+
+@frappe.whitelist()
+def get_qr_eligible_sessions(session_type: str = "Class Attendance"):
+	"""Return recent non-cancelled Daily or Class Attendance sessions for QR generation."""
+	user = require_authenticated()
+	require_teacher_or_admin(user=user)
+
+	batch_filter = {}
+	if not is_admin_user(user):
+		batches = get_teacher_batches(user)
+		if not batches:
+			return []
+		batch_filter = {"batch": ["in", batches]}
+
+	if session_type == "Daily Attendance":
+		rows = frappe.get_all(
+			"LMS Daily Attendance",
+			filters=batch_filter,
+			fields=["name", "batch", "attendance_date", "status"],
+			order_by="attendance_date desc, creation desc",
+			limit=50,
+		)
+		return [
+			{
+				"label": f"{r.name} — {r.batch} ({r.attendance_date})",
+				"value": r.name,
+			}
+			for r in rows
+		]
+
+	rows = frappe.get_all(
+		"LMS Class Attendance",
+		filters={**batch_filter, "status": ["!=", "Cancelled"]},
+		fields=["name", "batch", "course", "session_date", "status"],
+		order_by="session_date desc, creation desc",
+		limit=50,
+	)
+	return [
+		{
+			"label": f"{r.name} — {r.batch}{f' / {r.course}' if r.course else ''} ({r.session_date})",
+			"value": r.name,
+		}
+		for r in rows
+	]
 
 
 def _hash_token(raw_token: str) -> str:
