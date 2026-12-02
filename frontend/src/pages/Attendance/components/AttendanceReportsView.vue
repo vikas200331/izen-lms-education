@@ -64,7 +64,6 @@ const reportOptions = [
 	{ label: 'Batch-wise Attendance Report', value: 'batch_wise' },
 	{ label: 'Low Attendance Report', value: 'low_attendance' },
 	{ label: 'Teacher Attendance Report', value: 'teacher_attendance' },
-	{ label: 'QR Attendance Report', value: 'qr_attendance' },
 	{ label: 'Live Class Participation Report', value: 'live_class_participation' },
 	{ label: 'Attendance Correction Audit Report', value: 'correction_audit' },
 ]

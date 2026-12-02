@@ -83,7 +83,7 @@
 		<!-- Teacher Dashboard -->
 		<template v-else-if="context.is_teacher">
 			<div v-if="teacherRes.data" class="space-y-5">
-				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
 						<div class="text-xs text-slate-500">{{ __('Assigned Batches') }}</div>
 						<div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">{{ teacherRes.data.assigned_batches?.length || 0 }}</div>
@@ -91,10 +91,6 @@
 					<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
 						<div class="text-xs text-slate-500">{{ __('Pending Sessions') }}</div>
 						<div class="text-2xl font-bold text-amber-600 mt-1">{{ teacherRes.data.pending_sessions?.length || 0 }}</div>
-					</div>
-					<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-						<div class="text-xs text-slate-500">{{ __('Active QR Sessions') }}</div>
-						<div class="text-2xl font-bold text-indigo-600 mt-1">{{ teacherRes.data.qr_sessions?.length || 0 }}</div>
 					</div>
 				</div>
 

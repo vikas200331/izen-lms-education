@@ -3,7 +3,7 @@
 		<div class="flex items-center justify-between">
 			<div>
 				<h2 class="text-base font-semibold text-slate-900 dark:text-white">{{ __('Attendance Settings') }}</h2>
-				<p class="text-xs text-slate-500">{{ __('Configure thresholds, QR token validity, correction policies, and notifications.') }}</p>
+				<p class="text-xs text-slate-500">{{ __('Configure thresholds, correction policies, and notifications.') }}</p>
 			</div>
 			<Button variant="solid" :loading="saveRes.loading" @click="saveSettings">{{ __('Save Settings') }}</Button>
 		</div>
@@ -11,8 +11,6 @@
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 			<FormControl v-model="form.minimum_attendance_percentage" type="number" :label="__('Minimum Attendance Percentage (%)')" />
 			<FormControl v-model="form.minimum_live_class_attendance_percentage" type="number" :label="__('Minimum Live Class Attendance (%)')" />
-			<FormControl v-model="form.qr_token_validity" type="number" :label="__('QR Token Validity (seconds)')" />
-			<FormControl v-model="form.qr_attendance_window" type="number" :label="__('QR Attendance Window (minutes)')" />
 			<FormControl v-model="form.late_weight_percentage" type="number" :label="__('Late Weight Percentage (%)')" />
 			<FormControl v-model="form.time_zone" type="text" :label="__('Time Zone')" />
 		</div>
@@ -38,7 +36,6 @@ const form = reactive({ ...(props.context.settings || {}) })
 const toggles = [
 	{ key: 'enable_daily_attendance', label: 'Enable Daily Attendance' },
 	{ key: 'enable_course_attendance', label: 'Enable Course Attendance' },
-	{ key: 'enable_qr_attendance', label: 'Enable QR Attendance' },
 	{ key: 'enable_live_class_attendance', label: 'Enable Live Class Attendance' },
 	{ key: 'allow_teacher_corrections', label: 'Allow Teacher Corrections' },
 	{ key: 'require_supervisor_approval', label: 'Require Supervisor Approval' },

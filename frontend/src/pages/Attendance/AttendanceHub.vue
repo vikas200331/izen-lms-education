@@ -14,7 +14,7 @@
 							{{ __('Attendance Management') }}
 						</h1>
 						<p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-							{{ __('Daily attendance, course & live-class tracking, QR check-ins, correction approvals, and analytics.') }}
+							{{ __('Daily attendance, course & live-class tracking, correction approvals, and analytics.') }}
 						</p>
 					</div>
 				</div>
@@ -69,10 +69,6 @@
 					:context="ctx.data"
 					mode="batch"
 				/>
-				<QRAttendanceView
-					v-else-if="activeTab === 'qr'"
-					:context="ctx.data"
-				/>
 				<CorrectionRequestsView
 					v-else-if="activeTab === 'corrections'"
 					:context="ctx.data"
@@ -93,19 +89,16 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
 import { createResource, LoadingIndicator } from 'frappe-ui'
 import PageHeader from '@/components/Layouts/PageHeader.vue'
 import AttendanceOverview from './components/AttendanceOverview.vue'
 import DailyAttendanceView from './components/DailyAttendanceView.vue'
 import ClassAttendanceView from './components/ClassAttendanceView.vue'
-import QRAttendanceView from './components/QRAttendanceView.vue'
 import CorrectionRequestsView from './components/CorrectionRequestsView.vue'
 import AttendanceReportsView from './components/AttendanceReportsView.vue'
 import AttendanceSettingsView from './components/AttendanceSettingsView.vue'
 
-const route = useRoute()
-const activeTab = ref(route.query?.qr_token ? 'qr' : 'overview')
+const activeTab = ref('overview')
 
 const breadcrumbs = computed(() => [
 	{
@@ -142,7 +135,6 @@ const visibleTabs = computed(() => {
 		)
 	}
 	tabs.push(
-		{ id: 'qr', label: 'QR Attendance', icon: 'lucide-qr-code' },
 		{ id: 'corrections', label: 'Correction Requests', icon: 'lucide-file-edit' },
 		{ id: 'reports', label: 'Attendance Reports', icon: 'lucide-bar-chart-3' }
 	)
