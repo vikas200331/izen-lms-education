@@ -55,6 +55,7 @@
 					type="date"
 					:label="__('Start Date')"
 					variant="outline"
+					@update:modelValue="markDirty()"
 					@input="markDirty()"
 				/>
 				<FormControl
@@ -64,8 +65,17 @@
 					:label="__('Validity Days')"
 					:description="__('Number of days after the Start Date before this course expires.')"
 					variant="outline"
+					@update:modelValue="markDirty()"
 					@input="markDirty()"
 				/>
+				<Button
+					v-if="doc.start_date || doc.validity_days || doc.expiry_date"
+					variant="outline"
+					size="sm"
+					@click="resetExpirySettings"
+				>
+					{{ __('Reset Expiry') }}
+				</Button>
 			</div>
 		</CollapsibleSection>
 
@@ -322,6 +332,14 @@ function onEvaluatorCreated(created: { name: string }) {
 	if (!resource.doc) return
 	resource.doc.evaluator = created.name
 	evaluatorLinkRef.value?.reload()
+	markDirty()
+}
+
+function resetExpirySettings() {
+	if (!resource.doc) return
+	resource.doc.start_date = null
+	resource.doc.validity_days = 0
+	resource.doc.expiry_date = null
 	markDirty()
 }
 </script>

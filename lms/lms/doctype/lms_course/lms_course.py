@@ -50,7 +50,7 @@ class LMSCourse(Document):
 			self.published_on = today()
 
 	def calculate_expiry_date(self):
-		if self.start_date and self.validity_days:
+		if self.start_date and cint(self.validity_days) > 0:
 			self.expiry_date = add_days(self.start_date, cint(self.validity_days))
 		else:
 			self.expiry_date = None
