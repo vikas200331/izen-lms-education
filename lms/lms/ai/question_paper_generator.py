@@ -89,7 +89,8 @@ OUTPUT STRICT JSON SCHEMA:
           "source": "Course Content",
           "answer_key_detail": "[1 Mark] Correct Answer: (B) Choice 2. Key Reason: Explanation...",
           "solution": "Comprehensive explanation of why option (B) is correct and why other choices are invalid.",
-          "internal_choice_question": null
+          "internal_choice_question": null,
+          "diagram_svg": "Optional clean inline <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 220'>...</svg> diagram with labeled shapes when a visual diagram is appropriate"
         }}
       ]
     }}
@@ -455,6 +456,16 @@ SECTION RULES:
 			sections[-1]["total_marks"] = cint(sections[-1].get("total_marks", 0)) + diff
 			if sections[-1].get("questions"):
 				sections[-1]["questions"][-1]["marks"] = max(1, cint(sections[-1]["questions"][-1].get("marks", 1)) + diff)
+
+	# Attach diagrams (SVG or extracted course images) to section questions
+	from lms.lms.ai.diagram_helper import attach_diagrams_to_questions
+	for sec in result.get("sections", []) or []:
+		if sec.get("questions"):
+			sec["questions"] = attach_diagrams_to_questions(
+				sec["questions"],
+				course=course,
+				selected_chapters=selected_chapters,
+			)
 
 	# Validation
 	validation = validate_paper_structure(result, target_total_marks=total_target_marks)

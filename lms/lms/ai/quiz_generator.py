@@ -95,7 +95,8 @@ Output STRICT JSON format with this exact top-level schema:
       "explanation": "Grounding explanation",
       "difficulty": "Easy, Medium, or Hard",
       "topic": "Topic or concept name",
-      "source_passage": "Verbatim sentence from the source content proving the answer"
+      "source_passage": "Verbatim sentence from the source content proving the answer",
+      "diagram_svg": "Optional clean inline <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 220'>...</svg> diagram with labeled shapes when a visual aid clarifies the question"
     }}
   ]
 }}
@@ -713,6 +714,13 @@ GENERATION RULES:
 	if len(selected_questions) > target_num:
 		selected_questions = selected_questions[:target_num]
 
+	from lms.lms.ai.diagram_helper import attach_diagrams_to_questions
+	selected_questions = attach_diagrams_to_questions(
+		selected_questions,
+		course=content_data.get("course") or course,
+		selected_chapters=selected_chapters,
+	)
+
 	if randomize:
 		random.shuffle(selected_questions)
 
@@ -883,6 +891,8 @@ def save_ai_quiz_to_database(
 		q_doc.source = q.get("source", "Course Content")
 		q_doc.marks = marks
 		q_doc.explanation = q.get("explanation", "")
+		if q.get("image_url"):
+			q_doc.image_url = q.get("image_url")
 
 		# Populate options
 		if q_type == "Choices":

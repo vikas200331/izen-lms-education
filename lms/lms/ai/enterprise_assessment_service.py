@@ -12,6 +12,7 @@ from frappe import _
 from frappe.utils import now_datetime
 
 from lms.lms.ai.ai_service import _parse_ai_json_response, call_ai_service, log_generation
+from lms.lms.ai.diagram_helper import save_diagram_svg
 from lms.lms.ai.multimodal_extractor import extract_multimodal_course_context
 from lms.lms.ai.provider_capabilities import get_provider_capability_matrix
 from lms.lms.ai.question_taxonomy import (
@@ -259,7 +260,10 @@ def generate_enterprise_quiz(
 		q_doc.validation_status = "Pending Validation"
 		q_doc.explanation = q.get("explanation") or "" if include_explanations else ""
 		q_doc.source_reference = q.get("source_reference") or (f"{course}" + (f" ({academic_year} {semester})".strip() if academic_year or semester else ""))
-		q_doc.image_url = q.get("image_url") or ""
+		img_url = q.get("image_url") or ""
+		if not img_url and q.get("diagram_svg"):
+			img_url = save_diagram_svg(q.get("diagram_svg")) or ""
+		q_doc.image_url = img_url
 		if q_doc.image_url:
 			matched_va = next((v for v in visual_assets if v.get("image_url") == q_doc.image_url), None)
 			if matched_va:
