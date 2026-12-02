@@ -609,7 +609,7 @@ const tabs = computed<DetailTab[]>(() => [
 		label: __('Overview'),
 		component: markRaw(CourseOverview),
 		icon: 'lucide-list',
-		when: isAdmin.value,
+		when: isAdmin.value || Boolean(course.data?.membership),
 		flow: true,
 	},
 	{
