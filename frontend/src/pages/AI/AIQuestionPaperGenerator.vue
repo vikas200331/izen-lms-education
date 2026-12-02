@@ -363,22 +363,75 @@
 								<span class="lucide-layers size-4 text-violet-600"></span>
 								{{ __('Examination Blueprint') }}
 							</h3>
-							<Badge variant="subtle" theme="violet">{{ form.sections.length }} {{ __('Sections') }}</Badge>
+							<div class="flex items-center gap-2">
+								<Badge variant="subtle" theme="violet">{{ form.sections.length }} {{ __('Sections') }}</Badge>
+								<button
+									type="button"
+									class="px-2 py-1 rounded bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-semibold"
+									@click="addBlueprintSection"
+								>
+									+ {{ __('Add Section') }}
+								</button>
+							</div>
 						</div>
 
-						<div class="space-y-2 text-xs">
+						<div class="space-y-2.5 text-xs">
 							<div
 								v-for="(sec, idx) in form.sections"
 								:key="idx"
-								class="p-2.5 rounded-lg border bg-gray-50/60 dark:bg-gray-800/60 space-y-1"
+								class="p-2.5 rounded-lg border bg-gray-50/60 dark:bg-gray-800/60 space-y-2"
 							>
-								<div class="flex items-center justify-between font-bold text-ink-gray-8">
-									<span>{{ sec.name }}</span>
-									<span class="text-violet-700">{{ sec.total }} Marks</span>
+								<div class="flex items-center justify-between gap-2 font-bold text-ink-gray-8">
+									<input
+										v-model="sec.name"
+										type="text"
+										class="w-24 border rounded px-1.5 py-0.5 text-xs bg-white"
+									/>
+									<div class="flex items-center gap-2">
+										<span class="text-violet-700">{{ sec.total }} Marks</span>
+										<button
+											v-if="form.sections.length > 1"
+											type="button"
+											class="text-rose-500 hover:text-rose-700 font-bold px-1"
+											@click="removeBlueprintSection(idx)"
+										>
+											×
+										</button>
+									</div>
 								</div>
-								<div class="text-ink-gray-6">{{ sec.title }}</div>
-								<div class="text-ink-gray-5">
-									{{ sec.count }} Qs &times; {{ sec.marks_each }} Mark{{ sec.marks_each > 1 ? 's' : '' }} ({{ sec.type }})
+								<input
+									v-model="sec.title"
+									type="text"
+									:placeholder="__('Section Title')"
+									class="w-full border rounded px-2 py-1 text-xs bg-white"
+								/>
+								<select
+									v-model="sec.type"
+									class="w-full border rounded px-2 py-1 text-xs bg-white"
+								>
+									<option v-for="qt in sectionQuestionTypes" :key="qt" :value="qt">{{ qt }}</option>
+								</select>
+								<div class="grid grid-cols-2 gap-2">
+									<label class="flex items-center justify-between gap-1 bg-white border rounded px-2 py-1">
+										<span class="text-[11px] text-ink-gray-6">{{ __('Qs:') }}</span>
+										<input
+											v-model.number="sec.count"
+											type="number"
+											min="1"
+											class="w-12 text-right font-semibold focus:outline-none"
+											@input="syncSectionTotal(sec)"
+										/>
+									</label>
+									<label class="flex items-center justify-between gap-1 bg-white border rounded px-2 py-1">
+										<span class="text-[11px] text-ink-gray-6">{{ __('Marks:') }}</span>
+										<input
+											v-model.number="sec.marks_each"
+											type="number"
+											min="1"
+											class="w-12 text-right font-semibold focus:outline-none"
+											@input="syncSectionTotal(sec)"
+										/>
+									</label>
 								</div>
 							</div>
 						</div>
@@ -1232,6 +1285,48 @@ const difficultyTotal = computed(() => {
 const calculatedBlueprintTotal = computed(() => {
 	return form.sections.reduce((sum, s) => sum + (Number(s.total) || 0), 0)
 })
+
+const sectionQuestionTypes = [
+	'MCQ',
+	'Fill in the Blanks',
+	'True/False',
+	'Short Answer',
+	'Long Answer',
+	'Diagram-Based',
+	'Image Interpretation',
+	'Graph Interpretation',
+	'Case-Based',
+	'Assertion and Reasoning',
+	'Scenario-Based',
+	'Application-Based',
+	'Case Study / Assertion-Reason',
+	'Descriptive Questions',
+	'Mixed',
+]
+
+const syncSectionTotal = (sec) => {
+	sec.total = Math.max(1, Number(sec.count) || 1) * Math.max(1, Number(sec.marks_each) || 1)
+	form.total_marks = form.sections.reduce((sum, s) => sum + (Number(s.total) || 0), 0)
+}
+
+const addBlueprintSection = () => {
+	const nextLetter = String.fromCharCode(65 + form.sections.length)
+	form.sections.push({
+		name: `Section ${nextLetter}`,
+		title: 'Diagram-Based Questions',
+		type: 'Diagram-Based',
+		count: 2,
+		marks_each: 5,
+		total: 10,
+	})
+	form.total_marks = form.sections.reduce((sum, s) => sum + (Number(s.total) || 0), 0)
+}
+
+const removeBlueprintSection = (idx) => {
+	if (form.sections.length <= 1) return
+	form.sections.splice(idx, 1)
+	form.total_marks = form.sections.reduce((sum, s) => sum + (Number(s.total) || 0), 0)
+}
 
 onMounted(async () => {
 	await loadBatches()
