@@ -89,7 +89,12 @@
   "lesson",
   "subject",
   "section_break_ai_exp",
-  "explanation"
+  "explanation",
+  "question_subtype",
+  "cognitive_level",
+  "image_url",
+  "source_reference",
+  "visual_metadata"
  ],
  "fields": [
   {
@@ -528,6 +533,32 @@
    "fieldname": "explanation",
    "fieldtype": "Small Text",
    "label": "Explanation"
+  },
+  {
+   "fieldname": "question_subtype",
+   "fieldtype": "Data",
+   "label": "Question Subtype"
+  },
+  {
+   "fieldname": "cognitive_level",
+   "fieldtype": "Select",
+   "label": "Cognitive Level",
+   "options": "\nRemember\nUnderstand\nApply\nAnalyse\nEvaluate\nCreate"
+  },
+  {
+   "fieldname": "image_url",
+   "fieldtype": "Attach Image",
+   "label": "Associated Image"
+  },
+  {
+   "fieldname": "source_reference",
+   "fieldtype": "Data",
+   "label": "Source Reference"
+  },
+  {
+   "fieldname": "visual_metadata",
+   "fieldtype": "Long Text",
+   "label": "Visual Metadata"
   }
  ],
  "grid_page_length": 50,

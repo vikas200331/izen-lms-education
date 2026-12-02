@@ -42,7 +42,13 @@
   "teacher_approval_status",
   "reviewed_by",
   "reviewed_on",
-  "teacher_remarks"
+  "teacher_remarks",
+  "cognitive_level",
+  "source_reference",
+  "image_url",
+  "image_consistency_ok",
+  "grounding_score",
+  "explanation_quality_ok"
  ],
  "fields": [
   {
@@ -251,6 +257,38 @@
    "fieldname": "teacher_remarks",
    "fieldtype": "Small Text",
    "label": "Teacher Remarks"
+  },
+  {
+   "fieldname": "cognitive_level",
+   "fieldtype": "Data",
+   "label": "Cognitive Level"
+  },
+  {
+   "fieldname": "source_reference",
+   "fieldtype": "Data",
+   "label": "Source Reference"
+  },
+  {
+   "fieldname": "image_url",
+   "fieldtype": "Attach Image",
+   "label": "Associated Image"
+  },
+  {
+   "fieldname": "image_consistency_ok",
+   "fieldtype": "Check",
+   "label": "Image Consistency OK",
+   "default": "1"
+  },
+  {
+   "fieldname": "grounding_score",
+   "fieldtype": "Float",
+   "label": "Source Grounding Score"
+  },
+  {
+   "fieldname": "explanation_quality_ok",
+   "fieldtype": "Check",
+   "label": "Explanation Quality OK",
+   "default": "1"
   }
  ],
  "index_web_pages_for_search": 0,

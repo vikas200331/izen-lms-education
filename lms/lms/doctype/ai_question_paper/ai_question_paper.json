@@ -42,7 +42,10 @@
   "approved_by",
   "rejection_reason",
   "section_break_json",
-  "paper_json"
+  "paper_json",
+  "semester",
+  "cognitive_distribution",
+  "blueprint_json"
  ],
  "fields": [
   {
@@ -259,6 +262,21 @@
    "fieldname": "paper_json",
    "fieldtype": "Long Text",
    "label": "Paper JSON Data"
+  },
+  {
+   "fieldname": "semester",
+   "fieldtype": "Data",
+   "label": "Semester"
+  },
+  {
+   "fieldname": "cognitive_distribution",
+   "fieldtype": "Small Text",
+   "label": "Cognitive Level Distribution"
+  },
+  {
+   "fieldname": "blueprint_json",
+   "fieldtype": "Long Text",
+   "label": "Examination Blueprint JSON"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -323,4 +341,3 @@
  "title_field": "title",
  "track_changes": 1
 }
-

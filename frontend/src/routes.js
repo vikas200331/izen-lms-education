@@ -298,6 +298,11 @@ export const routes = [
 		component: () => import('@/pages/AI/AIQuizGeneratorPage.vue'),
 	},
 	{
+		path: '/ai-assessment/intelligence',
+		name: 'AIAssessmentIntelligence',
+		component: () => import('@/pages/AI/AIAssessmentIntelligence.vue'),
+	},
+	{
 		path: '/ai-assessment/question-paper',
 		name: 'AIQuestionPaperGenerator',
 		component: () => import('@/pages/AI/AIQuestionPaperGenerator.vue'),

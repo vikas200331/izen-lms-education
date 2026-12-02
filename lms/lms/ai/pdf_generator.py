@@ -218,6 +218,16 @@ def get_paper_html(paper_doc_name: str, doc_type: str = "question_paper") -> str
 				</div>
 				"""
 
+			img_url = q.get("image_url") or q.get("diagram_url") or ""
+			img_html = (
+				f'<div class="q-image" style="margin: 8px 0 10px 24px;">'
+				f'<img src="{escape_html(img_url)}" alt="Question Diagram" '
+				f'style="max-width: 420px; max-height: 240px; border: 1px solid #cbd5e1; border-radius: 6px; page-break-inside: avoid;" />'
+				f'</div>'
+				if img_url
+				else ""
+			)
+
 			questions_inner += f"""
 			<div class="question-item">
 				<div class="q-header">
@@ -225,6 +235,7 @@ def get_paper_html(paper_doc_name: str, doc_type: str = "question_paper") -> str
 					<span class="q-text">{q_text}</span>
 					<span class="q-marks">({q_marks} Mark{'s' if q_marks > 1 else ''})</span>
 				</div>
+				{img_html}
 				{options_html}
 				{or_html}
 				{answer_snippet}
