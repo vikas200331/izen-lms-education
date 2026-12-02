@@ -56,59 +56,59 @@
 			border: 1px solid rgba(226, 232, 240, 0.8);
 		}
 		.hero-mesh {
-			background-color: #070D18;
+			background-color: #f8fafc;
 			background-image: 
-				radial-gradient(at 10% 20%, rgba(30, 58, 138, 0.5) 0px, transparent 50%),
-				radial-gradient(at 90% 10%, rgba(217, 119, 6, 0.25) 0px, transparent 40%),
-				radial-gradient(at 50% 80%, rgba(14, 165, 233, 0.25) 0px, transparent 50%);
+				radial-gradient(at 10% 15%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+				radial-gradient(at 90% 10%, rgba(99, 102, 241, 0.08) 0px, transparent 45%),
+				radial-gradient(at 50% 90%, rgba(14, 165, 233, 0.06) 0px, transparent 50%);
 		}
 	</style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-400 selection:text-slate-900">
+<body class="bg-white text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
 
 	<!-- TOP NAVIGATION -->
-	<header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-brand-navy/95 backdrop-blur-md border-b border-blue-900/50 shadow-sm">
+	<header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
 		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
 			<!-- Logo -->
 			<a href="/" class="flex items-center gap-3 group">
-				<div class="w-11 h-11 rounded-full overflow-hidden border-2 border-amber-400/40 p-0.5 bg-black shrink-0 shadow-md group-hover:border-amber-400 transition-all">
+				<div class="w-11 h-11 rounded-full overflow-hidden border border-slate-200 p-0.5 bg-white shrink-0 shadow-sm group-hover:border-blue-500 transition-all">
 					<img src="/izensphere-logo.png" alt="iZenSphere Logo" class="w-full h-full object-cover rounded-full" />
 				</div>
 				<div class="flex flex-col">
 					<div class="flex items-center gap-1.5 leading-none">
-						<span class="text-white text-xl font-extrabold tracking-tight">iZenSphere</span>
-						<span class="text-amber-400 text-xl font-black">iLMS</span>
+						<span class="text-slate-900 text-xl font-extrabold tracking-tight">iZenSphere</span>
+						<span class="text-blue-700 text-xl font-black">iLMS</span>
 					</div>
-					<span class="text-[11px] font-medium text-blue-200/80 tracking-wider uppercase mt-0.5">AI Smart Learning</span>
+					<span class="text-[11px] font-semibold text-slate-500 tracking-wider uppercase mt-0.5">AI Smart Learning</span>
 				</div>
 			</a>
 
 			<!-- Nav Links -->
-			<nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-200">
-				<a href="#portals" class="hover:text-amber-400 transition-colors">Portals & Logins</a>
-				<a href="#courses" class="hover:text-amber-400 transition-colors">Courses</a>
-				<a href="#features" class="hover:text-amber-400 transition-colors">AI Capabilities</a>
-				<a href="#metrics" class="hover:text-amber-400 transition-colors">Overview</a>
-				<a href="/lms" class="hover:text-amber-400 transition-colors">LMS App</a>
+			<nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+				<a href="#portals" class="hover:text-blue-700 transition-colors">Portals & Logins</a>
+				<a href="#courses" class="hover:text-blue-700 transition-colors">Courses</a>
+				<a href="#features" class="hover:text-blue-700 transition-colors">Capabilities</a>
+				<a href="#metrics" class="hover:text-blue-700 transition-colors">Overview</a>
+				<a href="/lms" class="hover:text-blue-700 transition-colors">LMS App</a>
 			</nav>
 
 			<!-- Action Buttons -->
 			<div class="flex items-center gap-3">
 				{% if is_logged_in %}
-				<a href="{{ primary_portal }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-md transition-all transform hover:-translate-y-0.5">
+				<a href="{{ primary_portal }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition-all">
 					<i data-lucide="layout-dashboard" class="w-4 h-4"></i>
 					<span>{{ portal_label }}</span>
 				</a>
-				<a href="/api/method/logout" class="hidden sm:inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors">
+				<a href="/api/method/logout" class="hidden sm:inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">
 					Log Out
 				</a>
 				{% else %}
-				<a href="/portal" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400/30 text-white font-semibold text-sm transition-all">
-					<i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+				<a href="/portal" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-semibold text-sm transition-all">
+					<i data-lucide="key-round" class="w-4 h-4 text-blue-700"></i>
 					<span class="hidden sm:inline">Role Logins</span>
 					<span class="sm:hidden">Logins</span>
 				</a>
-				<a href="/portal" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg transition-all transform hover:-translate-y-0.5">
+				<a href="/portal" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition-all">
 					<i data-lucide="log-in" class="w-4 h-4"></i>
 					<span>Sign In</span>
 				</a>
@@ -118,60 +118,60 @@
 	</header>
 
 	<!-- HERO SECTION -->
-	<section class="hero-mesh text-white pt-32 pb-24 lg:pt-40 lg:pb-32 relative overflow-hidden">
+	<section class="hero-mesh text-slate-900 pt-32 pb-20 lg:pt-36 lg:pb-28 relative overflow-hidden border-b border-slate-200">
 		<!-- Background Accents -->
-		<div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]"></div>
+		<div class="absolute inset-0 opacity-40 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px]"></div>
 		
 		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 				
 				<!-- Hero Left Text -->
 				<div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-					<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-400/30 text-amber-400 text-xs font-bold uppercase tracking-widest backdrop-blur-sm">
-						<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+					<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold uppercase tracking-widest">
+						<span class="w-2 h-2 rounded-full bg-blue-600"></span>
 						AI-Driven Education & Multi-Portal LMS
 					</div>
 
-					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.15]">
+					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] text-slate-900">
 						Smart Learning, <br class="hidden sm:block"/>
-						<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-200">
+						<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-600">
 							Tailored Portals
 						</span>
 						for Every Role.
 					</h1>
 
-					<p class="text-lg text-slate-300 max-w-2xl font-normal leading-relaxed mx-auto lg:mx-0">
-						Whether you are a <strong>Student</strong> coding in e-Lab, a <strong>Teacher</strong> conducting live classes and grading practicals, a <strong>Supervisor</strong> auditing courses and question papers, or an <strong>Administrator</strong> managing AI models — iLMS gives you a dedicated workspace.
+					<p class="text-lg text-slate-600 max-w-2xl font-normal leading-relaxed mx-auto lg:mx-0">
+						Whether you are a <strong class="text-slate-900">Student</strong> coding in e-Lab, a <strong class="text-slate-900">Teacher</strong> conducting live classes and grading practicals, a <strong class="text-slate-900">Supervisor</strong> auditing courses and question papers, or an <strong class="text-slate-900">Administrator</strong> managing AI models — iLMS gives you a dedicated workspace.
 					</p>
 
 					<!-- Action Buttons -->
-					<div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-4">
-						<a href="#portals" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-base shadow-xl shadow-amber-500/20 transition-all transform hover:-translate-y-0.5">
+					<div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+						<a href="#portals" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-base shadow-lg shadow-blue-700/15 transition-all transform hover:-translate-y-0.5">
 							<i data-lucide="shield" class="w-5 h-5"></i>
 							<span>Choose Login Portal</span>
 						</a>
-						<a href="#courses" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-base transition-all">
-							<i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
+						<a href="#courses" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-base shadow-sm transition-all">
+							<i data-lucide="book-open" class="w-5 h-5 text-blue-700"></i>
 							<span>Explore Courses</span>
 						</a>
 					</div>
 
 					<!-- Key Highlights Badges -->
-					<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/10 text-xs">
-						<div class="flex items-center gap-2 text-slate-300">
-							<i data-lucide="code-2" class="w-4 h-4 text-amber-400"></i>
+					<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-200 text-xs font-medium text-slate-700">
+						<div class="flex items-center gap-2">
+							<i data-lucide="code-2" class="w-4 h-4 text-blue-600"></i>
 							<span>e-Lab 7-Language IDE</span>
 						</div>
-						<div class="flex items-center gap-2 text-slate-300">
-							<i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i>
+						<div class="flex items-center gap-2">
+							<i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
 							<span>Gemini, OpenAI & Ollama</span>
 						</div>
-						<div class="flex items-center gap-2 text-slate-300">
-							<i data-lucide="video" class="w-4 h-4 text-emerald-400"></i>
+						<div class="flex items-center gap-2">
+							<i data-lucide="video" class="w-4 h-4 text-emerald-600"></i>
 							<span>Meet & Attendance Sync</span>
 						</div>
-						<div class="flex items-center gap-2 text-slate-300">
-							<i data-lucide="award" class="w-4 h-4 text-amber-300"></i>
+						<div class="flex items-center gap-2">
+							<i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
 							<span>Auto Certification</span>
 						</div>
 					</div>
@@ -179,80 +179,77 @@
 
 				<!-- Hero Right Visual Card -->
 				<div class="lg:col-span-5 flex justify-center">
-					<div class="w-full max-w-md glass-card rounded-2xl p-6 shadow-2xl relative border border-white/15">
-						<!-- Glow Accent -->
-						<div class="absolute -top-10 -right-10 w-40 h-40 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
-
-						<div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
-							<div class="flex items-center gap-3">
-								<div class="w-3 h-3 rounded-full bg-rose-500"></div>
-								<div class="w-3 h-3 rounded-full bg-amber-500"></div>
-								<div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+					<div class="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl relative border border-slate-200/90">
+						<div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+							<div class="flex items-center gap-2">
+								<div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+								<div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+								<div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
 								<span class="text-xs text-slate-400 font-mono pl-2">izensphere.portal.hub</span>
 							</div>
-							<span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-full">
+							<span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
 								Role Select
 							</span>
 						</div>
 
-						<h3 class="text-lg font-bold text-white mb-2">Direct Portal Quick-Access</h3>
-						<p class="text-xs text-slate-300 mb-5">Click below to jump directly into your personalized role login portal:</p>
+						<h3 class="text-lg font-bold text-slate-900 mb-1">Direct Portal Quick-Access</h3>
+						<p class="text-xs text-slate-500 mb-5">Click below to jump directly into your personalized role login portal:</p>
 
-						<div class="space-y-3">
+						<div class="space-y-2.5">
 							<!-- Student -->
-							<a href="/portal?role=student" class="flex items-center justify-between p-3.5 rounded-xl bg-blue-950/60 hover:bg-blue-900/60 border border-blue-500/30 transition-all group">
+							<a href="/portal?role=student" class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 transition-all group">
 								<div class="flex items-center gap-3">
-									<div class="w-9 h-9 rounded-lg bg-blue-600/30 text-blue-400 flex items-center justify-center font-bold">
+									<div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
 										<i data-lucide="graduation-cap" class="w-5 h-5"></i>
 									</div>
 									<div>
-										<div class="text-sm font-bold text-white group-hover:text-blue-300 transition-colors">Student Portal</div>
-										<div class="text-[11px] text-slate-400">Courses, e-Lab IDE, AI Quizzes & Certificates</div>
+										<div class="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors">Student Portal</div>
+										<div class="text-[11px] text-slate-500">Courses, e-Lab IDE, AI Quizzes & Certificates</div>
 									</div>
 								</div>
-								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-blue-700 group-hover:translate-x-1 transition-all"></i>
 							</a>
 
 							<!-- Teacher -->
-							<a href="/portal?role=instructor" class="flex items-center justify-between p-3.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/30 transition-all group">
+							<a href="/portal?role=instructor" class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all group">
 								<div class="flex items-center gap-3">
-									<div class="w-9 h-9 rounded-lg bg-purple-600/30 text-purple-400 flex items-center justify-center font-bold">
+									<div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
 										<i data-lucide="presentation" class="w-5 h-5"></i>
 									</div>
 									<div>
-										<div class="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">Instructor / Teacher Portal</div>
-										<div class="text-[11px] text-slate-400">Batches, e-Lab Grading, Attendance & Meet</div>
+										<div class="text-sm font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">Instructor / Teacher Portal</div>
+										<div class="text-[11px] text-slate-500">Batches, e-Lab Grading, Attendance & Meet</div>
 									</div>
 								</div>
-								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-700 group-hover:translate-x-1 transition-all"></i>
 							</a>
 
 							<!-- Supervisor -->
-							<a href="/portal?role=supervisor" class="flex items-center justify-between p-3.5 rounded-xl bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/30 transition-all group">
+							<a href="/portal?role=supervisor" class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200 hover:border-amber-300 transition-all group">
 								<div class="flex items-center gap-3">
-									<div class="w-9 h-9 rounded-lg bg-amber-600/30 text-amber-400 flex items-center justify-center font-bold">
+									<div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
 										<i data-lucide="shield-check" class="w-5 h-5"></i>
 									</div>
 									<div>
-										<div class="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">Supervisor & Evaluator Portal</div>
-										<div class="text-[11px] text-slate-400">Approvals, e-Lab & Attendance Analytics</div>
+										<div class="text-sm font-bold text-slate-900 group-hover:text-amber-700 transition-colors">Supervisor & Evaluator Portal</div>
+										<div class="text-[11px] text-slate-500">Approvals, e-Lab & Attendance Analytics</div>
 									</div>
 								</div>
-								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-amber-700 group-hover:translate-x-1 transition-all"></i>
 							</a>
 
 							<!-- Administrator -->
-							<a href="/portal?role=admin" class="flex items-center justify-between p-3.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/30 transition-all group">
+							<a href="/portal?role=admin" class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-slate-300 transition-all group">
 								<div class="flex items-center gap-3">
-									<div class="w-9 h-9 rounded-lg bg-rose-600/30 text-rose-400 flex items-center justify-center font-bold">
+									<div class="w-9 h-9 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-bold">
 										<i data-lucide="settings" class="w-5 h-5"></i>
 									</div>
 									<div>
-										<div class="text-sm font-bold text-white group-hover:text-rose-300 transition-colors">Administrator Portal</div>
-										<div class="text-[11px] text-slate-400">AI Provider Config, Users, Roles & Security</div>
+										<div class="text-sm font-bold text-slate-900 group-hover:text-slate-950 transition-colors">Administrator Portal</div>
+										<div class="text-[11px] text-slate-500">AI Provider Config, Users, Roles & Security</div>
 									</div>
 								</div>
-								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
+								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-1 transition-all"></i>
 							</a>
 						</div>
 					</div>
@@ -476,45 +473,45 @@
 	</section>
 
 	<!-- METRICS SECTION -->
-	<section id="metrics" class="py-16 bg-brand-navy text-white relative">
+	<section id="metrics" class="py-16 bg-slate-50 text-slate-900 border-b border-slate-200">
 		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 			<div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-				<div class="space-y-1">
-					<div class="text-4xl sm:text-5xl font-black text-amber-400">{{ stats.courses }}+</div>
-					<div class="text-xs uppercase tracking-widest text-slate-300 font-semibold">Active Courses</div>
+				<div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
+					<div class="text-4xl sm:text-5xl font-black text-blue-700">{{ stats.courses }}+</div>
+					<div class="text-xs uppercase tracking-widest text-slate-500 font-semibold">Active Courses</div>
 				</div>
-				<div class="space-y-1">
-					<div class="text-4xl sm:text-5xl font-black text-sky-400">{{ stats.students }}+</div>
-					<div class="text-xs uppercase tracking-widest text-slate-300 font-semibold">Enrolled Students</div>
+				<div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
+					<div class="text-4xl sm:text-5xl font-black text-indigo-700">{{ stats.students }}+</div>
+					<div class="text-xs uppercase tracking-widest text-slate-500 font-semibold">Enrolled Students</div>
 				</div>
-				<div class="space-y-1">
-					<div class="text-4xl sm:text-5xl font-black text-emerald-400">{{ stats.quizzes }}+</div>
-					<div class="text-xs uppercase tracking-widest text-slate-300 font-semibold">AI Quizzes Built</div>
+				<div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
+					<div class="text-4xl sm:text-5xl font-black text-emerald-700">{{ stats.quizzes }}+</div>
+					<div class="text-xs uppercase tracking-widest text-slate-500 font-semibold">AI Quizzes Built</div>
 				</div>
-				<div class="space-y-1">
-					<div class="text-4xl sm:text-5xl font-black text-purple-400">{{ stats.live_classes }}+</div>
-					<div class="text-xs uppercase tracking-widest text-slate-300 font-semibold">Live Class Sessions</div>
+				<div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
+					<div class="text-4xl sm:text-5xl font-black text-amber-600">{{ stats.live_classes }}+</div>
+					<div class="text-xs uppercase tracking-widest text-slate-500 font-semibold">Live Class Sessions</div>
 				</div>
 			</div>
 		</div>
 	</section>
 
 	<!-- BOTTOM CALL TO ACTION -->
-	<section class="py-20 bg-gradient-to-r from-blue-900 to-indigo-950 text-white text-center relative overflow-hidden">
+	<section class="py-20 bg-gradient-to-br from-blue-50 via-indigo-50/70 to-white text-slate-900 text-center border-b border-slate-200">
 		<div class="max-w-4xl mx-auto px-4 relative z-10 space-y-6">
-			<h2 class="text-3xl sm:text-5xl font-black tracking-tight">
+			<h2 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
 				Ready to Experience Next-Gen Learning?
 			</h2>
-			<p class="text-base text-blue-100 max-w-2xl mx-auto leading-relaxed">
+			<p class="text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
 				Access your dedicated role portal now or explore our complete catalog of industry-ready programs.
 			</p>
 			<div class="flex flex-wrap items-center justify-center gap-4 pt-2">
-				<a href="/portal" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-base shadow-2xl transition-all transform hover:-translate-y-0.5">
+				<a href="/portal" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-base shadow-lg shadow-blue-700/15 transition-all transform hover:-translate-y-0.5">
 					<i data-lucide="key-round" class="w-5 h-5"></i>
 					<span>Access Portal Logins</span>
 				</a>
-				<a href="/lms/courses" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-base transition-all">
-					<i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
+				<a href="/lms/courses" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-base shadow-sm transition-all">
+					<i data-lucide="book-open" class="w-5 h-5 text-blue-700"></i>
 					<span>Browse Courses</span>
 				</a>
 			</div>
@@ -522,53 +519,53 @@
 	</section>
 
 	<!-- FOOTER -->
-	<footer class="bg-brand-dark text-slate-400 py-12 border-t border-slate-800 text-xs">
+	<footer class="bg-white text-slate-600 py-12 text-xs">
 		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 			<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
 				<div class="space-y-3">
 					<div class="flex items-center gap-2">
-						<img src="/izensphere-logo.png" alt="iZenSphere" class="w-7 h-7 rounded-full bg-black border border-amber-400/30" />
-						<span class="text-white text-base font-bold">iZenSphere iLMS</span>
+						<img src="/izensphere-logo.png" alt="iZenSphere" class="w-7 h-7 rounded-full bg-white border border-slate-200" />
+						<span class="text-slate-900 text-base font-bold">iZenSphere iLMS</span>
 					</div>
-					<p class="text-slate-400 leading-relaxed">
+					<p class="text-slate-500 leading-relaxed">
 						Smart learning management solution engineered by iZenSphere Consulting for modern educational institutions, colleges, and training academies.
 					</p>
-					<a href="https://www.izensphere.com" target="_blank" class="text-amber-400 hover:underline inline-block font-semibold">www.izensphere.com</a>
+					<a href="https://www.izensphere.com" target="_blank" class="text-blue-700 hover:underline inline-block font-semibold">www.izensphere.com</a>
 				</div>
 
 				<div>
-					<h4 class="text-white font-bold text-sm mb-3">Portal Logins</h4>
+					<h4 class="text-slate-900 font-bold text-sm mb-3">Portal Logins</h4>
 					<ul class="space-y-2">
-						<li><a href="/portal?role=student" class="hover:text-amber-400 transition-colors">Student Login</a></li>
-						<li><a href="/portal?role=instructor" class="hover:text-amber-400 transition-colors">Instructor / Teacher Login</a></li>
-						<li><a href="/portal?role=supervisor" class="hover:text-amber-400 transition-colors">Supervisor & Evaluator Login</a></li>
-						<li><a href="/portal?role=admin" class="hover:text-amber-400 transition-colors">Administrator Login</a></li>
+						<li><a href="/portal?role=student" class="hover:text-blue-700 transition-colors">Student Login</a></li>
+						<li><a href="/portal?role=instructor" class="hover:text-blue-700 transition-colors">Instructor / Teacher Login</a></li>
+						<li><a href="/portal?role=supervisor" class="hover:text-blue-700 transition-colors">Supervisor & Evaluator Login</a></li>
+						<li><a href="/portal?role=admin" class="hover:text-blue-700 transition-colors">Administrator Login</a></li>
 					</ul>
 				</div>
 
 				<div>
-					<h4 class="text-white font-bold text-sm mb-3">LMS Modules</h4>
+					<h4 class="text-slate-900 font-bold text-sm mb-3">LMS Modules</h4>
 					<ul class="space-y-2">
-						<li><a href="/lms/courses" class="hover:text-amber-400 transition-colors">Course Catalog</a></li>
-						<li><a href="/lms/elab" class="hover:text-amber-400 transition-colors">Izensphere e-Lab</a></li>
-						<li><a href="/lms/attendance" class="hover:text-amber-400 transition-colors">Attendance Management</a></li>
-						<li><a href="/lms/ai-assessment/quiz-generator" class="hover:text-amber-400 transition-colors">AI Quiz & Paper Generator</a></li>
+						<li><a href="/lms/courses" class="hover:text-blue-700 transition-colors">Course Catalog</a></li>
+						<li><a href="/lms/elab" class="hover:text-blue-700 transition-colors">Izensphere e-Lab</a></li>
+						<li><a href="/lms/attendance" class="hover:text-blue-700 transition-colors">Attendance Management</a></li>
+						<li><a href="/lms/ai-assessment/quiz-generator" class="hover:text-blue-700 transition-colors">AI Quiz & Paper Generator</a></li>
 					</ul>
 				</div>
 
 				<div>
-					<h4 class="text-white font-bold text-sm mb-3">Support & Contact</h4>
+					<h4 class="text-slate-900 font-bold text-sm mb-3">Support & Contact</h4>
 					<p class="leading-relaxed mb-2">Technical Assistance & Admissions Inquiry:</p>
-					<div class="font-mono text-slate-300">support@izensphere.com</div>
-					<div class="mt-2 text-slate-500">Powered by Frappe LMS & Google Gemini AI</div>
+					<div class="font-mono text-slate-800">support@izensphere.com</div>
+					<div class="mt-2 text-slate-400">Powered by Frappe LMS & Google Gemini AI</div>
 				</div>
 			</div>
 
-			<div class="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+			<div class="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
 				<div>© 2026 iZenSphere Consulting. All Rights Reserved.</div>
 				<div class="flex items-center gap-6">
-					<a href="/portal" class="text-slate-400 hover:text-white transition-colors">Multi-Role Portal</a>
-					<a href="/lms" class="text-slate-400 hover:text-white transition-colors">LMS Application</a>
+					<a href="/portal" class="text-slate-500 hover:text-slate-900 transition-colors">Multi-Role Portal</a>
+					<a href="/lms" class="text-slate-500 hover:text-slate-900 transition-colors">LMS Application</a>
 				</div>
 			</div>
 		</div>

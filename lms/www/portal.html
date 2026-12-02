@@ -43,35 +43,34 @@
 			font-family: 'Plus Jakarta Sans', sans-serif;
 		}
 		.portal-mesh {
-			background-color: #070D18;
+			background-color: #f8fafc;
 			background-image: 
-				radial-gradient(at 15% 15%, rgba(30, 58, 138, 0.45) 0px, transparent 50%),
-				radial-gradient(at 85% 85%, rgba(217, 119, 6, 0.2) 0px, transparent 50%),
-				radial-gradient(at 50% 50%, rgba(15, 23, 42, 0.8) 0px, transparent 100%);
+				radial-gradient(at 15% 15%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+				radial-gradient(at 85% 85%, rgba(99, 102, 241, 0.07) 0px, transparent 50%);
 		}
 	</style>
 </head>
-<body class="portal-mesh min-h-screen text-slate-800 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-900">
+<body class="portal-mesh min-h-screen text-slate-800 flex flex-col justify-between selection:bg-blue-600 selection:text-white">
 
 	<!-- TOP HEADER -->
-	<header class="w-full border-b border-blue-900/40 bg-brand-navy/80 backdrop-blur-md px-4 sm:px-8 py-4">
+	<header class="w-full border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 sm:px-8 py-4">
 		<div class="max-w-7xl mx-auto flex items-center justify-between">
 			<!-- Logo -->
 			<a href="/" class="flex items-center gap-3 group">
-				<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-amber-400/40 p-0.5 bg-black shrink-0 shadow group-hover:border-amber-400 transition-all">
+				<div class="w-10 h-10 rounded-full overflow-hidden border border-slate-200 p-0.5 bg-white shrink-0 shadow-sm group-hover:border-blue-500 transition-all">
 					<img src="/izensphere-logo.png" alt="iZenSphere Logo" class="w-full h-full object-cover rounded-full" />
 				</div>
 				<div class="flex flex-col">
 					<div class="flex items-center gap-1.5 leading-none">
-						<span class="text-white text-lg font-extrabold tracking-tight">iZenSphere</span>
-						<span class="text-amber-400 text-lg font-black">iLMS</span>
+						<span class="text-slate-900 text-lg font-extrabold tracking-tight">iZenSphere</span>
+						<span class="text-blue-700 text-lg font-black">iLMS</span>
 					</div>
-					<span class="text-[10px] font-medium text-blue-200/80 tracking-wider uppercase mt-0.5">Role-Based Authentication Hub</span>
+					<span class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase mt-0.5">Role-Based Authentication Hub</span>
 				</div>
 			</a>
 
-			<div class="flex items-center gap-4 text-xs font-semibold text-slate-300">
-				<a href="/" class="inline-flex items-center gap-1.5 hover:text-amber-400 transition-colors">
+			<div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+				<a href="/" class="inline-flex items-center gap-1.5 hover:text-blue-700 transition-colors">
 					<i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
 					<span>Back to Main Website</span>
 				</a>
@@ -85,20 +84,20 @@
 			
 			<!-- Card Header -->
 			<div class="text-center mb-6 space-y-2">
-				<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/30 text-amber-400 text-[11px] font-bold uppercase tracking-wider">
+				<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-bold uppercase tracking-wider">
 					<i data-lucide="shield" class="w-3.5 h-3.5"></i>
 					<span>Authorized Portal Access</span>
 				</div>
-				<h1 class="text-3xl font-extrabold text-white tracking-tight">
+				<h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">
 					Select Your Login Portal
 				</h1>
-				<p class="text-xs text-slate-300">
+				<p class="text-xs text-slate-500">
 					Select your institutional persona below to access your dedicated dashboard.
 				</p>
 			</div>
 
 			<!-- Role Selection Tabs -->
-			<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 bg-slate-900/80 rounded-2xl border border-slate-700/60 mb-6 backdrop-blur-md">
+			<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 bg-slate-200/70 rounded-2xl border border-slate-200 mb-6">
 				<!-- Student Tab -->
 				<button type="button" onclick="selectRole('student')" id="tab-student" class="role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
 					<i data-lucide="graduation-cap" class="w-4 h-4"></i>
@@ -265,14 +264,14 @@
 			</div>
 
 			<!-- Bottom Help Link -->
-			<div class="text-center mt-6 text-xs text-slate-400">
-				Need help logging in? Contact support at <a href="mailto:support@izensphere.com" class="text-amber-400 hover:underline font-mono">support@izensphere.com</a>
+			<div class="text-center mt-6 text-xs text-slate-500">
+				Need help logging in? Contact support at <a href="mailto:support@izensphere.com" class="text-blue-700 hover:underline font-mono">support@izensphere.com</a>
 			</div>
 		</div>
 	</main>
 
 	<!-- FOOTER -->
-	<footer class="w-full text-center py-4 text-xs text-slate-500 border-t border-blue-900/20">
+	<footer class="w-full text-center py-4 text-xs text-slate-500 border-t border-slate-200 bg-white/80">
 		© 2026 iZenSphere Consulting. Smart AI Learning Management System.
 	</footer>
 
@@ -344,9 +343,9 @@
 			['student', 'instructor', 'supervisor', 'admin'].forEach(k => {
 				const tab = document.getElementById(`tab-${k}`);
 				if (k === roleKey) {
-					tab.className = 'role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all bg-amber-400 text-slate-950 shadow-md';
+					tab.className = 'role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all bg-white text-blue-700 shadow-sm border border-slate-200';
 				} else {
-					tab.className = 'role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-white/5';
+					tab.className = 'role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/60';
 				}
 			});
 
