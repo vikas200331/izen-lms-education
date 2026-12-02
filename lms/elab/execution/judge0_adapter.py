@@ -63,6 +63,9 @@ def _get_judge0_config() -> tuple[str, dict[str, str]]:
 	if api_key:
 		auth_header = settings.judge0_auth_header or "X-Auth-Token"
 		headers[auth_header] = api_key
+		if "rapidapi.com" in base_url:
+			from urllib.parse import urlparse
+			headers["X-RapidAPI-Host"] = urlparse(base_url).netloc
 	return base_url, headers
 
 
