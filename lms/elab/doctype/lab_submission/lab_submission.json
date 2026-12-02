@@ -1,0 +1,313 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 05:25:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "experiment",
+  "programming_lab",
+  "course",
+  "assignment",
+  "student",
+  "student_name",
+  "column_break_sub",
+  "language",
+  "submitted_at",
+  "attempt_number",
+  "provider_used",
+  "runtime_version",
+  "execution_status",
+  "evaluation_status",
+  "section_break_marks",
+  "total_test_cases",
+  "passed_test_cases",
+  "automatic_marks",
+  "manual_marks",
+  "final_marks",
+  "max_marks",
+  "evaluated_by",
+  "evaluated_at",
+  "published",
+  "section_break_code",
+  "source_code",
+  "additional_files",
+  "test_case_results",
+  "teacher_comments"
+ ],
+ "fields": [
+  {
+   "fieldname": "experiment",
+   "fieldtype": "Link",
+   "label": "Experiment",
+   "options": "Lab Experiment",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "programming_lab",
+   "fieldtype": "Link",
+   "label": "Programming Lab",
+   "options": "Programming Lab",
+   "fetch_from": "experiment.programming_lab",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "LMS Course",
+   "fetch_from": "experiment.course",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "assignment",
+   "fieldtype": "Link",
+   "label": "Assignment",
+   "options": "Lab Assignment"
+  },
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "label": "Student",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "student_name",
+   "fieldtype": "Data",
+   "label": "Student Name",
+   "fetch_from": "student.full_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_sub",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Select",
+   "label": "Language",
+   "options": "Python\nJava\nC\nC++\nJavaScript\nSQL\nPHP",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "submitted_at",
+   "fieldtype": "Datetime",
+   "label": "Submitted At",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "attempt_number",
+   "fieldtype": "Int",
+   "label": "Attempt Number",
+   "default": "1"
+  },
+  {
+   "fieldname": "provider_used",
+   "fieldtype": "Data",
+   "label": "Provider Used"
+  },
+  {
+   "fieldname": "runtime_version",
+   "fieldtype": "Data",
+   "label": "Runtime Version"
+  },
+  {
+   "fieldname": "execution_status",
+   "fieldtype": "Select",
+   "label": "Execution Status",
+   "options": "Pending\nRunning\nCompleted\nCompilation Error\nRuntime Error\nTime Limit Exceeded\nMemory Limit Exceeded\nFailed",
+   "default": "Pending",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "evaluation_status",
+   "fieldtype": "Select",
+   "label": "Evaluation Status",
+   "options": "Pending\nAuto Evaluated\nUnder Review\nEvaluated\nResubmission Requested\nPublished",
+   "default": "Pending",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_break_marks",
+   "fieldtype": "Section Break",
+   "label": "Marks & Results"
+  },
+  {
+   "fieldname": "total_test_cases",
+   "fieldtype": "Int",
+   "label": "Total Test Cases",
+   "default": "0"
+  },
+  {
+   "fieldname": "passed_test_cases",
+   "fieldtype": "Int",
+   "label": "Passed Test Cases",
+   "default": "0"
+  },
+  {
+   "fieldname": "automatic_marks",
+   "fieldtype": "Float",
+   "label": "Automatic Marks",
+   "default": "0"
+  },
+  {
+   "fieldname": "manual_marks",
+   "fieldtype": "Float",
+   "label": "Manual Marks",
+   "default": "0"
+  },
+  {
+   "fieldname": "final_marks",
+   "fieldtype": "Float",
+   "label": "Final Marks",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "max_marks",
+   "fieldtype": "Float",
+   "label": "Max Marks",
+   "default": "0"
+  },
+  {
+   "fieldname": "evaluated_by",
+   "fieldtype": "Link",
+   "label": "Evaluated By",
+   "options": "User"
+  },
+  {
+   "fieldname": "evaluated_at",
+   "fieldtype": "Datetime",
+   "label": "Evaluated At"
+  },
+  {
+   "fieldname": "published",
+   "fieldtype": "Check",
+   "label": "Published",
+   "default": "0"
+  },
+  {
+   "fieldname": "section_break_code",
+   "fieldtype": "Section Break",
+   "label": "Submitted Code & Feedback"
+  },
+  {
+   "fieldname": "source_code",
+   "fieldtype": "Code",
+   "label": "Source Code",
+   "reqd": 1
+  },
+  {
+   "fieldname": "additional_files",
+   "fieldtype": "Table",
+   "label": "Additional Program Files",
+   "options": "Additional Program Files"
+  },
+  {
+   "fieldname": "test_case_results",
+   "fieldtype": "Table",
+   "label": "Test Case Results",
+   "options": "Test Case Results"
+  },
+  {
+   "fieldname": "teacher_comments",
+   "fieldtype": "Text Editor",
+   "label": "Teacher Comments"
+  }
+ ],
+ "istable": 0,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-12-02 05:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "ELab",
+ "name": "Lab Submission",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Moderator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Course Creator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Batch Evaluator",
+   "read": 1,
+   "write": 1,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Principal",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "LMS Student",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:SUB-{YYYY}-{#####}"
+}

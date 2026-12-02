@@ -1,0 +1,193 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 05:25:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "submission",
+  "experiment",
+  "student",
+  "evaluator",
+  "evaluated_at",
+  "column_break_evl",
+  "automatic_marks",
+  "manual_marks",
+  "final_marks",
+  "previous_final_marks",
+  "status",
+  "section_break_rubric",
+  "comments",
+  "rubric_scores"
+ ],
+ "fields": [
+  {
+   "fieldname": "submission",
+   "fieldtype": "Link",
+   "label": "Submission",
+   "options": "Lab Submission",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "experiment",
+   "fieldtype": "Link",
+   "label": "Experiment",
+   "options": "Lab Experiment",
+   "fetch_from": "submission.experiment",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "label": "Student",
+   "options": "User",
+   "fetch_from": "submission.student",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "evaluator",
+   "fieldtype": "Link",
+   "label": "Evaluator",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "evaluated_at",
+   "fieldtype": "Datetime",
+   "label": "Evaluated At",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_evl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "automatic_marks",
+   "fieldtype": "Float",
+   "label": "Automatic Marks",
+   "default": "0"
+  },
+  {
+   "fieldname": "manual_marks",
+   "fieldtype": "Float",
+   "label": "Manual Marks",
+   "default": "0"
+  },
+  {
+   "fieldname": "final_marks",
+   "fieldtype": "Float",
+   "label": "Final Marks",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "previous_final_marks",
+   "fieldtype": "Float",
+   "label": "Previous Final Marks",
+   "default": "0"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nResubmission Requested\nPublished",
+   "default": "Draft",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_break_rubric",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "comments",
+   "fieldtype": "Text Editor",
+   "label": "Comments"
+  },
+  {
+   "fieldname": "rubric_scores",
+   "fieldtype": "Table",
+   "label": "Rubric Scores",
+   "options": "Evaluation Rubric"
+  }
+ ],
+ "istable": 0,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-12-02 05:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "ELab",
+ "name": "Lab Evaluation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Moderator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Course Creator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Batch Evaluator",
+   "read": 1,
+   "write": 1,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Principal",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:EVL-{YYYY}-{#####}"
+}

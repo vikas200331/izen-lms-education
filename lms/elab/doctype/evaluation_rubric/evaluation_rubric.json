@@ -1,0 +1,52 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 05:25:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "criterion",
+  "max_marks",
+  "awarded_marks",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "criterion",
+   "fieldtype": "Data",
+   "label": "Criterion",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "max_marks",
+   "fieldtype": "Float",
+   "label": "Max Marks",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "awarded_marks",
+   "fieldtype": "Float",
+   "label": "Awarded Marks",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "in_list_view": 1
+  }
+ ],
+ "istable": 1,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-12-02 05:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "ELab",
+ "name": "Evaluation Rubric",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

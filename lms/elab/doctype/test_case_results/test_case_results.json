@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 05:25:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "test_case",
+  "test_case_title",
+  "is_hidden",
+  "passed",
+  "marks_awarded",
+  "max_marks",
+  "status",
+  "execution_time_ms",
+  "memory_kb",
+  "actual_output",
+  "expected_output",
+  "error_output"
+ ],
+ "fields": [
+  {
+   "fieldname": "test_case",
+   "fieldtype": "Link",
+   "label": "Test Case",
+   "options": "Lab Test Case"
+  },
+  {
+   "fieldname": "test_case_title",
+   "fieldtype": "Data",
+   "label": "Test Case Title",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_hidden",
+   "fieldtype": "Check",
+   "label": "Is Hidden",
+   "default": "0"
+  },
+  {
+   "fieldname": "passed",
+   "fieldtype": "Check",
+   "label": "Passed",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "marks_awarded",
+   "fieldtype": "Float",
+   "label": "Marks Awarded",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "max_marks",
+   "fieldtype": "Float",
+   "label": "Max Marks",
+   "default": "0"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "label": "Status",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "execution_time_ms",
+   "fieldtype": "Float",
+   "label": "Execution Time (ms)"
+  },
+  {
+   "fieldname": "memory_kb",
+   "fieldtype": "Float",
+   "label": "Memory (KB)"
+  },
+  {
+   "fieldname": "actual_output",
+   "fieldtype": "Small Text",
+   "label": "Actual Output"
+  },
+  {
+   "fieldname": "expected_output",
+   "fieldtype": "Small Text",
+   "label": "Expected Output"
+  },
+  {
+   "fieldname": "error_output",
+   "fieldtype": "Small Text",
+   "label": "Error Output"
+  }
+ ],
+ "istable": 1,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-12-02 05:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "ELab",
+ "name": "Test Case Results",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

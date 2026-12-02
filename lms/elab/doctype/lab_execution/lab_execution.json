@@ -1,0 +1,225 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 05:25:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "experiment",
+  "student",
+  "submission",
+  "language",
+  "provider",
+  "runtime_version",
+  "provider_token",
+  "column_break_exe",
+  "status",
+  "execution_time_ms",
+  "memory_kb",
+  "api_latency_ms",
+  "is_test_run",
+  "section_break_io",
+  "source_code",
+  "stdin",
+  "stdout",
+  "stderr",
+  "compile_output"
+ ],
+ "fields": [
+  {
+   "fieldname": "experiment",
+   "fieldtype": "Link",
+   "label": "Experiment",
+   "options": "Lab Experiment",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "label": "Student",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "submission",
+   "fieldtype": "Link",
+   "label": "Submission",
+   "options": "Lab Submission",
+   "search_index": 1
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Data",
+   "label": "Language",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "Judge0\nPiston\nSQLite",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "runtime_version",
+   "fieldtype": "Data",
+   "label": "Runtime Version"
+  },
+  {
+   "fieldname": "provider_token",
+   "fieldtype": "Data",
+   "label": "Provider Token"
+  },
+  {
+   "fieldname": "column_break_exe",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Queued\nRunning\nAccepted\nWrong Answer\nCompilation Error\nRuntime Error\nTime Limit Exceeded\nMemory Limit Exceeded\nInternal Error",
+   "default": "Queued",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "execution_time_ms",
+   "fieldtype": "Float",
+   "label": "Execution Time (ms)"
+  },
+  {
+   "fieldname": "memory_kb",
+   "fieldtype": "Float",
+   "label": "Memory (KB)"
+  },
+  {
+   "fieldname": "api_latency_ms",
+   "fieldtype": "Float",
+   "label": "API Latency (ms)"
+  },
+  {
+   "fieldname": "is_test_run",
+   "fieldtype": "Check",
+   "label": "Is Test Run",
+   "default": "0"
+  },
+  {
+   "fieldname": "section_break_io",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "source_code",
+   "fieldtype": "Code",
+   "label": "Source Code"
+  },
+  {
+   "fieldname": "stdin",
+   "fieldtype": "Small Text",
+   "label": "Standard Input"
+  },
+  {
+   "fieldname": "stdout",
+   "fieldtype": "Code",
+   "label": "Standard Output"
+  },
+  {
+   "fieldname": "stderr",
+   "fieldtype": "Code",
+   "label": "Standard Error"
+  },
+  {
+   "fieldname": "compile_output",
+   "fieldtype": "Code",
+   "label": "Compilation Output"
+  }
+ ],
+ "istable": 0,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-12-02 05:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "ELab",
+ "name": "Lab Execution",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Moderator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Instructor",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Course Creator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Batch Evaluator",
+   "read": 1,
+   "write": 1,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "Principal",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  },
+  {
+   "role": "LMS Student",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:EXE-{YYYY}-{#####}"
+}

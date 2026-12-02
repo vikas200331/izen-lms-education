@@ -1,0 +1,177 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 05:25:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "default_provider",
+  "fallback_provider",
+  "enable_fallback",
+  "allow_fallback_on_evaluation",
+  "column_break_settings",
+  "max_source_size_kb",
+  "max_output_size_kb",
+  "default_timeout_seconds",
+  "default_memory_limit_mb",
+  "rate_limit_per_minute",
+  "sql_max_rows",
+  "section_break_judge0",
+  "judge0_base_url",
+  "judge0_api_key",
+  "judge0_auth_header",
+  "section_break_piston",
+  "piston_base_url",
+  "piston_api_key"
+ ],
+ "fields": [
+  {
+   "fieldname": "default_provider",
+   "fieldtype": "Select",
+   "label": "Default Execution Provider",
+   "options": "Judge0\nPiston",
+   "default": "Judge0"
+  },
+  {
+   "fieldname": "fallback_provider",
+   "fieldtype": "Select",
+   "label": "Fallback Provider",
+   "options": "\nJudge0\nPiston",
+   "default": ""
+  },
+  {
+   "fieldname": "enable_fallback",
+   "fieldtype": "Check",
+   "label": "Enable Fallback for Test Runs",
+   "default": "0"
+  },
+  {
+   "fieldname": "allow_fallback_on_evaluation",
+   "fieldtype": "Check",
+   "label": "Allow Fallback on Evaluation",
+   "default": "0"
+  },
+  {
+   "fieldname": "column_break_settings",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "max_source_size_kb",
+   "fieldtype": "Int",
+   "label": "Max Source Size (KB)",
+   "default": "64"
+  },
+  {
+   "fieldname": "max_output_size_kb",
+   "fieldtype": "Int",
+   "label": "Max Output Size (KB)",
+   "default": "128"
+  },
+  {
+   "fieldname": "default_timeout_seconds",
+   "fieldtype": "Float",
+   "label": "Default Timeout (s)",
+   "default": "5"
+  },
+  {
+   "fieldname": "default_memory_limit_mb",
+   "fieldtype": "Int",
+   "label": "Default Memory Limit (MB)",
+   "default": "256"
+  },
+  {
+   "fieldname": "rate_limit_per_minute",
+   "fieldtype": "Int",
+   "label": "Rate Limit (executions/min/user)",
+   "default": "30"
+  },
+  {
+   "fieldname": "sql_max_rows",
+   "fieldtype": "Int",
+   "label": "SQL Max Result Rows",
+   "default": "500"
+  },
+  {
+   "fieldname": "section_break_judge0",
+   "fieldtype": "Section Break",
+   "label": "Judge0 Configuration"
+  },
+  {
+   "fieldname": "judge0_base_url",
+   "fieldtype": "Data",
+   "label": "Judge0 Base URL",
+   "default": "https://ce.judge0.com"
+  },
+  {
+   "fieldname": "judge0_api_key",
+   "fieldtype": "Password",
+   "label": "Judge0 API Key"
+  },
+  {
+   "fieldname": "judge0_auth_header",
+   "fieldtype": "Data",
+   "label": "Judge0 Auth Header",
+   "default": "X-Auth-Token"
+  },
+  {
+   "fieldname": "section_break_piston",
+   "fieldtype": "Section Break",
+   "label": "Piston Configuration"
+  },
+  {
+   "fieldname": "piston_base_url",
+   "fieldtype": "Data",
+   "label": "Piston Base URL",
+   "default": "https://emkc.org/api/v2/piston"
+  },
+  {
+   "fieldname": "piston_api_key",
+   "fieldtype": "Password",
+   "label": "Piston API Key"
+  }
+ ],
+ "istable": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-02 05:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "ELab",
+ "name": "e-Lab Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Moderator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Principal",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "export": 1,
+   "print": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

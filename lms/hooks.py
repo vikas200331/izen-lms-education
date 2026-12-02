@@ -102,6 +102,14 @@ permission_query_conditions = {
 	"Course Lesson": "lms.lms.doctype.course_lesson.course_lesson.get_permission_query_conditions",
 	"AI Question Paper": "lms.lms.doctype.ai_question_paper.ai_question_paper.get_permission_query_conditions",
 	"LMS Support Ticket": "lms.lms.doctype.lms_support_ticket.lms_support_ticket.get_permission_query_conditions",
+	"LMS Daily Attendance": "lms.attendance.permissions.daily_attendance_query_conditions",
+	"LMS Class Attendance": "lms.attendance.permissions.class_attendance_query_conditions",
+	"LMS Attendance Correction Request": "lms.attendance.permissions.correction_request_query_conditions",
+	"Programming Lab": "lms.elab.permissions.programming_lab_query_conditions",
+	"Lab Experiment": "lms.elab.permissions.lab_experiment_query_conditions",
+	"Lab Submission": "lms.elab.permissions.lab_submission_query_conditions",
+	"Lab Draft": "lms.elab.permissions.lab_draft_query_conditions",
+	"Lab Execution": "lms.elab.permissions.lab_execution_query_conditions",
 }
 
 has_permission = {
@@ -115,13 +123,13 @@ has_permission = {
 	"LMS Daily Attendance": "lms.attendance.permissions.daily_attendance_has_permission",
 	"LMS Class Attendance": "lms.attendance.permissions.class_attendance_has_permission",
 	"LMS Attendance Correction Request": "lms.attendance.permissions.correction_request_has_permission",
+	"Programming Lab": "lms.elab.permissions.programming_lab_has_permission",
+	"Lab Experiment": "lms.elab.permissions.lab_experiment_has_permission",
+	"Lab Test Case": "lms.elab.permissions.lab_test_case_has_permission",
+	"Lab Submission": "lms.elab.permissions.lab_submission_has_permission",
+	"Lab Draft": "lms.elab.permissions.lab_draft_has_permission",
+	"Lab Execution": "lms.elab.permissions.lab_execution_has_permission",
 	"File": "lms.lms.permissions.file_has_permission",
-}
-
-permission_query_conditions = {
-	"LMS Daily Attendance": "lms.attendance.permissions.daily_attendance_query_conditions",
-	"LMS Class Attendance": "lms.attendance.permissions.class_attendance_query_conditions",
-	"LMS Attendance Correction Request": "lms.attendance.permissions.correction_request_query_conditions",
 }
 
 # DocType Class
