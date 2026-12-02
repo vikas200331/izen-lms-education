@@ -640,7 +640,9 @@ const tabs = computed<DetailTab[]>(() => [
 		label: __('e-Lab'),
 		component: markRaw(CourseELabTab),
 		icon: 'lucide-code-2',
-		when: isAdmin.value || Boolean(course.data?.membership),
+		when:
+			(isAdmin.value || Boolean(course.data?.membership)) &&
+			Boolean(course.data?.has_elab || course.data?.enable_elab),
 	},
 ])
 

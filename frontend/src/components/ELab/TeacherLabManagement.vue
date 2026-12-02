@@ -18,9 +18,10 @@
 		<!-- Create Lab Form -->
 		<div v-if="showCreateLab" class="bg-white border rounded-xl p-4 space-y-3">
 			<h3 class="font-medium text-sm text-slate-900">{{ __('Create Programming Lab') }}</h3>
-			<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+			<div class="grid grid-cols-1 md:grid-cols-4 gap-3">
 				<input v-model="newLab.title" type="text" :placeholder="__('Lab Title')" class="border rounded-md px-3 py-2 text-sm" />
 				<input v-model="newLab.course" type="text" :placeholder="__('LMS Course ID (optional)')" class="border rounded-md px-3 py-2 text-sm" />
+				<input v-model="newLab.batch" type="text" :placeholder="__('LMS Batch ID (optional)')" class="border rounded-md px-3 py-2 text-sm" />
 				<input v-model="newLab.academic_period" type="text" :placeholder="__('Academic Period (e.g. 2026-Sem1)')" class="border rounded-md px-3 py-2 text-sm" />
 			</div>
 			<textarea v-model="newLab.description" rows="2" :placeholder="__('Description')" class="w-full border rounded-md px-3 py-2 text-sm" />
@@ -103,6 +104,7 @@ import { Button, call, toast } from 'frappe-ui'
 const props = defineProps<{
 	labs: Record<string, any>[]
 	defaultCourse?: string
+	defaultBatch?: string
 }>()
 
 const emit = defineEmits<{
@@ -118,6 +120,7 @@ const savingExp = ref(false)
 const newLab = ref({
 	title: '',
 	course: props.defaultCourse || '',
+	batch: props.defaultBatch || '',
 	academic_period: '',
 	description: '',
 	is_standalone: false,

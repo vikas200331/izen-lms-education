@@ -236,6 +236,7 @@ import { useScreenSize } from '@/utils/composables'
 import AdminBatchDashboard from '@/pages/Batches/components/AdminBatchDashboard.vue'
 import StudentBatchDashboard from '@/pages/Batches/components/BatchDashboard.vue'
 import BatchOverview from '@/pages/Batches/BatchOverview.vue'
+import BatchELabTab from '@/components/ELab/BatchELabTab.vue'
 import LiveClass from '@/pages/Batches/components/LiveClass.vue'
 import dayjs from 'dayjs'
 import Announcements from '@/pages/Batches/components/Announcements.vue'
@@ -348,6 +349,13 @@ const tabs = computed(() => {
 			component: markRaw(Discussions),
 			icon: 'lucide-message-circle',
 			when: enrolled,
+		},
+		{
+			key: 'elab',
+			label: __('e-Lab'),
+			component: markRaw(BatchELabTab),
+			icon: 'lucide-code-2',
+			when: enrolled && Boolean(batch.data?.has_elab || batch.data?.enable_elab),
 		},
 		{
 			key: 'settings',

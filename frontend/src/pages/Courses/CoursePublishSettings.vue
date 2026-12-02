@@ -22,6 +22,13 @@
 					:label="__('Self enrollment')"
 					:description="__('Let users enroll themselves.')"
 				/>
+				<BooleanSwitch
+					size="sm"
+					v-model="doc.enable_elab"
+					:label="__('Enable e-Lab')"
+					:description="__('Enable the online programming laboratory for this course.')"
+					@update:modelValue="markDirty()"
+				/>
 			</div>
 		</CollapsibleSection>
 

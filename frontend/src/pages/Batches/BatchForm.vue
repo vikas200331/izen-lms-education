@@ -132,6 +132,12 @@
 								:label="__('Evaluation')"
 								:description="__('Enable evaluations for batch participants.')"
 							/>
+							<BooleanSwitch
+								size="sm"
+								v-model="batchDetail.doc.enable_elab"
+								:label="__('Enable e-Lab')"
+								:description="__('Enable the online programming laboratory for this batch.')"
+							/>
 							<FormControl
 								v-if="batchDetail.doc.evaluation"
 								v-model="batchDetail.doc.evaluation_end_date"

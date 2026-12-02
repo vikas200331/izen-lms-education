@@ -1,6 +1,6 @@
 <template>
 	<div>
-		<PageHeader v-if="!course" :breadcrumbs="breadcrumbs" />
+		<PageHeader v-if="!course && !batch" :breadcrumbs="breadcrumbs" />
 		<div class="p-4 md:p-6 max-w-7xl mx-auto w-full space-y-6">
 			<!-- Header -->
 			<div class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -66,8 +66,8 @@
 						</div>
 					</div>
 
-					<!-- Available Standalone Labs -->
-					<div v-if="availableLabs.length" class="space-y-3">
+					<!-- Available Standalone Labs (only in standalone e-Lab hub) -->
+					<div v-if="!course && !batch && availableLabs.length" class="space-y-3">
 						<h2 class="text-sm font-semibold text-slate-800">{{ __('Available Standalone Labs') }}</h2>
 						<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 							<div
@@ -101,6 +101,7 @@
 				v-else-if="activeTab === 'manage'"
 				:labs="labs"
 				:default-course="course"
+				:default-batch="batch"
 				@refresh="loadLabs"
 			/>
 
@@ -130,6 +131,7 @@ import EngineComparison from '@/components/ELab/EngineComparison.vue'
 
 const props = defineProps<{
 	course?: string
+	batch?: string
 }>()
 
 const router = useRouter()
@@ -167,6 +169,7 @@ const loadLabs = async () => {
 	try {
 		const res = await call('lms.elab.api.get_my_labs', {
 			course: props.course || null,
+			batch: props.batch || null,
 		})
 		labs.value = res.labs || []
 		availableLabs.value = res.available_labs || []

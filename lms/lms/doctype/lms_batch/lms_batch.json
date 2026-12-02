@@ -25,6 +25,7 @@
         "category",
         "section_break_cssv",
         "evaluation",
+        "enable_elab",
         "evaluation_end_date",
         "column_break_wfkz",
         "certification",
@@ -427,6 +428,12 @@
             "fieldname": "evaluation",
             "fieldtype": "Check",
             "label": "Evaluation"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_elab",
+            "fieldtype": "Check",
+            "label": "Enable e-Lab"
         },
         {
             "fieldname": "section_break_wuxt",

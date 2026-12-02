@@ -1141,6 +1141,7 @@ def get_course_fields():
 		"upcoming",
 		"featured",
 		"disable_self_learning",
+		"enable_elab",
 		"published_on",
 		"category",
 		"status",
@@ -1190,6 +1191,10 @@ def get_course_details(course: str):
 		frappe.db.set_value("LMS Course", course, "rating", live_rating)
 	course_details.update(get_course_content_stats(course))
 	course_details.transitions = get_workflow_transitions(course_details.name, "LMS Course")
+	course_details.has_elab = bool(
+		course_details.get("enable_elab")
+		or frappe.db.exists("Programming Lab", {"course": course})
+	)
 	# course_details.is_instructor = is_instructor(course_details.name)
 	if course_details.paid_course or course_details.paid_certificate:
 		"""course_details.course_price, course_details.currency = check_multicurrency(
@@ -1614,6 +1619,7 @@ def get_batch_details(batch: str):
 			"certification",
 			"workflow_state",
 			"evaluation",
+			"enable_elab",
 			"timezone",
 			"category",
 			"zoom_account",
@@ -1626,6 +1632,12 @@ def get_batch_details(batch: str):
 
 	batch_details.instructors = get_instructors("LMS Batch", batch)
 	batch_details.accept_enrollments = batch_details.start_date > getdate()
+	batch_courses = frappe.get_all("Batch Course", filters={"parent": batch}, pluck="course")
+	batch_details.has_elab = bool(
+		batch_details.get("enable_elab")
+		or frappe.db.exists("Programming Lab", {"batch": batch})
+		or (batch_courses and frappe.db.exists("Programming Lab", {"course": ["in", batch_courses]}))
+	)
 
 	if (
 		not batch_details.accept_enrollments

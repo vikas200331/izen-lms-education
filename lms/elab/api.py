@@ -45,7 +45,7 @@ def _parse_json_arg(val: Any) -> Any:
 
 
 @frappe.whitelist()
-def get_my_labs(course: str | None = None) -> dict[str, Any]:
+def get_my_labs(course: str | None = None, batch: str | None = None) -> dict[str, Any]:
 	user = require_authenticated()
 	authorized_names = get_authorized_lab_names(user)
 	managed_names = set(get_managed_lab_names(user))
@@ -53,14 +53,19 @@ def get_my_labs(course: str | None = None) -> dict[str, Any]:
 	filters: dict[str, Any] = {}
 	if course:
 		filters["course"] = course
+	elif batch:
+		batch_courses = frappe.get_all("Batch Course", filters={"parent": batch}, pluck="course")
+		if batch_courses:
+			or_filters = [["batch", "=", batch], ["course", "in", batch_courses]]
+		else:
+			filters["batch"] = batch
 
 	my_labs: list[dict[str, Any]] = []
 	if authorized_names:
 		filters_auth = dict(filters, name=["in", authorized_names])
-		my_labs = frappe.get_all(
-			"Programming Lab",
-			filters=filters_auth,
-			fields=[
+		query_kwargs: dict[str, Any] = {
+			"filters": filters_auth,
+			"fields": [
 				"name",
 				"title",
 				"course",
@@ -71,8 +76,11 @@ def get_my_labs(course: str | None = None) -> dict[str, Any]:
 				"academic_period",
 				"description",
 			],
-			order_by="modified desc",
-		)
+			"order_by": "modified desc",
+		}
+		if batch and not course and "batch" not in filters:
+			query_kwargs["or_filters"] = or_filters
+		my_labs = frappe.get_all("Programming Lab", **query_kwargs)
 
 	for lab in my_labs:
 		lab["can_manage"] = lab["name"] in managed_names or is_admin_user(user)

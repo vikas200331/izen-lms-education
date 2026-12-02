@@ -25,6 +25,7 @@
         "upcoming",
         "featured",
         "disable_self_learning",
+        "enable_elab",
         "section_break_18",
         "short_introduction",
         "column_break_viqw",
@@ -95,6 +96,12 @@
             "fieldname": "disable_self_learning",
             "fieldtype": "Check",
             "label": "Disable Self Learning"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_elab",
+            "fieldtype": "Check",
+            "label": "Enable e-Lab"
         },
         {
             "fieldname": "image",
