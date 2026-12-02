@@ -11,9 +11,13 @@ export const routes = [
 		component: () => import('@/pages/Home/Home.vue'),
 	},
 	{
-		path: '/principal-dashboard',
+		path: '/supervisor-dashboard',
 		name: 'PrincipalDashboard',
 		component: () => import('@/pages/Dashboard/PrincipalDashboard.vue'),
+	},
+	{
+		path: '/principal-dashboard',
+		redirect: '/supervisor-dashboard',
 	},
 	{
 		path: '/attendance',

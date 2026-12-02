@@ -57,7 +57,7 @@ home_page = "index"
 
 # website user home page (by Role)
 role_home_page = {
-	"Principal": "lms/principal-dashboard",
+	"Principal": "lms/supervisor-dashboard",
 	"Instructor": "lms/batches",
 	"Course Creator": "lms/courses",
 	"LMS Student": "lms/courses",

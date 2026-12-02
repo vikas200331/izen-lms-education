@@ -26,8 +26,8 @@ def get_context(context):
 			primary_portal = "/lms"
 			portal_label = "Admin Dashboard"
 		elif "Principal" in user_roles:
-			primary_portal = "/lms/principal-dashboard"
-			portal_label = "Principal Dashboard"
+			primary_portal = "/lms/supervisor-dashboard"
+			portal_label = "Supervisor Dashboard"
 		elif "Instructor" in user_roles or "Course Creator" in user_roles:
 			primary_portal = "/lms/batches"
 			portal_label = "Instructor Dashboard"
@@ -112,7 +112,7 @@ def get_context(context):
 			"icon": "shield-check",
 			"description": "Full institutional oversight: generate compliant multi-section question papers, audit curriculum question banks, and monitor student and teacher metrics.",
 			"target_url": "/portal?role=principal",
-			"dashboard_url": "/lms/principal-dashboard",
+			"dashboard_url": "/lms/supervisor-dashboard",
 			"features": [
 				"Institutional Analytics Dashboard",
 				"AI Question Paper Generator (CBSE/State)",

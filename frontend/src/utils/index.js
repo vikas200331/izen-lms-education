@@ -526,7 +526,7 @@ const getSidebarItems = (forMobile = false) => {
 			hideLabel: true,
 			items: [
 				{
-					label: 'Principal Dashboard',
+					label: 'Supervisor Dashboard',
 					icon: 'ShieldCheck',
 					to: 'PrincipalDashboard',
 					activeFor: ['PrincipalDashboard'],

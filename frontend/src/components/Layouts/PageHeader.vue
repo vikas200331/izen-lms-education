@@ -69,9 +69,9 @@ const roleInfo = computed(() => {
 	const roles: string[] = u.roles || []
 	if (roles.includes('Principal')) {
 		return {
-			label: 'Principal Portal',
-			badge: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300',
-			dot: 'bg-violet-500',
+			label: 'Supervisor Portal',
+			badge: 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300',
+			dot: 'bg-indigo-600',
 		}
 	}
 	if (u.is_moderator || roles.includes('System Manager')) {

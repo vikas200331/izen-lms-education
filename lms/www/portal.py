@@ -36,8 +36,8 @@ def get_context(context):
 			primary_portal = "/lms"
 			portal_label = "Administrator Portal"
 		elif "Principal" in user_roles:
-			primary_portal = "/lms/principal-dashboard"
-			portal_label = "Principal Portal"
+			primary_portal = "/lms/supervisor-dashboard"
+			portal_label = "Supervisor Portal"
 		elif "Instructor" in user_roles or "Course Creator" in user_roles:
 			primary_portal = "/lms/batches"
 			portal_label = "Instructor Portal"
@@ -83,7 +83,7 @@ def get_context(context):
 			"badge": "Academic Leadership",
 			"icon": "shield-check",
 			"theme_color": "amber",
-			"target_path": "/lms/principal-dashboard",
+			"target_path": "/lms/supervisor-dashboard",
 			"headline": "Principal Oversight Portal",
 			"subhead": "Access institutional analytics, generate standardized question papers with Bloom's taxonomy, and audit question banks.",
 			"demo_hint": "Principal credentials: principal@example.com / Academic admin.",

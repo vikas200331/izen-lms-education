@@ -11,7 +11,7 @@
 					</div>
 					<div class="space-y-1">
 						<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-							{{ __('Principal Approval Center') }}
+							{{ __('Supervisor Approval Center') }}
 						</h1>
 						<p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-3xl">
 							{{ __('Centralized approval hub. Review, validate, approve, or request changes for all submitted question papers, quizzes, assessments, courses, batches, lessons, and chapters.') }}
@@ -397,7 +397,7 @@ const { $dialog } = getCurrentInstance().appContext.config.globalProperties
 
 const breadcrumbs = computed(() => [
 	{
-		label: __('Principal Dashboard'),
+		label: __('Supervisor Dashboard'),
 		route: { name: 'PrincipalDashboard' },
 	},
 ])
