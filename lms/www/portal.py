@@ -15,10 +15,12 @@ def get_context(context):
 
 	# Selected role from query parameter (e.g. /portal?role=instructor)
 	initial_role = frappe.form_dict.get("role", "student").lower().strip()
-	if initial_role not in ["student", "instructor", "teacher", "principal", "admin", "administrator"]:
+	if initial_role not in ["student", "instructor", "teacher", "supervisor", "principal", "admin", "administrator"]:
 		initial_role = "student"
 	if initial_role == "teacher":
 		initial_role = "instructor"
+	if initial_role == "principal":
+		initial_role = "supervisor"
 	if initial_role == "administrator":
 		initial_role = "admin"
 
@@ -76,17 +78,17 @@ def get_context(context):
 			"subhead": "Manage student batches, schedule live Google Meet classes, build AI assessments, and grade assignments.",
 			"demo_hint": "Faculty credentials: sup_teacher@example.com / Instructor account.",
 		},
-		"principal": {
-			"id": "principal",
-			"name": "Principal & Evaluator",
-			"tab_label": "Principal / Dean",
+		"supervisor": {
+			"id": "supervisor",
+			"name": "Supervisor & Evaluator",
+			"tab_label": "Supervisor",
 			"badge": "Academic Leadership",
 			"icon": "shield-check",
 			"theme_color": "amber",
 			"target_path": "/lms/supervisor-dashboard",
-			"headline": "Principal Oversight Portal",
-			"subhead": "Access institutional analytics, generate standardized question papers with Bloom's taxonomy, and audit question banks.",
-			"demo_hint": "Principal credentials: principal@example.com / Academic admin.",
+			"headline": "Supervisor Oversight Portal",
+			"subhead": "Access institutional analytics, approve courses & batches, monitor e-Lab & attendance, and audit question papers.",
+			"demo_hint": "Supervisor credentials: principal@example.com / Academic supervisor.",
 		},
 		"admin": {
 			"id": "admin",

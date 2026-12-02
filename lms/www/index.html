@@ -4,7 +4,7 @@
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>iLMS — Next-Gen AI Learning Management System | iZenSphere Consulting</title>
-	<meta name="description" content="AI-Powered Learning Management System featuring interactive courses, automated assessments, Google Meet live classes, and multi-role portals for Students, Instructors, Principals, and Administrators." />
+	<meta name="description" content="AI-Powered Learning Management System featuring Izensphere e-Lab (7-language Monaco IDE), Attendance Management, automated AI assessments, Google Meet live classes, and multi-role portals for Students, Instructors, Supervisors, and Administrators." />
 	
 	<!-- Favicon & Fonts -->
 	<link rel="icon" type="image/png" href="/izensphere-logo.png" />
@@ -141,7 +141,7 @@
 					</h1>
 
 					<p class="text-lg text-slate-300 max-w-2xl font-normal leading-relaxed mx-auto lg:mx-0">
-						Whether you are a <strong>Student</strong> mastering code, a <strong>Teacher</strong> conducting Google Meet classes, a <strong>Principal</strong> auditing question papers, or an <strong>Administrator</strong> managing AI models — iLMS gives you a dedicated workspace.
+						Whether you are a <strong>Student</strong> coding in e-Lab, a <strong>Teacher</strong> conducting live classes and grading practicals, a <strong>Supervisor</strong> auditing courses and question papers, or an <strong>Administrator</strong> managing AI models — iLMS gives you a dedicated workspace.
 					</p>
 
 					<!-- Action Buttons -->
@@ -159,16 +159,16 @@
 					<!-- Key Highlights Badges -->
 					<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/10 text-xs">
 						<div class="flex items-center gap-2 text-slate-300">
-							<i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-							<span>Google Gemini & OpenAI</span>
+							<i data-lucide="code-2" class="w-4 h-4 text-amber-400"></i>
+							<span>e-Lab 7-Language IDE</span>
+						</div>
+						<div class="flex items-center gap-2 text-slate-300">
+							<i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i>
+							<span>Gemini, OpenAI & Ollama</span>
 						</div>
 						<div class="flex items-center gap-2 text-slate-300">
 							<i data-lucide="video" class="w-4 h-4 text-emerald-400"></i>
-							<span>Google Meet Sync</span>
-						</div>
-						<div class="flex items-center gap-2 text-slate-300">
-							<i data-lucide="file-check-2" class="w-4 h-4 text-sky-400"></i>
-							<span>AI Question Paper Builder</span>
+							<span>Meet & Attendance Sync</span>
 						</div>
 						<div class="flex items-center gap-2 text-slate-300">
 							<i data-lucide="award" class="w-4 h-4 text-amber-300"></i>
@@ -207,7 +207,7 @@
 									</div>
 									<div>
 										<div class="text-sm font-bold text-white group-hover:text-blue-300 transition-colors">Student Portal</div>
-										<div class="text-[11px] text-slate-400">Courses, Lessons, AI Quizzes & Certificates</div>
+										<div class="text-[11px] text-slate-400">Courses, e-Lab IDE, AI Quizzes & Certificates</div>
 									</div>
 								</div>
 								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
@@ -221,21 +221,21 @@
 									</div>
 									<div>
 										<div class="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">Instructor / Teacher Portal</div>
-										<div class="text-[11px] text-slate-400">Batches, Google Meet, AI Assessment Gen</div>
+										<div class="text-[11px] text-slate-400">Batches, e-Lab Grading, Attendance & Meet</div>
 									</div>
 								</div>
 								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
 							</a>
 
-							<!-- Principal -->
-							<a href="/portal?role=principal" class="flex items-center justify-between p-3.5 rounded-xl bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/30 transition-all group">
+							<!-- Supervisor -->
+							<a href="/portal?role=supervisor" class="flex items-center justify-between p-3.5 rounded-xl bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/30 transition-all group">
 								<div class="flex items-center gap-3">
 									<div class="w-9 h-9 rounded-lg bg-amber-600/30 text-amber-400 flex items-center justify-center font-bold">
 										<i data-lucide="shield-check" class="w-5 h-5"></i>
 									</div>
 									<div>
-										<div class="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">Principal & Evaluator Portal</div>
-										<div class="text-[11px] text-slate-400">Institutional Analytics & Exam Paper Gen</div>
+										<div class="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">Supervisor & Evaluator Portal</div>
+										<div class="text-[11px] text-slate-400">Approvals, e-Lab & Attendance Analytics</div>
 									</div>
 								</div>
 								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all"></i>
@@ -405,37 +405,70 @@
 				</p>
 			</div>
 
-			<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-				<!-- Feature 1 -->
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+				<!-- Feature 1: Izensphere e-Lab -->
+				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
+					<div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+						<i data-lucide="code-2" class="w-6 h-6"></i>
+					</div>
+					<h3 class="text-xl font-bold text-slate-900">Izensphere e-Lab (Online IDE)</h3>
+					<p class="text-sm text-slate-600 leading-relaxed">
+						Monaco Editor IDE supporting Python, Java, C, C++, JavaScript, SQL & PHP with sandboxed Judge0/Piston/SQLite execution, hidden test cases, and combined auto + manual grading.
+					</p>
+				</div>
+
+				<!-- Feature 2: AI Assessment & Practice -->
 				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
 					<div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
 						<i data-lucide="sparkles" class="w-6 h-6"></i>
 					</div>
-					<h3 class="text-xl font-bold text-slate-900">AI Assessment Generator</h3>
+					<h3 class="text-xl font-bold text-slate-900">AI Assessment & Paper Builder</h3>
 					<p class="text-sm text-slate-600 leading-relaxed">
-						Generate balanced, multi-tier quizzes and full exams directly from uploaded curriculum PDFs and lessons with automated Bloom's taxonomy mapping.
+						Generate balanced quizzes, question banks, and exam papers using Google Gemini, OpenAI, or Ollama with Bloom's taxonomy, RAG grounding, and Paper Audit Trail.
 					</p>
 				</div>
 
-				<!-- Feature 2 -->
+				<!-- Feature 3: Attendance Management -->
+				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
+					<div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+						<i data-lucide="clipboard-check" class="w-6 h-6"></i>
+					</div>
+					<h3 class="text-xl font-bold text-slate-900">Attendance Management</h3>
+					<p class="text-sm text-slate-600 leading-relaxed">
+						Track daily, batch, course, and live-class attendance with automated Zoom/Google Meet sync, student correction requests, and exportable compliance reports.
+					</p>
+				</div>
+
+				<!-- Feature 4: Google Meet & Zoom Live Classes -->
 				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
 					<div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
 						<i data-lucide="video" class="w-6 h-6"></i>
 					</div>
-					<h3 class="text-xl font-bold text-slate-900">Google Meet & Calendar Sync</h3>
+					<h3 class="text-xl font-bold text-slate-900">Google Meet & Zoom Live Classes</h3>
 					<p class="text-sm text-slate-600 leading-relaxed">
-						Schedule live classes with one-click automatic Google Calendar event generation, verified attendee invites, and seamless Google Meet video links.
+						Schedule recurring live classes with one-click Google Calendar event generation, verified attendee invites, and seamless video conferencing links.
 					</p>
 				</div>
 
-				<!-- Feature 3 -->
+				<!-- Feature 5: Supervisor Audit & Analytics -->
 				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
 					<div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
 						<i data-lucide="bar-chart-3" class="w-6 h-6"></i>
 					</div>
-					<h3 class="text-xl font-bold text-slate-900">Principal Audit & Analytics</h3>
+					<h3 class="text-xl font-bold text-slate-900">Supervisor Audit & Analytics</h3>
 					<p class="text-sm text-slate-600 leading-relaxed">
-						Institutional dashboards give principals and deans birds-eye visibility into student completion rates, exam question quality, and instructor delivery.
+						Centralized Supervisor Approval Center and monitoring dashboards give academic supervisors visibility into course approvals, e-Lab performance, attendance, and exam quality.
+					</p>
+				</div>
+
+				<!-- Feature 6: Courses & Auto Certification -->
+				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
+					<div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+						<i data-lucide="award" class="w-6 h-6"></i>
+					</div>
+					<h3 class="text-xl font-bold text-slate-900">Courses, Batches & Certificates</h3>
+					<p class="text-sm text-slate-600 leading-relaxed">
+						Deliver structured chapters, video/SCORM/PDF lessons, programs, and batches with automated progress tracking and verifiable digital certificates.
 					</p>
 				</div>
 			</div>
@@ -508,7 +541,7 @@
 					<ul class="space-y-2">
 						<li><a href="/portal?role=student" class="hover:text-amber-400 transition-colors">Student Login</a></li>
 						<li><a href="/portal?role=instructor" class="hover:text-amber-400 transition-colors">Instructor / Teacher Login</a></li>
-						<li><a href="/portal?role=principal" class="hover:text-amber-400 transition-colors">Principal & Evaluator Login</a></li>
+						<li><a href="/portal?role=supervisor" class="hover:text-amber-400 transition-colors">Supervisor & Evaluator Login</a></li>
 						<li><a href="/portal?role=admin" class="hover:text-amber-400 transition-colors">Administrator Login</a></li>
 					</ul>
 				</div>
@@ -517,9 +550,9 @@
 					<h4 class="text-white font-bold text-sm mb-3">LMS Modules</h4>
 					<ul class="space-y-2">
 						<li><a href="/lms/courses" class="hover:text-amber-400 transition-colors">Course Catalog</a></li>
-						<li><a href="/lms/batches" class="hover:text-amber-400 transition-colors">Batch Management</a></li>
-						<li><a href="/lms/ai-assessment/quiz-generator" class="hover:text-amber-400 transition-colors">AI Quiz Generator</a></li>
-						<li><a href="/lms/ai-assessment/question-paper" class="hover:text-amber-400 transition-colors">Question Paper Generator</a></li>
+						<li><a href="/lms/elab" class="hover:text-amber-400 transition-colors">Izensphere e-Lab</a></li>
+						<li><a href="/lms/attendance" class="hover:text-amber-400 transition-colors">Attendance Management</a></li>
+						<li><a href="/lms/ai-assessment/quiz-generator" class="hover:text-amber-400 transition-colors">AI Quiz & Paper Generator</a></li>
 					</ul>
 				</div>
 

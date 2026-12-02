@@ -111,10 +111,10 @@
 					<span>Teacher</span>
 				</button>
 
-				<!-- Principal Tab -->
-				<button type="button" onclick="selectRole('principal')" id="tab-principal" class="role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+				<!-- Supervisor Tab -->
+				<button type="button" onclick="selectRole('supervisor')" id="tab-supervisor" class="role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
 					<i data-lucide="shield-check" class="w-4 h-4"></i>
-					<span>Principal</span>
+					<span>Supervisor</span>
 				</button>
 
 				<!-- Admin Tab -->
@@ -253,8 +253,8 @@
 						<button type="button" onclick="fillDemo('instructor')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors">
 							Teacher Demo
 						</button>
-						<button type="button" onclick="fillDemo('principal')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors">
-							Principal Demo
+						<button type="button" onclick="fillDemo('supervisor')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors">
+							Supervisor Demo
 						</button>
 						<button type="button" onclick="fillDemo('admin')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium transition-colors">
 							Admin Demo
@@ -305,13 +305,13 @@
 				badgeClass: 'bg-purple-100 text-purple-800',
 				demoUser: 'sup_teacher@example.com'
 			},
-			principal: {
-				name: 'Principal Portal',
+			supervisor: {
+				name: 'Supervisor Portal',
 				badge: 'Academic Leadership',
 				icon: 'shield-check',
 				targetPath: '/lms/supervisor-dashboard',
-				headline: 'Principal & Evaluator Portal',
-				subhead: 'Access institutional analytics, generate standardized question papers, and audit curriculum.',
+				headline: 'Supervisor & Evaluator Portal',
+				subhead: 'Access institutional analytics, approve courses & batches, monitor e-Lab & attendance, and audit curriculum.',
 				btnClass: 'bg-amber-600 hover:bg-amber-700',
 				bannerClass: 'bg-amber-50 border-amber-200',
 				iconBoxClass: 'bg-amber-600 text-white',
@@ -341,7 +341,7 @@
 			const cfg = roleConfigs[roleKey];
 
 			// Update Tab Styles
-			['student', 'instructor', 'principal', 'admin'].forEach(k => {
+			['student', 'instructor', 'supervisor', 'admin'].forEach(k => {
 				const tab = document.getElementById(`tab-${k}`);
 				if (k === roleKey) {
 					tab.className = 'role-tab flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all bg-amber-400 text-slate-950 shadow-md';
