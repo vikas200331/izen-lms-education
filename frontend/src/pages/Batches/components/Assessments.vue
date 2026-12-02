@@ -118,7 +118,7 @@
 				:columns="assessmentColumns"
 				:rows="assessments.data"
 				row-key="name"
-				class="sm:border sm:rounded-lg"
+				class="sm:border sm:rounded-lg [&_.overflow-y-auto]:overflow-x-hidden"
 				:options="listOptions"
 			>
 				<template #cell="{ column, value }">
@@ -504,7 +504,7 @@ const assessmentColumns = computed(() => {
 		{
 			label: __('Type'),
 			key: 'assessment_type',
-			width: '10rem',
+			width: '7rem',
 		},
 	]
 
@@ -512,7 +512,7 @@ const assessmentColumns = computed(() => {
 		columns.push({
 			label: __('Release Status'),
 			key: 'release_status',
-			width: '12rem',
+			width: '7.5rem',
 		})
 	}
 
@@ -521,7 +521,7 @@ const assessmentColumns = computed(() => {
 			label: __('Status/Percentage'),
 			key: 'status',
 			align: 'left',
-			width: '10rem',
+			width: '7rem',
 		})
 	}
 	return columns
