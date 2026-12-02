@@ -54,8 +54,6 @@ def get_context(context):
 		c["lesson_count"] = frappe.db.count("Course Lesson", {"course": c["name"]}) or 0
 		instructors = frappe.get_all("Course Instructor", filters={"parent": c["name"]}, pluck="instructor")
 		c["instructor"] = ", ".join(instructors[:2]) if instructors else "iZenSphere Faculty"
-		if not c.get("image"):
-			c["image"] = "/files/download.jpg" if "python" in c["name"].lower() else "/files/download.png"
 
 	context.courses = courses
 
