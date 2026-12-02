@@ -25,6 +25,23 @@ export const routes = [
 		component: () => import('@/pages/Attendance/AttendanceHub.vue'),
 	},
 	{
+		path: '/elab',
+		name: 'ELabDashboard',
+		component: () => import('@/pages/ELab/LabDashboard.vue'),
+	},
+	{
+		path: '/elab/lab/:labName',
+		name: 'ProgrammingLabDetail',
+		component: () => import('@/pages/ELab/ProgrammingLab.vue'),
+		props: true,
+	},
+	{
+		path: '/elab/experiment/:experimentName',
+		name: 'LabExperimentIDE',
+		component: () => import('@/pages/ELab/LabExperiment.vue'),
+		props: true,
+	},
+	{
 		path: '/courses',
 		name: 'Courses',
 		component: () => import('@/pages/Courses/Courses.vue'),

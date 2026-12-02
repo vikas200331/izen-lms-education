@@ -392,6 +392,7 @@ import { isAuthorizedApprover } from '@/utils/contentRelease'
 import TabbedDetailPage from '@/components/Layouts/TabbedDetailPage.vue'
 import type { DetailTab } from '@/components/Layouts/TabbedDetailPage.vue'
 import CourseOverview from '@/pages/Courses/CourseOverview.vue'
+import CourseELabTab from '@/components/ELab/CourseELabTab.vue'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import CourseDashboard from '@/pages/Courses/CourseDashboard.vue'
 import CourseEditor from '@/pages/Courses/CourseEditor.vue'
@@ -633,6 +634,13 @@ const tabs = computed<DetailTab[]>(() => [
 		icon: 'lucide-settings-2',
 		when: isAdmin.value,
 		flow: true,
+	},
+	{
+		key: 'elab',
+		label: __('e-Lab'),
+		component: markRaw(CourseELabTab),
+		icon: 'lucide-code-2',
+		when: isAdmin.value || Boolean(course.data?.membership),
 	},
 ])
 

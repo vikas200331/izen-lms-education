@@ -597,6 +597,15 @@ const getSidebarItems = (forMobile = false) => {
 					},
 				},
 				{
+					label: 'e-Lab',
+					icon: 'Code2',
+					to: 'ELabDashboard',
+					activeFor: ['ELabDashboard', 'ProgrammingLabDetail', 'LabExperimentIDE'],
+					condition: () => {
+						return userResource?.data
+					},
+				},
+				{
 					label: 'Jobs',
 					icon: 'Briefcase',
 					to: 'Jobs',
