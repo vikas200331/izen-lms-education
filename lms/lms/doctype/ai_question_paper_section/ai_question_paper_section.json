@@ -37,7 +37,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Question Type",
-   "options": "MCQ\nFill in the Blanks\nTrue/False\nShort Answer\nLong Answer\nDiagram-Based\nImage Interpretation\nGraph Interpretation\nCase-Based\nAssertion and Reasoning\nScenario-Based\nCode Analysis\nOutput Prediction\nDebugging\nCase Study / Assertion-Reason\nApplication-Based\nDescriptive Questions\nMixed"
+   "options": "MCQ\nFill in the Blanks\nTrue/False\nShort Answer\nLong Answer\nCase Study / Assertion-Reason\nApplication-Based\nDescriptive Questions\nMixed"
   },
   {
    "fieldname": "column_break_1",
