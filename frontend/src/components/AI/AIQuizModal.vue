@@ -398,12 +398,6 @@
 								rows="2"
 								class="w-full rounded-md border border-gray-200 p-2 text-sm font-medium text-ink-gray-9 focus:border-violet-500 focus:outline-none dark:bg-gray-900 dark:border-gray-800"
 							></textarea>
-							<img
-								v-if="q.image_url"
-								:src="q.image_url"
-								alt="Question Diagram"
-								class="mt-2 max-h-48 rounded-lg border border-gray-200 bg-white p-1"
-							/>
 						</div>
 
 						<!-- Options Editor for Choices -->

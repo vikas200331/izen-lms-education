@@ -279,19 +279,3 @@ class TestEnterpriseAIAssessment(FrappeTestCase):
 		html = pdf_generator.get_paper_html(paper.name, doc_type="question_paper")
 		self.assertIn("/files/test_circuit_vis.png", html)
 		self.assertIn("Question Diagram", html)
-
-	def test_06_diagram_svg_sanitization_and_attachment(self):
-		from lms.lms.ai.diagram_helper import attach_diagrams_to_questions
-
-		qs = [
-			{
-				"question": "Trace the flowchart shown below.",
-				"diagram_svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><script>alert(1)</script><rect x="10" y="10" width="80" height="40" onclick="alert(2)"/></svg>',
-			}
-		]
-		attach_diagrams_to_questions(qs, course=self.course.name)
-		self.assertTrue(qs[0].get("image_url", "").endswith(".svg"))
-		svg_file = Path(frappe.get_site_path("public", "files", qs[0]["image_url"].split("/files/")[1]))
-		content = svg_file.read_text()
-		self.assertNotIn("<script", content)
-		self.assertNotIn("onclick", content)

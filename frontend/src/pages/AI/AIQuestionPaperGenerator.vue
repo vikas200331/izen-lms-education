@@ -734,12 +734,6 @@
 												class="w-full text-sm font-medium border border-gray-300 rounded-lg p-2 bg-white focus:border-violet-500"
 												placeholder="Enter question statement here..."
 											></textarea>
-											<img
-												v-if="q.image_url"
-												:src="q.image_url"
-												alt="Question Diagram"
-												class="mt-1.5 max-h-48 rounded-lg border border-gray-200 bg-white p-1"
-											/>
 										</div>
 										<div class="flex items-center gap-2 shrink-0">
 											<div class="flex flex-col items-center">
@@ -943,9 +937,6 @@
 											<span class="font-medium text-gray-900">{{ q.question }}</span>
 										</div>
 										<span class="font-semibold text-gray-600 text-xs shrink-0">({{ q.marks }} Mark{{ q.marks > 1 ? 's' : '' }})</span>
-									</div>
-									<div v-if="q.image_url" class="ps-6">
-										<img :src="q.image_url" alt="Question Diagram" class="max-h-52 rounded border border-gray-200 bg-white p-1" />
 									</div>
 
 									<!-- Options if MCQ (Student View) -->
