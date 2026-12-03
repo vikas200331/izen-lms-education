@@ -19,22 +19,22 @@
 	</PageHeader>
 
 	<div class="w-full p-5 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-		<!-- Clean Executive Welcome Card -->
-		<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+		<!-- Clean Academic Welcome Banner -->
+		<div class="iz-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
 			<div class="flex items-start sm:items-center gap-4">
-				<div class="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-[#0B1528] flex items-center justify-center shrink-0 p-1 shadow-2xs">
-					<img src="/izensphere-logo.png" alt="iZenSphere Logo" class="w-full h-full object-cover rounded-lg" />
+				<div class="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-navy-900 flex items-center justify-center shrink-0 p-1">
+					<img src="/assets/lms/images/izensphere-logo.png" alt="Izensphere Logo" class="w-full h-full object-cover rounded-lg" />
 				</div>
 				<div class="space-y-1">
 					<div class="flex flex-wrap items-center gap-2">
-						<h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+						<h1 class="text-xl sm:text-2xl font-bold text-navy-900 dark:text-white tracking-tight">
 							{{ __('Welcome back') }}, {{ user.data?.full_name }}
 						</h1>
-						<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800">
-							iZenSphere iLMS
+						<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-navy-900 border border-slate-200 dark:bg-navy-800 dark:text-slate-200 dark:border-navy-700">
+							Izensphere LMS
 						</span>
 					</div>
-					<p class="text-sm text-slate-500 dark:text-slate-400">
+					<p class="text-sm text-slate-600 dark:text-slate-400">
 						{{ subtitle }}
 					</p>
 				</div>
@@ -50,26 +50,26 @@
 							streakInfo.data?.current_streak || 0
 						)
 					"
-					class="inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 px-3.5 py-2 rounded-xl cursor-pointer hover:bg-amber-100 transition-colors"
+					class="inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 px-3.5 py-2 rounded-lg cursor-pointer hover:bg-amber-100 transition-colors"
 				>
 					<span>🔥</span>
-					<span class="text-xs font-semibold text-amber-800 dark:text-amber-300">
+					<span class="text-xs font-semibold text-amber-900 dark:text-amber-300">
 						{{ streakInfo.data?.current_streak || 0 }} {{ __('Day Streak') }}
 					</span>
 				</button>
 
 				<router-link
 					to="/ai-assessment/quiz-generator"
-					class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition-colors"
+					class="iz-btn-secondary !py-2 !px-3.5 !text-xs"
 				>
-					<span class="lucide-sparkles size-3.5 text-amber-500" />
+					<span class="lucide-sparkles size-3.5 text-brand-gold" />
 					{{ __('AI Quiz Generator') }}
 				</router-link>
 
 				<router-link
 					v-if="isAdmin"
 					to="/batches"
-					class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0B1528] hover:bg-[#142544] text-white transition-colors shadow-2xs"
+					class="iz-btn-primary !py-2 !px-3.5 !text-xs"
 				>
 					<span class="lucide-users size-3.5" />
 					{{ __('Manage Batches') }}

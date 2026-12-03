@@ -14,7 +14,22 @@ export default {
 	],
 	theme: {
 		extend: {
+			fontFamily: {
+				sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+			},
 			colors: {
+				canvas: '#F8F9FA',
+				lime: {
+					primary: '#EBF875',
+					hover: '#DFF056',
+				},
+				charcoal: {
+					dark: '#141414',
+					hover: '#2A2A2A',
+				},
+				coral: '#F95759',
+				skyblock: '#9AD9F5',
+				trust: '#00B67A',
 				slate: colors.slate,
 				emerald: colors.emerald,
 				indigo: colors.indigo,

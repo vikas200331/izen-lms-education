@@ -531,12 +531,16 @@ def send_mail(batch, student):
 
 
 def has_permission(doc, ptype="read", user=None):
+	from lms.rbac import get_user_batches_managed, is_admin, is_principal
+
 	user = user or frappe.session.user
 	if user == "Guest" and not guest_access_allowed():
 		return False
 
-	roles = frappe.get_roles(user)
-	if "Moderator" in roles or "Batch Evaluator" in roles:
+	if is_admin(user) or is_principal(user):
+		return True
+
+	if doc.owner == user or doc.name in get_user_batches_managed(user):
 		return True
 
 	if ptype not in ("read", "select", "print"):
@@ -554,7 +558,9 @@ def has_permission(doc, ptype="read", user=None):
 
 
 def get_permission_query_conditions(user=None):
-	"""List-read counterpart of has_permission above: published, or enrolled."""
+	"""List-read counterpart of has_permission above: published, enrolled, or managed."""
+	from lms.rbac import get_user_batches_managed, is_admin, is_principal, sql_in_list
+
 	user = user or frappe.session.user
 	if user == "Administrator":
 		return ""
@@ -562,11 +568,16 @@ def get_permission_query_conditions(user=None):
 	if user == "Guest" and not guest_access_allowed():
 		return "1 = 0"
 
-	roles = frappe.get_roles(user)
-	if "Moderator" in roles or "Batch Evaluator" in roles:
+	if is_admin(user) or is_principal(user):
 		return ""
 
 	escaped = frappe.db.escape(user)
-	return f"""(`tabLMS Batch`.published = 1 or `tabLMS Batch`.name in (
-		select batch from `tabLMS Batch Enrollment` where member = {escaped}
-	))"""
+	clauses = [
+		"`tabLMS Batch`.published = 1",
+		f"`tabLMS Batch`.owner = {escaped}",
+		f"`tabLMS Batch`.name IN (SELECT batch FROM `tabLMS Batch Enrollment` WHERE member = {escaped})",
+	]
+	managed = get_user_batches_managed(user)
+	if managed:
+		clauses.append(f"`tabLMS Batch`.name IN ({sql_in_list(managed)})")
+	return "(" + " OR ".join(clauses) + ")"

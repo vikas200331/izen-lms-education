@@ -597,37 +597,32 @@ const getSidebarItems = (forMobile = false) => {
 					},
 				},
 				{
-					label: 'e-Lab',
-					icon: 'Code2',
-					to: 'ELabDashboard',
-					activeFor: ['ELabDashboard', 'ProgrammingLabDetail', 'LabExperimentIDE'],
+					label: 'IDE Workspace',
+					icon: 'Terminal',
+					to: 'IDEWorkspace',
+					activeFor: ['IDEWorkspace'],
 					condition: () => {
 						return userResource?.data
 					},
 				},
 				{
-					label: 'Jobs',
-					icon: 'Briefcase',
-					to: 'Jobs',
-					activeFor: ['Jobs', 'JobDetail'],
+					label: 'e-Lab',
+					icon: 'Code2',
+					to: 'ELabDashboard',
+					activeFor: ['ELabDashboard', 'ProgrammingLabDetail', 'LabExperimentIDE', 'AILabWorkspace'],
+					condition: () => {
+						return userResource?.data
+					},
 				},
 				{
 					label: 'Statistics',
 					icon: 'TrendingUp',
 					to: 'Statistics',
 					activeFor: ['Statistics'],
-				},
-				{
-					label: 'Contact Us',
-					icon: settings.data?.contact_us_url ? 'Headset' : 'Mail',
-					action: settings.data?.contact_us_url ? undefined : 'contactUs',
-					to: settings.data?.contact_us_url
-						? settings.data?.contact_us_url
-						: settings.data?.contact_us_email,
 					condition: () => {
 						return (
-							(!forMobile && userResource?.data) ||
-							settings?.data?.contact_us_url
+							userResource?.data?.name === 'Administrator' ||
+							Boolean(userResource?.data?.is_moderator)
 						)
 					},
 				},

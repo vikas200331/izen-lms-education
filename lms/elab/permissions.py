@@ -30,6 +30,45 @@ def require_authenticated(user: str | None = None) -> str:
 	return user
 
 
+TA_ROLES = ("Teaching Assistant", "Lab Assistant")
+
+
+def is_ta_user(user: str | None = None) -> bool:
+	return bool(get_user_roles(user) & set(TA_ROLES))
+
+
+def can_access_ide_workspace(user: str | None = None) -> bool:
+	"""All authenticated LMS users (Students, Instructors, TAs, Supervisors, Principals, System Managers)
+	can access the independent IDE Workspace without requiring an assigned task.
+	"""
+	user = user or frappe.session.user
+	return bool(user and user != "Guest")
+
+
+def can_access_ide_project(project_doc, user: str | None = None) -> bool:
+	"""Enforce strict ownership on private IDE projects."""
+	user = user or frappe.session.user
+	if not user or user == "Guest":
+		return False
+	if is_admin_user(user):
+		return True
+	owner = getattr(project_doc, "owner_user", None) or getattr(project_doc, "owner", None)
+	return owner == user
+
+
+def get_ide_role_capabilities(user: str | None = None) -> dict:
+	"""Return server-verified role capabilities for IDE Workspace and E-Lab."""
+	user = require_authenticated(user)
+	return {
+		"user": user,
+		"can_access_ide": can_access_ide_workspace(user),
+		"can_manage_labs": is_admin_user(user) or is_teacher_user(user),
+		"can_review_submissions": is_admin_user(user) or is_teacher_user(user) or is_ta_user(user),
+		"can_monitor_institution": is_admin_user(user) or is_supervisor_user(user),
+		"is_admin": is_admin_user(user),
+	}
+
+
 def get_student_courses(user: str | None = None) -> list[str]:
 	user = user or frappe.session.user
 	return frappe.get_all("LMS Enrollment", filters={"member": user}, pluck="course")
@@ -242,6 +281,20 @@ def lab_experiment_has_permission(doc, ptype="read", user=None) -> bool:
 			return is_teacher_user(user)
 		return can_manage_lab(doc.programming_lab, user)
 	return can_access_experiment(doc.name, user)
+
+
+def lab_test_case_query_conditions(user: str | None = None) -> str:
+	user = user or frappe.session.user
+	if is_admin_user(user) or is_supervisor_user(user):
+		return ""
+	if is_teacher_user(user):
+		managed = get_managed_lab_names(user)
+		if managed:
+			return (
+				"`tabLab Test Case`.experiment IN ("
+				f"SELECT name FROM `tabLab Experiment` WHERE programming_lab IN {_sql_in(managed)})"
+			)
+	return "1=0"
 
 
 def lab_test_case_has_permission(doc, ptype="read", user=None) -> bool:

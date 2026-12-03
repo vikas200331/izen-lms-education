@@ -5,8 +5,8 @@
 		class="flex w-full h-8 cursor-pointer items-center rounded-lg duration-200 ease-in-out focus:outline-none focus:transition-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500/40"
 		:class="
 			isActive
-				? 'bg-blue-50 text-blue-700 font-semibold shadow-2xs ring-1 ring-blue-200/70 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-800/60'
-				: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70'
+				? 'bg-[#EBF875] text-[#111111] font-semibold'
+				: 'text-[#4A4A4A] hover:bg-[#F8F9FA] hover:text-[#111111] dark:text-slate-300 dark:hover:bg-slate-800/70'
 		"
 		@click="handleClick"
 	>
@@ -24,7 +24,7 @@
 						<component
 							:is="typeof link.icon === 'string' ? icons[link.icon] : link.icon"
 							class="h-4 w-4 stroke-1.5 transition-colors"
-							:class="isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 group-hover:text-slate-800 dark:text-slate-400'"
+							:class="isActive ? 'text-[#111111]' : 'text-[#6B7280] group-hover:text-[#111111] dark:text-slate-400'"
 						/>
 					</span>
 				</slot>

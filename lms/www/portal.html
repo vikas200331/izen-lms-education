@@ -6,10 +6,10 @@
 	<title>Multi-Role Login Portal — iZenSphere iLMS</title>
 	
 	<!-- Favicon & Fonts -->
-	<link rel="icon" type="image/png" href="/izensphere-logo.png" />
+	<link rel="icon" type="image/png" href="/assets/lms/images/izensphere-logo.png" />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" />
-	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 	
 	<!-- Tailwind CSS CDN -->
 	<script src="https://cdn.tailwindcss.com"></script>
@@ -19,16 +19,13 @@
 				extend: {
 					fontFamily: {
 						sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-						mono: ['"JetBrains Mono"', 'monospace'],
 					},
 					colors: {
-						brand: {
-							navy: '#0B1528',
-							dark: '#070D18',
-							blue: '#1E3A8A',
-							accent: '#F59E0B',
-							gold: '#D97706',
-						}
+						canvas: '#F8F9FA',
+						lime: { primary: '#EBF875', hover: '#DFF056' },
+						charcoal: { dark: '#141414', hover: '#2A2A2A' },
+						coral: '#F95759',
+						skyblock: '#9AD9F5',
 					}
 				}
 			}
@@ -43,10 +40,7 @@
 			font-family: 'Plus Jakarta Sans', sans-serif;
 		}
 		.portal-mesh {
-			background-color: #f8fafc;
-			background-image: 
-				radial-gradient(at 15% 15%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
-				radial-gradient(at 85% 85%, rgba(99, 102, 241, 0.07) 0px, transparent 50%);
+			background-color: #F8F9FA;
 		}
 	</style>
 </head>
@@ -58,7 +52,7 @@
 			<!-- Logo -->
 			<a href="/" class="flex items-center gap-3 group">
 				<div class="w-10 h-10 rounded-full overflow-hidden border border-slate-200 p-0.5 bg-white shrink-0 shadow-sm group-hover:border-blue-500 transition-all">
-					<img src="/izensphere-logo.png" alt="iZenSphere Logo" class="w-full h-full object-cover rounded-full" />
+					<img src="/assets/lms/images/izensphere-logo.png" alt="iZenSphere Logo" class="w-full h-full object-cover rounded-full" />
 				</div>
 				<div class="flex flex-col">
 					<div class="flex items-center gap-1.5 leading-none">

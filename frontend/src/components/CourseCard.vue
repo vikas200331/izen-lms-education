@@ -1,32 +1,28 @@
 <template>
 	<div
 		v-if="course.title"
-		class="flex flex-col h-full rounded-2xl overflow-hidden text-slate-900 dark:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
-		style="min-height: 340px"
+		class="flex flex-col h-full rounded-2xl overflow-hidden text-[#111111] dark:text-white bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 hover:-translate-y-[1px] transition-transform duration-150 group"
+		style="min-height: 330px"
 	>
 		<div
-			class="w-full h-[170px] bg-cover bg-center bg-no-repeat relative overflow-hidden"
+			class="w-full h-[164px] bg-cover bg-center bg-no-repeat relative overflow-hidden bg-[#141414]"
 			:style="
 				course.image
 					? { backgroundImage: `url('${encodeURI(course.image)}')` }
-					: {
-							backgroundImage: gradientColor,
-							backgroundBlendMode: 'screen',
-					  }
+					: { backgroundColor: '#141414' }
 			"
 		>
-			<div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"></div>
 			<!-- Top floating badge -->
 			<div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
 				<span
 					v-if="course.membership"
-					class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600/90 text-white backdrop-blur-md shadow-sm"
+					class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EBF875] text-[#111111]"
 				>
 					{{ Math.ceil(course.membership.progress || 0) }}% {{ __('Done') }}
 				</span>
 				<span
 					v-else-if="course.featured"
-					class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-500/90 text-slate-950 backdrop-blur-md shadow-sm"
+					class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EBF875] text-[#111111]"
 				>
 					★ {{ __('Featured') }}
 				</span>

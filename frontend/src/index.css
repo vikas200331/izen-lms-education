@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @import 'frappe-ui/style.css';
 @import 'frappe-ui/list-style.css';
 @import './styles/blockEditor.css';
@@ -15,11 +16,7 @@
    chosen theme instead of the OS's. Precedent: helpdesk/desk/src/index.css
    styles `html, body` from the same token set. */
 html, body {
-	background-color: #f4f6fa;
-	background-image:
-		radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.06), transparent),
-		linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-	background-attachment: fixed;
+	background-color: #F8F9FA;
 	color-scheme: light;
 }
 
@@ -175,4 +172,75 @@ div:has(> [role='switch']) [data-slot='label'] {
    ordered-list counters do) so markers stay legible. */
 .prose {
 	--tw-prose-bullets: var(--ink-gray-4);
+}
+
+/* Obliq / Izensphere Design System (design.md) */
+:root {
+	--bg-canvas: #F8F9FA;
+	--bg-surface: #FFFFFF;
+	--accent-primary: #EBF875;
+	--accent-primary-hover: #DFF056;
+	--accent-dark: #141414;
+	--accent-dark-hover: #2A2A2A;
+	--shape-coral: #F95759;
+	--shape-sky: #9AD9F5;
+	--trust-green: #00B67A;
+	--text-primary: #111111;
+	--text-secondary: #4A4A4A;
+	--text-muted: #6B7280;
+}
+
+body {
+	font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.iz-card {
+	background-color: var(--bg-surface, #ffffff);
+	border: 1px solid #E5E7EB;
+	border-radius: 1rem;
+	box-shadow: 0 12px 32px -4px rgba(17, 17, 17, 0.04);
+	transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.iz-card:hover {
+	border-color: #D1D5DB;
+	transform: translateY(-1px);
+}
+
+.iz-btn-primary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	background-color: #EBF875;
+	color: #111111;
+	font-weight: 500;
+	font-size: 0.875rem;
+	padding: 0.5rem 1.25rem;
+	border-radius: 9999px;
+	transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.iz-btn-primary:hover {
+	background-color: #DFF056;
+	transform: translateY(-1px);
+}
+
+.iz-btn-secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	background-color: #141414;
+	color: #FFFFFF;
+	font-weight: 500;
+	font-size: 0.875rem;
+	padding: 0.5rem 1.25rem;
+	border-radius: 9999px;
+	transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.iz-btn-secondary:hover {
+	background-color: #2A2A2A;
+	transform: translateY(-1px);
 }

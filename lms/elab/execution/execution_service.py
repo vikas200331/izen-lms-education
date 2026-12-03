@@ -92,7 +92,7 @@ def _record_execution(
 			"is_test_run": 1 if is_test_run else 0,
 		}
 	)
-	doc.insert(ignore_permissions=True)
+	doc.insert(ignore_permissions=True, ignore_mandatory=True)
 	return doc.name
 
 

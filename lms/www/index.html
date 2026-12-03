@@ -3,16 +3,14 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>iLMS — Next-Gen AI Learning Management System | iZenSphere Consulting</title>
-	<meta name="description" content="AI-Powered Learning Management System featuring Izensphere e-Lab (7-language Monaco IDE), Attendance Management, automated AI assessments, Google Meet live classes, and multi-role portals for Students, Instructors, Supervisors, and Administrators." />
-	
-	<!-- Favicon & Fonts -->
-	<link rel="icon" type="image/png" href="/izensphere-logo.png" />
+	<title>Izensphere LMS — Learn. Practice. Innovate. Build Your Future.</title>
+	<meta name="description" content="An integrated digital learning platform combining structured academic courses, interactive coding labs, AI-powered assessments, and real-time analytics." />
+
+	<link rel="icon" type="image/png" href="/assets/lms/images/izensphere-logo.png" />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-	
-	<!-- Tailwind CSS CDN -->
+	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
 	<script src="https://cdn.tailwindcss.com"></script>
 	<script>
 		tailwind.config = {
@@ -20,560 +18,431 @@
 				extend: {
 					fontFamily: {
 						sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-						mono: ['"JetBrains Mono"', 'monospace'],
 					},
 					colors: {
-						brand: {
-							navy: '#0B1528',
-							dark: '#070D18',
-							blue: '#1E3A8A',
-							accent: '#F59E0B',
-							gold: '#D97706',
+						canvas: '#F8F9FA',
+						surface: '#FFFFFF',
+						lime: {
+							primary: '#EBF875',
+							hover: '#DFF056',
+						},
+						charcoal: {
+							dark: '#141414',
+							hover: '#2A2A2A',
+						},
+						coral: '#F95759',
+						skyblock: '#9AD9F5',
+						trust: '#00B67A',
+						ink: {
+							primary: '#111111',
+							secondary: '#4A4A4A',
+							muted: '#6B7280',
 						}
 					}
 				}
 			}
 		}
 	</script>
-	
-	<!-- Lucide Icons -->
-	<script src="https://unpkg.com/lucide@latest"></script>
 
 	<style>
-		body {
+		:root {
+			--bg-canvas: #F8F9FA;
+			--bg-surface: #FFFFFF;
+			--accent-primary: #EBF875;
+			--accent-primary-hover: #DFF056;
+			--accent-dark: #141414;
+			--accent-dark-hover: #2A2A2A;
+			--shape-coral: #F95759;
+			--shape-sky: #9AD9F5;
+			--trust-green: #00B67A;
+			--text-primary: #111111;
+			--text-secondary: #4A4A4A;
+			--text-muted: #6B7280;
+			--text-inverse: #FFFFFF;
+		}
+
+		html, body {
 			font-family: 'Plus Jakarta Sans', sans-serif;
+			background-color: var(--bg-canvas);
+			color: var(--text-primary);
+			overflow-x: hidden;
 		}
-		.glass-card {
-			background: rgba(255, 255, 255, 0.05);
-			backdrop-filter: blur(16px);
-			-webkit-backdrop-filter: blur(16px);
-			border: 1px solid rgba(255, 255, 255, 0.1);
+
+		/* Background Geometric Shapes */
+		.hero-shape-coral {
+			position: absolute;
+			pointer-events: none;
+			z-index: 0;
+			background-color: var(--shape-coral);
+			width: 340px;
+			height: 420px;
+			border-radius: 0 999px 999px 0;
+			top: 60px;
+			left: -120px;
 		}
-		.glass-card-light {
-			background: rgba(255, 255, 255, 0.85);
-			backdrop-filter: blur(12px);
-			-webkit-backdrop-filter: blur(12px);
-			border: 1px solid rgba(226, 232, 240, 0.8);
+
+		.hero-shape-sky {
+			position: absolute;
+			pointer-events: none;
+			z-index: 0;
+			background-color: var(--shape-sky);
+			width: 280px;
+			height: 360px;
+			border-radius: 32px 0 0 32px;
+			top: 110px;
+			right: -60px;
 		}
-		.hero-mesh {
-			background-color: #f8fafc;
-			background-image: 
-				radial-gradient(at 10% 15%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
-				radial-gradient(at 90% 10%, rgba(99, 102, 241, 0.08) 0px, transparent 45%),
-				radial-gradient(at 50% 90%, rgba(14, 165, 233, 0.06) 0px, transparent 50%);
+
+		@media (max-width: 767.98px) {
+			.hero-shape-coral {
+				width: 170px;
+				height: 210px;
+				top: 48px;
+				left: -70px;
+			}
+			.hero-shape-sky {
+				width: 140px;
+				height: 180px;
+				border-radius: 16px 0 0 16px;
+				top: 90px;
+				right: -35px;
+			}
+		}
+
+		/* Tactile Flat Button Transitions */
+		.btn-lime {
+			background-color: var(--accent-primary);
+			color: var(--text-primary);
+			border-radius: 9999px;
+			padding: 10px 20px;
+			font-size: 14px;
+			font-weight: 500;
+			transition: background-color 150ms ease, transform 150ms ease;
+		}
+		.btn-lime:hover {
+			background-color: var(--accent-primary-hover);
+			transform: translateY(-1px);
+		}
+
+		.btn-dark {
+			background-color: var(--accent-dark);
+			color: var(--text-inverse);
+			border-radius: 9999px;
+			padding: 10px 20px;
+			font-size: 14px;
+			font-weight: 500;
+			transition: background-color 150ms ease, transform 150ms ease;
+		}
+		.btn-dark:hover {
+			background-color: var(--accent-dark-hover);
+			transform: translateY(-1px);
+		}
+
+		/* Floating Pill-Box Navigation */
+		.floating-nav {
+			max-width: 1020px;
+			margin: 24px auto 0;
+			background: var(--bg-surface);
+			border-radius: 16px;
+			padding: 12px 20px;
+			box-shadow: 0 12px 32px -4px rgba(17, 17, 17, 0.05);
+		}
+
+		/* Typography */
+		.hero-h1 {
+			font-size: 60px;
+			font-weight: 600;
+			line-height: 1.08;
+			letter-spacing: -0.035em;
+			max-width: 780px;
+			color: var(--text-primary);
+		}
+
+		.hero-sub {
+			font-size: 17px;
+			font-weight: 400;
+			line-height: 1.55;
+			max-width: 580px;
+			color: var(--text-secondary);
+		}
+
+		@media (max-width: 767.98px) {
+			.hero-h1 {
+				font-size: 38px;
+			}
+			.hero-sub {
+				font-size: 15px;
+			}
+			.floating-nav {
+				margin: 16px 16px 0;
+			}
 		}
 	</style>
 </head>
-<body class="bg-white text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
+<body class="bg-[#F8F9FA] text-[#111111] antialiased selection:bg-[#EBF875] selection:text-[#111111]">
 
-	<!-- TOP NAVIGATION -->
-	<header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-			<!-- Logo -->
-			<a href="/" class="flex items-center gap-3 group">
-				<div class="w-11 h-11 rounded-full overflow-hidden border border-slate-200 p-0.5 bg-white shrink-0 shadow-sm group-hover:border-blue-500 transition-all">
-					<img src="/izensphere-logo.png" alt="iZenSphere Logo" class="w-full h-full object-cover rounded-full" />
-				</div>
-				<div class="flex flex-col">
-					<div class="flex items-center gap-1.5 leading-none">
-						<span class="text-slate-900 text-xl font-extrabold tracking-tight">iZenSphere</span>
-						<span class="text-blue-700 text-xl font-black">iLMS</span>
+	<!-- FULL-BLEED VIEWPORT WRAPPER (prevents horizontal scrollbars from edge-bleeding shapes) -->
+	<div class="relative w-full overflow-x-hidden bg-[#F8F9FA]">
+		<!-- Geometric Background Shapes -->
+		<div class="hero-shape-coral" aria-hidden="true"></div>
+		<div class="hero-shape-sky" aria-hidden="true"></div>
+
+		<!-- FLOATING PILL-BOX NAVIGATION -->
+		<header class="relative z-30 px-4 sm:px-6">
+			<div class="floating-nav flex items-center justify-between gap-4">
+				<!-- 1. Brand Left: Izensphere Logo + Wordmark -->
+				<a href="/" class="flex items-center gap-2.5 shrink-0">
+					<img src="/assets/lms/images/izensphere-logo.png" alt="Izensphere Logo" class="w-8 h-8 rounded-lg object-cover" />
+					<span class="text-[17px] font-bold tracking-[-0.02em] text-[#111111]">Izensphere LMS</span>
+				</a>
+
+				<!-- 2. Links Center: Course, Solutions, Resources, About, Pricing (gap: 28px) -->
+				<nav class="hidden lg:flex items-center gap-[28px] text-[14px] font-medium text-[#4A4A4A]">
+					<div class="relative group">
+						<a href="#explore-courses" class="inline-flex items-center gap-1 hover:text-[#111111] transition-colors duration-150">
+							<span>Course</span>
+							<svg class="w-3.5 h-3.5 text-[#6B7280]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						</a>
+						<div class="hidden group-hover:block absolute left-0 top-full pt-2 w-48 z-40">
+							<div class="bg-white rounded-xl border border-[#E5E7EB] p-2 shadow-lg space-y-1 text-[13px]">
+								<a href="#explore-courses" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">All Courses</a>
+								<a href="/lms/programs" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">Learning Programs</a>
+							</div>
+						</div>
 					</div>
-					<span class="text-[11px] font-semibold text-slate-500 tracking-wider uppercase mt-0.5">AI Smart Learning</span>
+
+					<div class="relative group">
+						<a href="#practical-learning" class="inline-flex items-center gap-1 hover:text-[#111111] transition-colors duration-150">
+							<span>Solutions</span>
+							<svg class="w-3.5 h-3.5 text-[#6B7280]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						</a>
+						<div class="hidden group-hover:block absolute left-0 top-full pt-2 w-48 z-40">
+							<div class="bg-white rounded-xl border border-[#E5E7EB] p-2 shadow-lg space-y-1 text-[13px]">
+								<a href="#practical-learning" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">IDE Workspace &amp; e-Lab</a>
+								<a href="#ai-learning" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">AI Assessments</a>
+							</div>
+						</div>
+					</div>
+
+					<div class="relative group">
+						<a href="#portals" class="inline-flex items-center gap-1 hover:text-[#111111] transition-colors duration-150">
+							<span>Resources</span>
+							<svg class="w-3.5 h-3.5 text-[#6B7280]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						</a>
+						<div class="hidden group-hover:block absolute left-0 top-full pt-2 w-48 z-40">
+							<div class="bg-white rounded-xl border border-[#E5E7EB] p-2 shadow-lg space-y-1 text-[13px]">
+								<a href="#portals" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">Role Portals</a>
+								<a href="/lms/support-tickets" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">Support Tickets</a>
+							</div>
+						</div>
+					</div>
+
+					<a href="#about-us" class="hover:text-[#111111] transition-colors duration-150">About</a>
+					<a href="#portals" class="hover:text-[#111111] transition-colors duration-150">Pricing</a>
+				</nav>
+
+				<!-- 3. Actions Right -->
+				<div class="flex items-center gap-[10px] shrink-0">
+					{% if is_logged_in %}
+					<a href="{{ primary_portal }}" class="btn-lime inline-flex items-center justify-center">
+						{{ portal_label }}
+					</a>
+					<a href="/api/method/logout" class="btn-dark hidden sm:inline-flex items-center justify-center">
+						Log out
+					</a>
+					{% else %}
+					<a href="/lms/courses" class="btn-lime hidden sm:inline-flex items-center justify-center">
+						Start Learning
+					</a>
+					<a href="/portal" class="btn-dark inline-flex items-center justify-center">
+						Log in
+					</a>
+					{% endif %}
+
+					<button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg border border-[#E5E7EB] text-[#111111] hover:bg-[#F8F9FA] transition-colors duration-150">
+						<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+					</button>
 				</div>
-			</a>
+			</div>
 
-			<!-- Nav Links -->
-			<nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
-				<a href="#portals" class="hover:text-blue-700 transition-colors">Portals & Logins</a>
-				<a href="#courses" class="hover:text-blue-700 transition-colors">Courses</a>
-				<a href="#features" class="hover:text-blue-700 transition-colors">Capabilities</a>
-				<a href="#metrics" class="hover:text-blue-700 transition-colors">Overview</a>
-				<a href="/lms" class="hover:text-blue-700 transition-colors">LMS App</a>
-			</nav>
-
-			<!-- Action Buttons -->
-			<div class="flex items-center gap-3">
-				{% if is_logged_in %}
-				<a href="{{ primary_portal }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition-all">
-					<i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-					<span>{{ portal_label }}</span>
-				</a>
-				<a href="/api/method/logout" class="hidden sm:inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">
-					Log Out
-				</a>
-				{% else %}
-				<a href="/portal" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-semibold text-sm transition-all">
-					<i data-lucide="key-round" class="w-4 h-4 text-blue-700"></i>
-					<span class="hidden sm:inline">Role Logins</span>
-					<span class="sm:hidden">Logins</span>
-				</a>
-				<a href="/portal" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition-all">
-					<i data-lucide="log-in" class="w-4 h-4"></i>
-					<span>Sign In</span>
-				</a>
+			<!-- Mobile Nav Drawer -->
+			<div id="mobile-menu" class="hidden lg:hidden max-w-[1020px] mx-auto mt-2 bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-2 text-[14px] font-medium text-[#4A4A4A] shadow-lg">
+				<a href="#explore-courses" class="block py-2 hover:text-[#111111]">Course</a>
+				<a href="#practical-learning" class="block py-2 hover:text-[#111111]">Solutions</a>
+				<a href="#portals" class="block py-2 hover:text-[#111111]">Resources</a>
+				<a href="#about-us" class="block py-2 hover:text-[#111111]">About</a>
+				<a href="#portals" class="block py-2 hover:text-[#111111]">Pricing</a>
+				{% if not is_logged_in %}
+				<div class="pt-2 border-t border-[#E5E7EB] flex gap-2">
+					<a href="/lms/courses" class="btn-lime flex-1 text-center">Start Learning</a>
+					<a href="/portal" class="btn-dark flex-1 text-center">Log in</a>
+				</div>
 				{% endif %}
 			</div>
-		</div>
-	</header>
+		</header>
 
-	<!-- HERO SECTION -->
-	<section class="hero-mesh text-slate-900 pt-32 pb-20 lg:pt-36 lg:pb-28 relative overflow-hidden border-b border-slate-200">
-		<!-- Background Accents -->
-		<div class="absolute inset-0 opacity-40 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px]"></div>
-		
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-				
-				<!-- Hero Left Text -->
-				<div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-					<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold uppercase tracking-widest">
-						<span class="w-2 h-2 rounded-full bg-blue-600"></span>
-						AI-Driven Education & Multi-Portal LMS
-					</div>
+		<!-- HERO SECTION -->
+		<section id="home" class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6 pt-16 pb-20 lg:pt-24 lg:pb-28 text-center flex flex-col items-center">
+			<!-- Hero H1 -->
+			<h1 class="hero-h1 mx-auto">
+				Learn. Practice. Innovate. Build Your Future.
+			</h1>
 
-					<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] text-slate-900">
-						Smart Learning, <br class="hidden sm:block"/>
-						<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-600">
-							Tailored Portals
-						</span>
-						for Every Role.
-					</h1>
-
-					<p class="text-lg text-slate-600 max-w-2xl font-normal leading-relaxed mx-auto lg:mx-0">
-						Whether you are a <strong class="text-slate-900">Student</strong> coding in e-Lab, a <strong class="text-slate-900">Teacher</strong> conducting live classes and grading practicals, a <strong class="text-slate-900">Supervisor</strong> auditing courses and question papers, or an <strong class="text-slate-900">Administrator</strong> managing AI models — iLMS gives you a dedicated workspace.
-					</p>
-
-					<!-- Action Buttons -->
-					<div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-						<a href="#portals" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-base shadow-lg shadow-blue-700/15 transition-all transform hover:-translate-y-0.5">
-							<i data-lucide="shield" class="w-5 h-5"></i>
-							<span>Choose Login Portal</span>
-						</a>
-						<a href="#courses" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-base shadow-sm transition-all">
-							<i data-lucide="book-open" class="w-5 h-5 text-blue-700"></i>
-							<span>Explore Courses</span>
-						</a>
-					</div>
-
-					<!-- Key Highlights Badges -->
-					<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-200 text-xs font-medium text-slate-700">
-						<div class="flex items-center gap-2">
-							<i data-lucide="code-2" class="w-4 h-4 text-blue-600"></i>
-							<span>e-Lab 7-Language IDE</span>
-						</div>
-						<div class="flex items-center gap-2">
-							<i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
-							<span>Gemini, OpenAI & Ollama</span>
-						</div>
-						<div class="flex items-center gap-2">
-							<i data-lucide="video" class="w-4 h-4 text-emerald-600"></i>
-							<span>Meet & Attendance Sync</span>
-						</div>
-						<div class="flex items-center gap-2">
-							<i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
-							<span>Auto Certification</span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Hero Right Visual Card -->
-				<div class="lg:col-span-5 flex justify-center">
-					<div class="w-full max-w-md bg-white rounded-2xl p-6 shadow-xl relative border border-slate-200/90">
-						<div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-							<div class="flex items-center gap-2">
-								<div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
-								<div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
-								<div class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
-								<span class="text-xs text-slate-400 font-mono pl-2">izensphere.portal.hub</span>
-							</div>
-							<span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
-								Role Select
-							</span>
-						</div>
-
-						<h3 class="text-lg font-bold text-slate-900 mb-1">Direct Portal Quick-Access</h3>
-						<p class="text-xs text-slate-500 mb-5">Click below to jump directly into your personalized role login portal:</p>
-
-						<div class="space-y-2.5">
-							<!-- Student -->
-							<a href="/portal?role=student" class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 transition-all group">
-								<div class="flex items-center gap-3">
-									<div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
-										<i data-lucide="graduation-cap" class="w-5 h-5"></i>
-									</div>
-									<div>
-										<div class="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors">Student Portal</div>
-										<div class="text-[11px] text-slate-500">Courses, e-Lab IDE, AI Quizzes & Certificates</div>
-									</div>
-								</div>
-								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-blue-700 group-hover:translate-x-1 transition-all"></i>
-							</a>
-
-							<!-- Teacher -->
-							<a href="/portal?role=instructor" class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-all group">
-								<div class="flex items-center gap-3">
-									<div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
-										<i data-lucide="presentation" class="w-5 h-5"></i>
-									</div>
-									<div>
-										<div class="text-sm font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">Instructor / Teacher Portal</div>
-										<div class="text-[11px] text-slate-500">Batches, e-Lab Grading, Attendance & Meet</div>
-									</div>
-								</div>
-								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-700 group-hover:translate-x-1 transition-all"></i>
-							</a>
-
-							<!-- Supervisor -->
-							<a href="/portal?role=supervisor" class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200 hover:border-amber-300 transition-all group">
-								<div class="flex items-center gap-3">
-									<div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
-										<i data-lucide="shield-check" class="w-5 h-5"></i>
-									</div>
-									<div>
-										<div class="text-sm font-bold text-slate-900 group-hover:text-amber-700 transition-colors">Supervisor & Evaluator Portal</div>
-										<div class="text-[11px] text-slate-500">Approvals, e-Lab & Attendance Analytics</div>
-									</div>
-								</div>
-								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-amber-700 group-hover:translate-x-1 transition-all"></i>
-							</a>
-
-							<!-- Administrator -->
-							<a href="/portal?role=admin" class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-slate-300 transition-all group">
-								<div class="flex items-center gap-3">
-									<div class="w-9 h-9 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-bold">
-										<i data-lucide="settings" class="w-5 h-5"></i>
-									</div>
-									<div>
-										<div class="text-sm font-bold text-slate-900 group-hover:text-slate-950 transition-colors">Administrator Portal</div>
-										<div class="text-[11px] text-slate-500">AI Provider Config, Users, Roles & Security</div>
-									</div>
-								</div>
-								<i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-1 transition-all"></i>
-							</a>
-						</div>
-					</div>
-				</div>
-
-			</div>
-		</div>
-	</section>
-
-	<!-- MULTI-ROLE PORTALS SECTION -->
-	<section id="portals" class="py-20 bg-white border-b border-slate-200">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-			<div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-				<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider">
-					Unified Access Architecture
-				</div>
-				<h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-					Choose Your Login Portal
-				</h2>
-				<p class="text-base text-slate-600">
-					Every stakeholder in your educational institution gets a specialized dashboard designed precisely for their workflow.
-				</p>
-			</div>
-
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-				{% for portal in portals %}
-				<div class="rounded-2xl border border-slate-200 bg-white hover:border-slate-300 hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-					<!-- Top Banner -->
-					<div class="p-6 bg-gradient-to-br {{ portal.bg_gradient }} text-white relative">
-						<span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full mb-3">
-							{{ portal.badge }}
-						</span>
-						<h3 class="text-xl font-bold mb-1">{{ portal.title }}</h3>
-					</div>
-
-					<!-- Body Details -->
-					<div class="p-6 flex-1 flex flex-col justify-between space-y-6">
-						<p class="text-sm text-slate-600 leading-relaxed">
-							{{ portal.description }}
-						</p>
-
-						<!-- Feature Bullets -->
-						<div class="space-y-2.5 pt-4 border-t border-slate-100">
-							<span class="text-xs font-bold text-slate-900 uppercase tracking-wider block">Key Capabilities:</span>
-							{% for feat in portal.features %}
-							<div class="flex items-start gap-2 text-xs text-slate-600">
-								<i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-								<span>{{ feat }}</span>
-							</div>
-							{% endfor %}
-						</div>
-
-						<!-- CTA Login Button -->
-						<div class="pt-4">
-							<a href="{{ portal.target_url }}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition-all group-hover:bg-blue-700">
-								<span>Login to {{ portal.title.split(' ')[0] }}</span>
-								<i data-lucide="arrow-right" class="w-4 h-4"></i>
-							</a>
-						</div>
-					</div>
-				</div>
-				{% endfor %}
-			</div>
-		</div>
-	</section>
-
-	<!-- FEATURED COURSES SECTION -->
-	<section id="courses" class="py-20 bg-slate-50 border-b border-slate-200">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-			<div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-				<div>
-					<span class="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-100 px-3 py-1 rounded-full">
-						Explore Curricula
-					</span>
-					<h2 class="text-3xl font-extrabold text-slate-900 tracking-tight mt-2">
-						Featured Learning Programs
-					</h2>
-					<p class="text-sm text-slate-600 mt-1 max-w-xl">
-						Comprehensive industry-aligned and curriculum-standard courses with video lessons, code labs, and AI assessments.
-					</p>
-				</div>
-				<a href="/lms/courses" class="inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:text-blue-900 transition-colors">
-					<span>View All Courses</span>
-					<i data-lucide="chevron-right" class="w-4 h-4"></i>
-				</a>
-			</div>
-
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-				{% for c in courses %}
-				<div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-					<div>
-						<!-- Course Image Banner -->
-						<div class="h-44 w-full bg-slate-900 relative overflow-hidden flex items-center justify-center">
-							{% if c.image %}
-							<img src="{{ c.image }}" alt="{{ c.title }}" class="w-full h-full object-cover" />
-							{% else %}
-							<div class="flex flex-col items-center justify-center text-slate-400 p-4 text-center">
-								<i data-lucide="book-marked" class="w-10 h-10 mb-1 text-slate-500"></i>
-								<span class="text-xs">{{ c.title }}</span>
-							</div>
-							{% endif %}
-							<div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-[11px] font-bold text-amber-400 border border-white/10">
-								{{ c.lesson_count }} Lessons
-							</div>
-						</div>
-
-						<!-- Content -->
-						<div class="p-6 space-y-3">
-							<div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">
-								Instructor: {{ c.instructor }}
-							</div>
-							<h3 class="text-lg font-bold text-slate-900 leading-snug hover:text-blue-600 transition-colors">
-								{{ c.title }}
-							</h3>
-							<p class="text-xs text-slate-600 leading-relaxed line-clamp-3">
-								{{ c.short_introduction or 'Comprehensive learning modules covering theory, practical problem solving, and hands-on projects.' }}
-							</p>
-						</div>
-					</div>
-
-					<!-- Bottom Action -->
-					<div class="px-6 pb-6 pt-2 border-t border-slate-100 flex items-center justify-between">
-						<span class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
-							<i data-lucide="badge-check" class="w-4 h-4"></i>
-							Verified Course
-						</span>
-						<a href="/lms/courses/{{ c.name }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition-colors">
-							<span>Start Learning</span>
-							<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-						</a>
-					</div>
-				</div>
-				{% endfor %}
-			</div>
-		</div>
-	</section>
-
-	<!-- PLATFORM CAPABILITIES -->
-	<section id="features" class="py-20 bg-white border-b border-slate-200">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-			<div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-				<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
-					Modern EdTech Engine
-				</div>
-				<h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-					Engineered for Real Classroom Impact
-				</h2>
-				<p class="text-base text-slate-600">
-					A complete ecosystem combining artificial intelligence, real-time conferencing, and structured curriculum delivery.
-				</p>
-			</div>
-
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-				<!-- Feature 1: Izensphere e-Lab -->
-				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
-					<div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
-						<i data-lucide="code-2" class="w-6 h-6"></i>
-					</div>
-					<h3 class="text-xl font-bold text-slate-900">Izensphere e-Lab (Online IDE)</h3>
-					<p class="text-sm text-slate-600 leading-relaxed">
-						Monaco Editor IDE supporting Python, Java, C, C++, JavaScript, SQL & PHP with sandboxed Judge0/Piston/SQLite execution, hidden test cases, and combined auto + manual grading.
-					</p>
-				</div>
-
-				<!-- Feature 2: AI Assessment & Practice -->
-				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
-					<div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
-						<i data-lucide="sparkles" class="w-6 h-6"></i>
-					</div>
-					<h3 class="text-xl font-bold text-slate-900">AI Assessment & Paper Builder</h3>
-					<p class="text-sm text-slate-600 leading-relaxed">
-						Generate balanced quizzes, question banks, and exam papers using Google Gemini, OpenAI, or Ollama with Bloom's taxonomy, RAG grounding, and Paper Audit Trail.
-					</p>
-				</div>
-
-				<!-- Feature 3: Attendance Management -->
-				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
-					<div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-						<i data-lucide="clipboard-check" class="w-6 h-6"></i>
-					</div>
-					<h3 class="text-xl font-bold text-slate-900">Attendance Management</h3>
-					<p class="text-sm text-slate-600 leading-relaxed">
-						Track daily, batch, course, and live-class attendance with automated Zoom/Google Meet sync, student correction requests, and exportable compliance reports.
-					</p>
-				</div>
-
-				<!-- Feature 4: Google Meet & Zoom Live Classes -->
-				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
-					<div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
-						<i data-lucide="video" class="w-6 h-6"></i>
-					</div>
-					<h3 class="text-xl font-bold text-slate-900">Google Meet & Zoom Live Classes</h3>
-					<p class="text-sm text-slate-600 leading-relaxed">
-						Schedule recurring live classes with one-click Google Calendar event generation, verified attendee invites, and seamless video conferencing links.
-					</p>
-				</div>
-
-				<!-- Feature 5: Supervisor Audit & Analytics -->
-				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
-					<div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-						<i data-lucide="bar-chart-3" class="w-6 h-6"></i>
-					</div>
-					<h3 class="text-xl font-bold text-slate-900">Supervisor Audit & Analytics</h3>
-					<p class="text-sm text-slate-600 leading-relaxed">
-						Centralized Supervisor Approval Center and monitoring dashboards give academic supervisors visibility into course approvals, e-Lab performance, attendance, and exam quality.
-					</p>
-				</div>
-
-				<!-- Feature 6: Courses & Auto Certification -->
-				<div class="p-8 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-4">
-					<div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
-						<i data-lucide="award" class="w-6 h-6"></i>
-					</div>
-					<h3 class="text-xl font-bold text-slate-900">Courses, Batches & Certificates</h3>
-					<p class="text-sm text-slate-600 leading-relaxed">
-						Deliver structured chapters, video/SCORM/PDF lessons, programs, and batches with automated progress tracking and verifiable digital certificates.
-					</p>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- METRICS SECTION -->
-	<section id="metrics" class="py-16 bg-slate-50 text-slate-900 border-b border-slate-200">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-			<div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-				<div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
-					<div class="text-4xl sm:text-5xl font-black text-blue-700">{{ stats.courses }}+</div>
-					<div class="text-xs uppercase tracking-widest text-slate-500 font-semibold">Active Courses</div>
-				</div>
-				<div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
-					<div class="text-4xl sm:text-5xl font-black text-indigo-700">{{ stats.students }}+</div>
-					<div class="text-xs uppercase tracking-widest text-slate-500 font-semibold">Enrolled Students</div>
-				</div>
-				<div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
-					<div class="text-4xl sm:text-5xl font-black text-emerald-700">{{ stats.quizzes }}+</div>
-					<div class="text-xs uppercase tracking-widest text-slate-500 font-semibold">AI Quizzes Built</div>
-				</div>
-				<div class="p-6 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
-					<div class="text-4xl sm:text-5xl font-black text-amber-600">{{ stats.live_classes }}+</div>
-					<div class="text-xs uppercase tracking-widest text-slate-500 font-semibold">Live Class Sessions</div>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- BOTTOM CALL TO ACTION -->
-	<section class="py-20 bg-gradient-to-br from-blue-50 via-indigo-50/70 to-white text-slate-900 text-center border-b border-slate-200">
-		<div class="max-w-4xl mx-auto px-4 relative z-10 space-y-6">
-			<h2 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
-				Ready to Experience Next-Gen Learning?
-			</h2>
-			<p class="text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-				Access your dedicated role portal now or explore our complete catalog of industry-ready programs.
+			<!-- Hero Subheadline -->
+			<p class="hero-sub mx-auto mt-6">
+				An integrated digital learning platform combining structured academic courses, interactive coding labs, AI-powered assessments, and real-time analytics.
 			</p>
-			<div class="flex flex-wrap items-center justify-center gap-4 pt-2">
-				<a href="/portal" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-base shadow-lg shadow-blue-700/15 transition-all transform hover:-translate-y-0.5">
-					<i data-lucide="key-round" class="w-5 h-5"></i>
-					<span>Access Portal Logins</span>
+
+			<!-- Hero Actions -->
+			<div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+				<a href="/lms/courses" class="btn-lime inline-flex items-center justify-center px-6 py-3">
+					Start Learning
 				</a>
-				<a href="/lms/courses" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-base shadow-sm transition-all">
-					<i data-lucide="book-open" class="w-5 h-5 text-blue-700"></i>
-					<span>Browse Courses</span>
+				<a href="#explore-courses" class="btn-dark inline-flex items-center justify-center px-6 py-3">
+					Explore Courses
 				</a>
+			</div>
+		</section>
+	</div>
+
+	<!-- EXPLORE COURSES -->
+	<section id="explore-courses" class="py-16 lg:py-20 bg-white border-t border-[#E5E7EB]">
+		<div class="max-w-[1120px] mx-auto px-4 sm:px-6">
+			<div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+				<div>
+					<p class="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">Curriculum</p>
+					<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#111111] mt-1">Structured Academic Courses</h2>
+					<p class="text-[15px] text-[#4A4A4A] mt-2 max-w-xl">Self-paced and cohort-led courses designed with clear learning outcomes and verified certificates.</p>
+				</div>
+				<a href="/lms/courses" class="btn-dark inline-flex items-center justify-center">
+					View All Courses
+				</a>
+			</div>
+
+			{% if courses %}
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+				{% for c in courses %}
+				<a href="/lms/courses/{{ c.name }}" class="group bg-[#F8F9FA] border border-[#E5E7EB] rounded-2xl overflow-hidden hover:-translate-y-[1px] transition-transform duration-150 flex flex-col">
+					<div class="h-44 bg-[#141414] relative overflow-hidden">
+						{% if c.image %}
+						<img src="{{ c.image }}" alt="{{ c.title }}" class="w-full h-full object-cover" />
+						{% else %}
+						<div class="w-full h-full flex items-center justify-center px-6 text-center bg-[#141414]">
+							<span class="text-white font-semibold text-lg leading-snug">{{ c.title }}</span>
+						</div>
+						{% endif %}
+					</div>
+					<div class="p-5 flex-1 flex flex-col bg-white">
+						<div class="flex items-center justify-between text-[12px] text-[#6B7280] mb-2">
+							<span class="font-medium text-[#111111]">{{ c.lesson_count }} Lessons</span>
+							<span class="truncate max-w-[160px]">{{ c.instructor }}</span>
+						</div>
+						<h3 class="text-[17px] font-semibold text-[#111111] line-clamp-2">{{ c.title }}</h3>
+						<p class="text-[14px] text-[#4A4A4A] mt-2 line-clamp-2 flex-1">{{ c.short_introduction or 'Structured curriculum with interactive lessons, assessments, and progress tracking.' }}</p>
+					</div>
+				</a>
+				{% endfor %}
+			</div>
+			{% else %}
+			<div class="bg-[#F8F9FA] border border-[#E5E7EB] rounded-2xl p-10 text-center">
+				<h3 class="text-base font-semibold text-[#111111]">Courses Catalog Updating</h3>
+				<p class="text-sm text-[#4A4A4A] mt-1">Sign in to the LMS to view assigned courses and cohorts.</p>
+			</div>
+			{% endif %}
+		</div>
+	</section>
+
+	<!-- PRACTICAL LEARNING & AI LEARNING -->
+	<section id="practical-learning" class="py-16 lg:py-20 bg-[#F8F9FA] border-t border-[#E5E7EB]">
+		<div class="max-w-[1120px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+			<div class="space-y-4">
+				<p class="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">Practical Learning</p>
+				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#111111]">IDE Workspace &amp; Sandboxed e-Lab</h2>
+				<p class="text-[15px] text-[#4A4A4A] leading-relaxed">
+					Write, compile, and execute code directly in the browser across Python, C, C++, Java, JavaScript, and SQL with isolated execution history.
+				</p>
+				<div class="pt-2 flex flex-wrap gap-3">
+					<a href="/lms/ide" class="btn-lime inline-flex items-center justify-center">Open IDE Workspace</a>
+					<a href="/lms/elab" class="btn-dark inline-flex items-center justify-center">Explore e-Lab</a>
+				</div>
+			</div>
+			<div class="bg-[#141414] text-white rounded-2xl p-6 font-mono text-xs border border-[#2A2A2A]">
+				<div class="flex items-center justify-between border-b border-[#2A2A2A] pb-3 mb-4 text-[#9CA3AF]">
+					<span>main.py — IDE Workspace</span>
+					<span class="px-2 py-0.5 rounded bg-[#EBF875] text-[#111111] font-sans font-semibold">Python 3</span>
+				</div>
+				<pre class="leading-relaxed overflow-x-auto"><code>def solve(nums):
+    return sum(x for x in nums if x % 2 == 0)
+
+print(solve([2, 5, 8, 11, 14]))  # 24</code></pre>
+			</div>
+		</div>
+	</section>
+
+	<section id="ai-learning" class="py-16 lg:py-20 bg-white border-t border-[#E5E7EB]">
+		<div class="max-w-[1120px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+			<div class="rounded-2xl overflow-hidden border border-[#E5E7EB]">
+				<img src="/assets/lms/images/ai-learning.jpg" alt="AI-Powered Assessments" class="w-full h-64 object-cover" />
+			</div>
+			<div class="space-y-4">
+				<p class="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">AI Learning</p>
+				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#111111]">Grounded AI Assessments &amp; Question Banks</h2>
+				<p class="text-[15px] text-[#4A4A4A] leading-relaxed">
+					Generate curriculum-grounded quizzes, multi-section question papers, and quality-validated question banks with Principal approval workflows.
+				</p>
+				<div class="pt-2">
+					<a href="/lms/ai-assessment" class="btn-dark inline-flex items-center justify-center">Explore AI Learning</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ROLE PORTALS & ABOUT -->
+	<section id="portals" class="py-16 lg:py-20 bg-[#F8F9FA] border-t border-[#E5E7EB]">
+		<div class="max-w-[1120px] mx-auto px-4 sm:px-6">
+			<div class="mb-10">
+				<p class="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">Role-Based Access</p>
+				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#111111] mt-1">Dedicated Portals for Every Role</h2>
+			</div>
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+				{% for p in portals %}
+				<div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex flex-col justify-between">
+					<div>
+						<span class="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">{{ p.badge }}</span>
+						<h3 class="text-[16px] font-semibold text-[#111111] mt-1">{{ p.title }}</h3>
+						<p class="text-[13px] text-[#4A4A4A] mt-2 leading-relaxed">{{ p.description }}</p>
+					</div>
+					<div class="mt-5 pt-4 border-t border-[#E5E7EB]">
+						<a href="{{ p.target_url }}" class="text-[13px] font-semibold text-[#111111] hover:underline">
+							Sign in &rarr;
+						</a>
+					</div>
+				</div>
+				{% endfor %}
 			</div>
 		</div>
 	</section>
 
 	<!-- FOOTER -->
-	<footer class="bg-white text-slate-600 py-12 text-xs">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-			<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-				<div class="space-y-3">
-					<div class="flex items-center gap-2">
-						<img src="/izensphere-logo.png" alt="iZenSphere" class="w-7 h-7 rounded-full bg-white border border-slate-200" />
-						<span class="text-slate-900 text-base font-bold">iZenSphere iLMS</span>
-					</div>
-					<p class="text-slate-500 leading-relaxed">
-						Smart learning management solution engineered by iZenSphere Consulting for modern educational institutions, colleges, and training academies.
-					</p>
-					<a href="https://www.izensphere.com" target="_blank" class="text-blue-700 hover:underline inline-block font-semibold">www.izensphere.com</a>
-				</div>
-
-				<div>
-					<h4 class="text-slate-900 font-bold text-sm mb-3">Portal Logins</h4>
-					<ul class="space-y-2">
-						<li><a href="/portal?role=student" class="hover:text-blue-700 transition-colors">Student Login</a></li>
-						<li><a href="/portal?role=instructor" class="hover:text-blue-700 transition-colors">Instructor / Teacher Login</a></li>
-						<li><a href="/portal?role=supervisor" class="hover:text-blue-700 transition-colors">Supervisor & Evaluator Login</a></li>
-						<li><a href="/portal?role=admin" class="hover:text-blue-700 transition-colors">Administrator Login</a></li>
-					</ul>
-				</div>
-
-				<div>
-					<h4 class="text-slate-900 font-bold text-sm mb-3">LMS Modules</h4>
-					<ul class="space-y-2">
-						<li><a href="/lms/courses" class="hover:text-blue-700 transition-colors">Course Catalog</a></li>
-						<li><a href="/lms/elab" class="hover:text-blue-700 transition-colors">Izensphere e-Lab</a></li>
-						<li><a href="/lms/attendance" class="hover:text-blue-700 transition-colors">Attendance Management</a></li>
-						<li><a href="/lms/ai-assessment/quiz-generator" class="hover:text-blue-700 transition-colors">AI Quiz & Paper Generator</a></li>
-					</ul>
-				</div>
-
-				<div>
-					<h4 class="text-slate-900 font-bold text-sm mb-3">Support & Contact</h4>
-					<p class="leading-relaxed mb-2">Technical Assistance & Admissions Inquiry:</p>
-					<div class="font-mono text-slate-800">support@izensphere.com</div>
-					<div class="mt-2 text-slate-400">Powered by Frappe LMS & Google Gemini AI</div>
-				</div>
+	<footer id="about-us" class="bg-[#141414] text-white py-10">
+		<div class="max-w-[1120px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px]">
+			<div class="font-semibold">Izensphere LMS</div>
+			<div class="flex flex-wrap items-center gap-6 text-[#9CA3AF]">
+				<a href="#explore-courses" class="hover:text-white transition-colors duration-150">Course</a>
+				<a href="#practical-learning" class="hover:text-white transition-colors duration-150">Solutions</a>
+				<a href="#portals" class="hover:text-white transition-colors duration-150">Resources</a>
+				<a href="/portal" class="hover:text-white transition-colors duration-150">Log in</a>
 			</div>
-
-			<div class="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-				<div>© 2026 iZenSphere Consulting. All Rights Reserved.</div>
-				<div class="flex items-center gap-6">
-					<a href="/portal" class="text-slate-500 hover:text-slate-900 transition-colors">Multi-Role Portal</a>
-					<a href="/lms" class="text-slate-500 hover:text-slate-900 transition-colors">LMS Application</a>
-				</div>
-			</div>
+			<div class="text-[#9CA3AF]">&copy; 2026 iZenSphere Consulting.</div>
 		</div>
 	</footer>
 
 	<script>
-		// Initialize Lucide icons
-		lucide.createIcons();
+		const btn = document.getElementById('mobile-menu-btn');
+		const menu = document.getElementById('mobile-menu');
+		if (btn && menu) {
+			btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+		}
 	</script>
 </body>
 </html>

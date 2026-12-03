@@ -25,9 +25,20 @@ export const routes = [
 		component: () => import('@/pages/Attendance/AttendanceHub.vue'),
 	},
 	{
+		path: '/ide/:projectName?',
+		name: 'IDEWorkspace',
+		component: () => import('@/pages/IDE/IDEWorkspace.vue'),
+		props: true,
+	},
+	{
 		path: '/elab',
 		name: 'ELabDashboard',
 		component: () => import('@/pages/ELab/LabDashboard.vue'),
+	},
+	{
+		path: '/elab/ai-lab',
+		name: 'AILabWorkspace',
+		component: () => import('@/pages/ELab/AILabWorkspace.vue'),
 	},
 	{
 		path: '/elab/lab/:labName',

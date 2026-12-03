@@ -733,6 +733,16 @@ def api_delete_question_paper(name: str):
 		frappe.throw(_("Question Paper {0} not found.").format(name), frappe.DoesNotExistError)
 
 	doc = frappe.get_doc("AI Question Paper", name)
+	if not doc.has_permission("delete"):
+		record_paper_audit(
+			"Unauthorized Access Attempted",
+			paper=doc,
+			document_type="AI Question Paper",
+			status="Failure",
+			details=f"Unauthorized user attempted to delete question paper {name}.",
+			commit=True,
+		)
+		frappe.throw(_("You do not have permission to delete this Question Paper."), frappe.PermissionError)
 	record_paper_audit(
 		"Deleted",
 		paper=doc,
@@ -767,6 +777,16 @@ def api_archive_question_paper(name: str):
 		frappe.throw(_("Question Paper {0} not found.").format(name), frappe.DoesNotExistError)
 
 	doc = frappe.get_doc("AI Question Paper", name)
+	if not doc.has_permission("write"):
+		record_paper_audit(
+			"Unauthorized Access Attempted",
+			paper=doc,
+			document_type="AI Question Paper",
+			status="Failure",
+			details=f"Unauthorized user attempted to archive question paper {name}.",
+			commit=True,
+		)
+		frappe.throw(_("You do not have permission to archive this Question Paper."), frappe.PermissionError)
 	doc.is_archived = 1
 	doc.approval_status = "Archived"
 	doc.save(ignore_permissions=True)
@@ -815,7 +835,7 @@ def api_list_question_papers(
 	elif not str(include_archived).lower() in ("1", "true", "yes") and status != "Archived":
 		filters["is_archived"] = 0
 
-	papers = frappe.get_all(
+	papers = frappe.get_list(
 		"AI Question Paper",
 		filters=filters,
 		fields=[
@@ -979,7 +999,7 @@ def api_get_question_validation_details(question_name: str):
 	_check_teacher_or_admin_permission()
 	if not frappe.db.exists("LMS Question", question_name):
 		frappe.throw(_("Question {0} not found.").format(question_name), frappe.DoesNotExistError)
-	rows = frappe.get_all(
+	rows = frappe.get_list(
 		"AI Question Validation",
 		filters={"question": question_name},
 		fields=[
@@ -1038,7 +1058,7 @@ def api_teacher_review_question(
 def api_get_generation_history(limit: int = 20, start: int = 0):
 	"""Fetches generation audit logs."""
 	_check_teacher_or_admin_permission()
-	logs = frappe.get_all(
+	logs = frappe.get_list(
 		"AI Generation Log",
 		fields=[
 			"name",
@@ -1079,12 +1099,14 @@ def api_submit_for_approval(doctype: str, name: str):
 	user = frappe.session.user
 	if doctype == "LMS Quiz":
 		quiz = frappe.get_doc("LMS Quiz", name)
+		quiz.check_permission("write")
 		quiz.release_status = "Pending Principal Approval"
 		quiz.save(ignore_permissions=True)
 		frappe.db.commit()
 		return {"status": "success", "release_status": quiz.release_status}
 	elif doctype == "AI Question Paper":
 		paper = frappe.get_doc("AI Question Paper", name)
+		paper.check_permission("write")
 		paper.approval_status = "Submitted for Approval"
 		paper.reviewed_by = user
 		paper.save(ignore_permissions=True)

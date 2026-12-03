@@ -37,12 +37,6 @@ export const GUEST_TABS: readonly NavLink[] = [
 		activeFor: ['Batches', 'BatchDetail'],
 	},
 	{
-		label: 'Jobs',
-		icon: 'Briefcase',
-		to: 'Jobs',
-		activeFor: ['Jobs', 'JobDetail'],
-	},
-	{
 		label: 'Statistics',
 		icon: 'TrendingUp',
 		to: 'Statistics',

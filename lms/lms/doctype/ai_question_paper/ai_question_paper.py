@@ -76,20 +76,42 @@ class AIQuestionPaper(Document):
 
 
 def get_permission_query_conditions(user=None):
+	from lms.rbac import get_shared_docnames, is_admin, is_principal, sql_in_list
+
 	user = user or frappe.session.user
 	if not user or user == "Guest":
 		return "1=0"
-	roles = set(frappe.get_roles(user))
-	if roles & PRIVILEGED_PAPER_ROLES or user == "Administrator":
+	if is_admin(user) or is_principal(user):
 		return ""
-	return "1=0"
+	roles = set(frappe.get_roles(user))
+	if not (roles & PRIVILEGED_PAPER_ROLES):
+		return "1=0"
+	esc_user = frappe.db.escape(user)
+	clauses = [
+		f"`tabAI Question Paper`.`owner` = {esc_user}",
+		"`tabAI Question Paper`.`approval_status` IN ('Principal Approved', 'Published')",
+	]
+	shared = get_shared_docnames("AI Question Paper", user)
+	if shared:
+		clauses.append(f"`tabAI Question Paper`.`name` IN ({sql_in_list(shared)})")
+	return "(" + " OR ".join(clauses) + ")"
 
 
 def has_permission(doc, ptype="read", user=None):
+	from lms.rbac import _doc_is_shared, is_admin, is_principal
+
 	user = user or frappe.session.user
 	if not user or user == "Guest":
 		return False
+	if is_admin(user) or is_principal(user):
+		return True
 	roles = set(frappe.get_roles(user))
-	if roles & PRIVILEGED_PAPER_ROLES or user == "Administrator":
+	if not (roles & PRIVILEGED_PAPER_ROLES):
+		return False
+	if getattr(doc, "owner", None) == user:
+		return True
+	if _doc_is_shared("AI Question Paper", getattr(doc, "name", None), user, ptype=ptype):
+		return True
+	if ptype == "read" and getattr(doc, "approval_status", None) in ("Principal Approved", "Published"):
 		return True
 	return False

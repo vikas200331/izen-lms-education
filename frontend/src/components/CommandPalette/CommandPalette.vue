@@ -220,14 +220,6 @@ const jumpToOptions = ref([
 				},
 				isActive: false,
 			},
-			{
-				title: 'Jobs',
-				icon: Briefcase,
-				route: {
-					name: 'Jobs',
-				},
-				isActive: false,
-			},
 		],
 	},
 ])
