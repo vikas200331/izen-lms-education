@@ -36,7 +36,7 @@
 				</div>
 				<div
 					v-if="$slots.filters && !isMobile"
-					class="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-2xs dark:border-slate-800 dark:bg-slate-900 [&>*]:w-full sm:[&>*]:w-44"
+					class="iz-card flex flex-wrap items-center gap-2.5 px-3 py-2 [&>*]:w-full sm:[&>*]:w-44"
 				>
 					<slot name="filters" />
 				</div>

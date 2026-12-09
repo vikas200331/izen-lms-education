@@ -3,14 +3,14 @@
 		<template #actions>
 			<a
 				href="/"
-				class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+				class="iz-btn-outline !py-1.5 !px-3 !text-xs"
 			>
-				<span class="lucide-globe size-3.5 text-slate-500" />
+				<span class="lucide-globe size-3.5" style="color: var(--iz-text-secondary)" />
 				{{ __('Public Website') }}
 			</a>
 			<router-link
 				to="/courses"
-				class="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1528] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#142544] transition-colors shadow-2xs"
+				class="iz-btn-primary !py-1.5 !px-3 !text-xs"
 			>
 				<span class="lucide-book-open size-3.5" />
 				{{ __('All Courses') }}
@@ -20,21 +20,27 @@
 
 	<div class="w-full p-5 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
 		<!-- Clean Academic Welcome Banner -->
-		<div class="iz-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+		<div class="iz-card iz-banner-pastel p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
 			<div class="flex items-start sm:items-center gap-4">
-				<div class="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-navy-900 flex items-center justify-center shrink-0 p-1">
-					<img src="/assets/lms/images/izensphere-logo.png" alt="Izensphere Logo" class="w-full h-full object-cover rounded-lg" />
+				<div
+					class="w-12 h-12 rounded-xl overflow-hidden border flex items-center justify-center shrink-0 p-1"
+					style="border-color: var(--iz-border); background-color: var(--iz-surface-secondary)"
+				>
+					<img :src="'/assets/lms/images/izensphere-logo.png'" alt="Izensphere Logo" class="w-full h-full object-cover rounded-lg" />
 				</div>
 				<div class="space-y-1">
 					<div class="flex flex-wrap items-center gap-2">
-						<h1 class="text-xl sm:text-2xl font-bold text-navy-900 dark:text-white tracking-tight">
+						<h1
+							class="text-xl sm:text-2xl font-bold tracking-tight"
+							style="color: var(--iz-text-primary)"
+						>
 							{{ __('Welcome back') }}, {{ user.data?.full_name }}
 						</h1>
-						<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-navy-900 border border-slate-200 dark:bg-navy-800 dark:text-slate-200 dark:border-navy-700">
+						<span class="iz-badge iz-badge-primary">
 							Izensphere LMS
 						</span>
 					</div>
-					<p class="text-sm text-slate-600 dark:text-slate-400">
+					<p class="text-sm" style="color: var(--iz-text-secondary)">
 						{{ subtitle }}
 					</p>
 				</div>
@@ -59,6 +65,7 @@
 				</button>
 
 				<router-link
+					v-if="isAdmin"
 					to="/ai-assessment/quiz-generator"
 					class="iz-btn-secondary !py-2 !px-3.5 !text-xs"
 				>

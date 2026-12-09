@@ -14,6 +14,8 @@ from lms.lms.doctype.lms_batch.lms_batch import authenticate
 
 class LMSLiveClass(Document):
 	def after_insert(self):
+		if getattr(self.flags, "skip_calendar_event", False) or not self.conferencing_provider:
+			return
 		self.create_calendar_event()
 
 	def on_update(self):
@@ -266,37 +268,46 @@ def get_minutes(duration_in_seconds):
 
 
 def has_permission(doc, ptype="read", user=None):
+	from lms.rbac import get_user_batches_managed, is_admin, is_instructor, is_principal
+
 	user = user or frappe.session.user
-	roles = frappe.get_roles(user)
-	if "Moderator" in roles or "Batch Evaluator" in roles:
+	if not user or user == "Guest":
+		return False
+	if is_admin(user) or is_principal(user):
 		return True
+
+	if is_instructor(user):
+		if getattr(doc, "host", None) == user or getattr(doc, "batch_name", None) in get_user_batches_managed(user):
+			return True
 
 	if ptype not in ("read", "select", "print"):
 		return False
 
-	return frappe.db.exists(
-		"LMS Batch Enrollment",
-		{"batch": doc.batch_name, "member": user},
+	return bool(
+		frappe.db.exists(
+			"LMS Batch Enrollment",
+			{"batch": doc.batch_name, "member": user},
+		)
 	)
 
 
 def get_permission_query_conditions(user=None):
-	"""List-read counterpart of has_permission above.
+	"""List-read counterpart of has_permission above."""
+	from lms.rbac import get_user_batches_managed, is_admin, is_instructor, is_principal, sql_in_list
 
-	has_permission is never consulted on a list or report query, so without this
-	the enrolment check is enforced on the single-doc read and dropped on the
-	list read — which is how every batch's Zoom `start_url` was readable by any
-	authenticated user.
-	"""
 	user = user or frappe.session.user
-	if user == "Administrator":
-		return ""
-
-	roles = frappe.get_roles(user)
-	if "Moderator" in roles or "Batch Evaluator" in roles:
+	if not user or user == "Guest":
+		return "1 = 0"
+	if is_admin(user) or is_principal(user):
 		return ""
 
 	escaped = frappe.db.escape(user)
-	return f"""(`tabLMS Live Class`.batch_name in (
-		select batch from `tabLMS Batch Enrollment` where member = {escaped}
-	))"""
+	clauses = [
+		f"`tabLMS Live Class`.batch_name IN (SELECT batch FROM `tabLMS Batch Enrollment` WHERE member = {escaped})"
+	]
+	if is_instructor(user):
+		clauses.append(f"`tabLMS Live Class`.host = {escaped}")
+		managed = get_user_batches_managed(user)
+		if managed:
+			clauses.append(f"`tabLMS Live Class`.batch_name IN ({sql_in_list(managed)})")
+	return "(" + " OR ".join(clauses) + ")"

@@ -37,6 +37,9 @@
 				<Button variant="outline" size="sm" @click="downloadCurrentFile">
 					{{ __('Download') }}
 				</Button>
+				<Button variant="outline" size="sm" @click="launchExternalIDE('vscode')">
+					{{ __('Open VS Code') }}
+				</Button>
 				<Button variant="solid" size="sm" :loading="running" @click="runCode">
 					{{ __('Run Code') }}
 				</Button>
@@ -152,6 +155,52 @@
 				</div>
 			</aside>
 		</div>
+
+		<!-- Simple One-Click IDE Connection Modal -->
+		<div
+			v-if="launchModal.open"
+			class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+		>
+			<div class="w-full max-w-md rounded-xl bg-surface-white p-6 shadow-xl space-y-5">
+				<div class="flex items-center justify-between">
+					<h3 class="text-lg font-semibold text-ink-gray-9">
+						{{ __('Open VS Code') }}
+					</h3>
+					<button
+						type="button"
+						class="text-ink-gray-5 hover:text-ink-gray-9 text-sm"
+						@click="launchModal.open = false"
+					>
+						✕
+					</button>
+				</div>
+
+				<div v-if="launchModal.error" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 space-y-2">
+					<p>{{ launchModal.error }}</p>
+					<Button size="sm" variant="solid" @click="launchExternalIDE(launchModal.environment)">
+						{{ __('Retry Connection') }}
+					</Button>
+				</div>
+
+				<div v-else class="rounded-lg border bg-surface-gray-1 p-4 space-y-2 text-sm text-ink-gray-7">
+					<p>{{ __('Connect your IDE in 2 simple steps. Install the Izensphere Connector to continue.') }}</p>
+					<div class="flex flex-wrap gap-2 pt-2">
+						<Button size="sm" variant="outline" @click="copyInstallCommand">
+							{{ __('Install Connector') }}
+						</Button>
+						<Button size="sm" variant="solid" @click="launchExternalIDE(launchModal.environment)">
+							{{ __('Connect Account') }}
+						</Button>
+					</div>
+				</div>
+
+				<div class="flex justify-end">
+					<Button size="sm" variant="outline" @click="launchModal.open = false">
+						{{ __('Close') }}
+					</Button>
+				</div>
+			</div>
+		</div>
 	</div>
 </template>
 
@@ -163,6 +212,67 @@ import * as monaco from 'monaco-editor'
 
 const route = useRoute()
 const editorContainer = ref(null)
+const launchModal = ref({
+	open: false,
+	environment: 'vscode',
+	ticket: '',
+	workspace: '',
+	error: '',
+})
+
+async function copyInstallCommand() {
+	const cmd = 'python3 /apps/frappe-bench/apps/lms/lms/ide_integration/launcher/izensphere_connector.py --install'
+	await navigator.clipboard?.writeText(cmd).catch(() => {})
+	toast.success(__('Connector install command copied. Run it once in your terminal.'))
+}
+
+async function launchExternalIDE(environment) {
+	const course = route.params.courseName || route.query.course
+	const batch = route.params.batchName || route.query.batch || null
+	if (!course) {
+		launchModal.value = {
+			open: true,
+			environment,
+			ticket: '',
+			workspace: '',
+			error: __('Please open this page from a Course or Batch.'),
+		}
+		return
+	}
+	try {
+		const res = await call('lms.ide_integration.api.launch.create_launch_ticket', {
+			course,
+			batch,
+			environment,
+		})
+		if (res?.ticket) {
+			const siteUrl = encodeURIComponent(window.location.origin)
+			const ticketParam = encodeURIComponent(res.ticket)
+			const deepLink = `vscode://izensphere.izensphere-ide-connector/connect?ticket=${ticketParam}&url=${siteUrl}`
+
+			launchModal.value = {
+				open: true,
+				environment,
+				ticket: res.ticket,
+				workspace: res.workspace || '',
+				error: '',
+			}
+			window.location.href = deepLink
+		}
+	} catch (err) {
+		const msg = err?.message || ''
+		const friendly = msg.toLowerCase().includes('expired')
+			? __('Your connection has expired. Please reconnect your account.')
+			: __('VS Code is not installed. Please install VS Code and try again.')
+		launchModal.value = {
+			open: true,
+			environment,
+			ticket: '',
+			workspace: '',
+			error: friendly,
+		}
+	}
+}
 let editorInstance = null
 
 const languages = ref({})

@@ -4,24 +4,30 @@
 	<div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto w-full">
 		<!-- Executive Header & KPI Metric Summary Cards -->
 		<div class="space-y-5">
-			<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+			<div class="iz-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
 				<div class="flex items-start sm:items-center gap-4">
-					<div class="w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-950/50 border border-violet-200/80 dark:border-violet-800/60 flex items-center justify-center shrink-0 text-violet-600 dark:text-violet-400">
+					<div
+						class="w-12 h-12 rounded-xl border flex items-center justify-center shrink-0"
+						style="background-color: var(--iz-accent-soft); border-color: var(--iz-border); color: var(--iz-accent)"
+					>
 						<span class="lucide-shield-check size-6" />
 					</div>
 					<div class="space-y-1">
-						<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+						<h1 class="text-xl sm:text-2xl font-bold tracking-tight" style="color: var(--iz-text-primary)">
 							{{ __('Supervisor Approval Center') }}
 						</h1>
-						<p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-3xl">
+						<p class="text-xs sm:text-sm max-w-3xl" style="color: var(--iz-text-secondary)">
 							{{ __('Centralized approval hub. Review, validate, approve, or request changes for all submitted question papers, quizzes, assessments, courses, batches, lessons, and chapters.') }}
 						</p>
 					</div>
 				</div>
 				<div class="shrink-0 flex items-center gap-3">
-					<div class="rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/60 px-4 py-2.5 text-center">
-						<div class="text-2xl font-extrabold text-violet-700 dark:text-violet-300 leading-none">{{ totalCount }}</div>
-						<div class="text-[11px] font-medium text-violet-600 dark:text-violet-400 mt-1">{{ __('Pending Reviews') }}</div>
+					<div
+						class="rounded-xl border px-4 py-2.5 text-center"
+						style="background-color: var(--iz-accent-soft); border-color: var(--iz-border)"
+					>
+						<div class="text-2xl font-extrabold leading-none" style="color: var(--iz-accent-soft-text)">{{ totalCount }}</div>
+						<div class="text-[11px] font-medium mt-1" style="color: var(--iz-text-secondary)">{{ __('Pending Reviews') }}</div>
 					</div>
 				</div>
 			</div>
@@ -100,7 +106,7 @@
 						<span class="lucide-graduation-cap size-4 text-cyan-600"></span>
 					</div>
 					<div class="text-2xl font-bold text-cyan-700">{{ (counts['Course'] || 0) + (counts['Batch'] || 0) }}</div>
-					<div class="text-[11px] text-ink-gray-5 mt-1">{{ __('Programs & Batches') }}</div>
+					<div class="text-[11px] text-ink-gray-5 mt-1">{{ __('Courses & Batches') }}</div>
 				</button>
 
 				<!-- KPI 6: Lessons & Chapters -->

@@ -40,13 +40,6 @@
 					<FormControl v-model="profile.twitter" :label="__('Twitter ID')" />
 				</div>
 				<div class="space-y-4">
-					<FormControl
-						v-model="profile.open_to"
-						type="select"
-						:options="[' ', 'Work', 'Hiring']"
-						:label="__('Open to')"
-						:placeholder="__('Looking for new work or hiring talent?')"
-					/>
 					<Link
 						:label="__('Language')"
 						v-model="profile.language"

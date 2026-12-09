@@ -1,0 +1,258 @@
+{
+ "actions": [],
+ "autoname": "format:RLS-{YYYY}-{#####}",
+ "creation": "2026-12-03 13:38:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "batch",
+  "course",
+  "instructor",
+  "status",
+  "column_break_main",
+  "recurrence_type",
+  "weekdays",
+  "monthly_day",
+  "start_date",
+  "end_date",
+  "start_time",
+  "end_time",
+  "duration",
+  "timezone",
+  "max_recurrence_days",
+  "section_break_config",
+  "holiday_exclusions",
+  "conferencing_provider",
+  "zoom_account",
+  "google_meet_account",
+  "description",
+  "section_break_meta",
+  "total_sessions",
+  "history_log"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Batch",
+   "options": "LMS Batch",
+   "reqd": 1
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "LMS Course"
+  },
+  {
+   "fieldname": "instructor",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Instructor",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Active\nPaused\nCancelled\nCompleted"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Weekly",
+   "fieldname": "recurrence_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Recurrence Type",
+   "options": "Daily\nWeekly\nMonthly\nCustom Weekdays",
+   "reqd": 1
+  },
+  {
+   "fieldname": "weekdays",
+   "fieldtype": "Data",
+   "label": "Selected Weekdays (Mon,Tue,...)"
+  },
+  {
+   "fieldname": "monthly_day",
+   "fieldtype": "Int",
+   "label": "Day of Month"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "label": "Start Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "end_time",
+   "fieldtype": "Time",
+   "label": "End Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "duration",
+   "fieldtype": "Int",
+   "label": "Duration (Minutes)"
+  },
+  {
+   "default": "Asia/Kolkata",
+   "fieldname": "timezone",
+   "fieldtype": "Data",
+   "label": "Timezone",
+   "reqd": 1
+  },
+  {
+   "default": "180",
+   "fieldname": "max_recurrence_days",
+   "fieldtype": "Int",
+   "label": "Max Recurrence Period (Days)"
+  },
+  {
+   "fieldname": "section_break_config",
+   "fieldtype": "Section Break",
+   "label": "Exclusions & Conferencing"
+  },
+  {
+   "fieldname": "holiday_exclusions",
+   "fieldtype": "Small Text",
+   "label": "Holiday Exclusions (YYYY-MM-DD, comma/newline separated)"
+  },
+  {
+   "fieldname": "conferencing_provider",
+   "fieldtype": "Select",
+   "label": "Conferencing Provider",
+   "options": "\nZoom\nGoogle Meet"
+  },
+  {
+   "depends_on": "eval:doc.conferencing_provider=='Zoom'",
+   "fieldname": "zoom_account",
+   "fieldtype": "Link",
+   "label": "Zoom Account",
+   "options": "LMS Zoom Settings"
+  },
+  {
+   "depends_on": "eval:doc.conferencing_provider=='Google Meet'",
+   "fieldname": "google_meet_account",
+   "fieldtype": "Link",
+   "label": "Google Meet Account",
+   "options": "LMS Google Meet Settings"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "section_break_meta",
+   "fieldtype": "Section Break",
+   "label": "Recurrence Metadata"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_sessions",
+   "fieldtype": "Int",
+   "label": "Total Generated Sessions",
+   "read_only": 1
+  },
+  {
+   "fieldname": "history_log",
+   "fieldtype": "Long Text",
+   "label": "Recurrence History Log",
+   "read_only": 1
+  }
+ ],
+ "links": [
+  {
+   "link_doctype": "LMS Live Class",
+   "link_fieldname": "recurrence_group"
+  }
+ ],
+ "modified": "2026-12-03 13:38:00.000000",
+ "modified_by": "Administrator",
+ "module": "LMS",
+ "name": "LMS Recurring Live Class Schedule",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Moderator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Principal",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Instructor",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Batch Evaluator",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "LMS Student"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

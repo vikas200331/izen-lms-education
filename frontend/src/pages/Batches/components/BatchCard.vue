@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="flex flex-col border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-5 h-full shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group"
+		class="iz-card iz-card-interactive flex flex-col p-5 h-full group"
 		style="min-height: 150px"
 	>
 		<div class="font-bold text-base leading-snug mb-2 text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors">

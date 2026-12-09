@@ -2,6 +2,12 @@
 @import 'frappe-ui/style.css';
 @import 'frappe-ui/list-style.css';
 @import './styles/blockEditor.css';
+@import './styles/izensphere/tokens.css';
+@import './styles/izensphere/light.css';
+@import './styles/izensphere/dark.css';
+@import './styles/izensphere/components.css';
+@import './styles/izensphere/layouts.css';
+@import './styles/izensphere/responsive.css';
 
 /* Nothing has ever painted the document. frappe-ui's style.css declares the
    theme variables but sets no background on html or body, so the canvas stayed
@@ -16,15 +22,11 @@
    chosen theme instead of the OS's. Precedent: helpdesk/desk/src/index.css
    styles `html, body` from the same token set. */
 html, body {
-	background-color: #F8F9FA;
+	background-color: var(--surface-base);
 	color-scheme: light;
 }
 
-[data-theme='dark'] html, [data-theme='dark'] body {
-	background-color: #090d16;
-	background-image:
-		radial-gradient(ellipse 80% 45% at 50% -10%, rgba(59, 130, 246, 0.1), transparent),
-		linear-gradient(180deg, #0b1120 0%, #070b14 100%);
+[data-theme='dark'] {
 	color-scheme: dark;
 }
 
@@ -56,15 +58,11 @@ svg.lucide {
 }
 
 .header-frame {
-	@apply flex shrink-0 items-center border-b border-outline-gray-1 bg-white px-5;
-	background-color: rgba(255, 255, 255, 0.88);
+	@apply flex shrink-0 items-center border-b px-5;
+	background-color: var(--iz-header-bg, rgba(255, 255, 255, 0.9));
+	border-color: var(--iz-border, #E2E8F0);
 	backdrop-filter: blur(10px);
 	min-height: var(--header-frame-h);
-}
-
-[data-theme='dark'] .header-frame {
-	background-color: rgba(15, 23, 42, 0.88);
-	border-color: rgba(30, 41, 59, 0.9);
 }
 
 /* #scrollContainer in MobileLayout and NoSidebarLayout, #main-content in
@@ -174,73 +172,4 @@ div:has(> [role='switch']) [data-slot='label'] {
 	--tw-prose-bullets: var(--ink-gray-4);
 }
 
-/* Obliq / Izensphere Design System (design.md) */
-:root {
-	--bg-canvas: #F8F9FA;
-	--bg-surface: #FFFFFF;
-	--accent-primary: #EBF875;
-	--accent-primary-hover: #DFF056;
-	--accent-dark: #141414;
-	--accent-dark-hover: #2A2A2A;
-	--shape-coral: #F95759;
-	--shape-sky: #9AD9F5;
-	--trust-green: #00B67A;
-	--text-primary: #111111;
-	--text-secondary: #4A4A4A;
-	--text-muted: #6B7280;
-}
 
-body {
-	font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-}
-
-.iz-card {
-	background-color: var(--bg-surface, #ffffff);
-	border: 1px solid #E5E7EB;
-	border-radius: 1rem;
-	box-shadow: 0 12px 32px -4px rgba(17, 17, 17, 0.04);
-	transition: border-color 150ms ease, transform 150ms ease;
-}
-
-.iz-card:hover {
-	border-color: #D1D5DB;
-	transform: translateY(-1px);
-}
-
-.iz-btn-primary {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.5rem;
-	background-color: #EBF875;
-	color: #111111;
-	font-weight: 500;
-	font-size: 0.875rem;
-	padding: 0.5rem 1.25rem;
-	border-radius: 9999px;
-	transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.iz-btn-primary:hover {
-	background-color: #DFF056;
-	transform: translateY(-1px);
-}
-
-.iz-btn-secondary {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.5rem;
-	background-color: #141414;
-	color: #FFFFFF;
-	font-weight: 500;
-	font-size: 0.875rem;
-	padding: 0.5rem 1.25rem;
-	border-radius: 9999px;
-	transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.iz-btn-secondary:hover {
-	background-color: #2A2A2A;
-	transform: translateY(-1px);
-}

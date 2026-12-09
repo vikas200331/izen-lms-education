@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" fill="none">
+  <g stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <!-- Neural Network Nodes -->
+    <circle cx="140" cy="110" r="14" />
+    <circle cx="140" cy="200" r="14" />
+    <circle cx="140" cy="290" r="14" />
+    <circle cx="280" cy="155" r="16" />
+    <circle cx="280" cy="245" r="16" />
+    <circle cx="410" cy="200" r="20" />
+    <path d="M154 115 L264 150 M154 200 L264 160 M154 200 L264 240 M154 285 L264 250 M296 160 L390 195 M296 240 L390 205" />
+    <!-- AI Sparkles -->
+    <path d="M590 75 L602 105 L632 117 L602 129 L590 159 L578 129 L548 117 L578 105 Z" />
+    <path d="M685 210 L692 228 L710 235 L692 242 L685 260 L678 242 L660 235 L678 228 Z" />
+    <!-- Assessment Checklist Card -->
+    <rect x="520" y="255" width="160" height="105" rx="14" />
+    <path d="M545 290 L557 302 L578 281 M592 292 H655" />
+    <path d="M545 326 L557 338 L578 317 M592 328 H645" />
+  </g>
+</svg>

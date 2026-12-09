@@ -7,7 +7,7 @@
 		>
 			{{ __('Skip to main content') }}
 		</a>
-		<div class="h-full border-e border-gray-200 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-sm">
+		<div class="h-full border-e iz-sidebar-shell shadow-sm">
 			<AppSidebar />
 		</div>
 		<main

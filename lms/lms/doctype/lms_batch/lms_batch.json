@@ -25,7 +25,20 @@
         "category",
         "section_break_cssv",
         "evaluation",
+        "section_break_elab_config",
+        "lab_config_mode",
+        "inherit_course_settings",
         "enable_elab",
+        "enable_ide_workspace",
+        "allowed_programming_languages",
+        "allowed_ide_environments",
+        "enable_code_execution",
+        "enable_git_integration",
+        "enable_assignment_submission",
+        "workspace_access_start_date",
+        "workspace_access_end_date",
+        "lab_access_start_date",
+        "lab_access_end_date",
         "evaluation_end_date",
         "column_break_wfkz",
         "certification",
@@ -414,6 +427,78 @@
             "fieldtype": "Check",
             "label": "Notification Sent",
             "read_only": 1
+        },
+        {
+            "fieldname": "section_break_elab_config",
+            "fieldtype": "Section Break",
+            "label": "Batch Practical Learning & IDE Configuration"
+        },
+        {
+            "default": "Inherit Course Settings",
+            "fieldname": "lab_config_mode",
+            "fieldtype": "Select",
+            "label": "Practical Learning Mode",
+            "options": "Inherit Course Settings\nCustomize Batch Settings\nDisable for This Batch"
+        },
+        {
+            "default": "1",
+            "fieldname": "inherit_course_settings",
+            "fieldtype": "Check",
+            "label": "Inherit Course Settings"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_ide_workspace",
+            "fieldtype": "Check",
+            "label": "Enable IDE Workspace"
+        },
+        {
+            "fieldname": "allowed_programming_languages",
+            "fieldtype": "Small Text",
+            "label": "Allowed Programming Languages"
+        },
+        {
+            "fieldname": "allowed_ide_environments",
+            "fieldtype": "Small Text",
+            "label": "Allowed IDE Environments"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_code_execution",
+            "fieldtype": "Check",
+            "label": "Enable Code Execution"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_git_integration",
+            "fieldtype": "Check",
+            "label": "Enable Git Integration"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_assignment_submission",
+            "fieldtype": "Check",
+            "label": "Enable Assignment Submission"
+        },
+        {
+            "fieldname": "workspace_access_start_date",
+            "fieldtype": "Date",
+            "label": "Workspace Access Start Date"
+        },
+        {
+            "fieldname": "workspace_access_end_date",
+            "fieldtype": "Date",
+            "label": "Workspace Access End Date"
+        },
+        {
+            "fieldname": "lab_access_start_date",
+            "fieldtype": "Date",
+            "label": "Lab Access Start Date"
+        },
+        {
+            "fieldname": "lab_access_end_date",
+            "fieldtype": "Date",
+            "label": "Lab Access End Date"
         },
         {
             "fieldname": "section_break_jedp",

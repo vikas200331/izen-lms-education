@@ -534,22 +534,6 @@ const getSidebarItems = (forMobile = false) => {
 						return !forMobile && userResource?.data?.is_principal
 					},
 				},
-				{
-					label: 'Paper Audit Trail',
-					icon: 'FileLock2',
-					to: 'QuestionPaperAuditDashboard',
-					activeFor: ['QuestionPaperAuditDashboard'],
-					condition: () => {
-						return (
-							!forMobile &&
-							Boolean(
-								userResource?.data?.is_principal ||
-									userResource?.data?.is_system_manager ||
-									userResource?.data?.name === 'Administrator'
-							)
-						)
-					},
-				},
 			],
 		},
 		{
@@ -561,16 +545,6 @@ const getSidebarItems = (forMobile = false) => {
 					icon: 'BookOpen',
 					to: 'Courses',
 					activeFor: ['Courses', 'CourseDetail', 'Lesson'],
-				},
-				{
-					label: 'Programs',
-					icon: 'Route',
-					to: 'Programs',
-					activeFor: ['Programs', 'ProgramDetail'],
-					await: true,
-					condition: () => {
-						return checkIfCanAddProgram(forMobile)
-					},
 				},
 				{
 					label: 'Batches',
@@ -592,24 +566,6 @@ const getSidebarItems = (forMobile = false) => {
 					icon: 'ClipboardCheck',
 					to: 'Attendance',
 					activeFor: ['Attendance'],
-					condition: () => {
-						return userResource?.data
-					},
-				},
-				{
-					label: 'IDE Workspace',
-					icon: 'Terminal',
-					to: 'IDEWorkspace',
-					activeFor: ['IDEWorkspace'],
-					condition: () => {
-						return userResource?.data
-					},
-				},
-				{
-					label: 'e-Lab',
-					icon: 'Code2',
-					to: 'ELabDashboard',
-					activeFor: ['ELabDashboard', 'ProgrammingLabDetail', 'LabExperimentIDE', 'AILabWorkspace'],
 					condition: () => {
 						return userResource?.data
 					},
@@ -758,6 +714,22 @@ const getSidebarItems = (forMobile = false) => {
 						)
 					},
 					activeFor: ['AIProviderSettings'],
+				},
+				{
+					label: 'Paper Audit Trail',
+					icon: 'FileLock2',
+					to: 'QuestionPaperAuditDashboard',
+					activeFor: ['QuestionPaperAuditDashboard'],
+					condition: () => {
+						return (
+							!forMobile &&
+							Boolean(
+								userResource?.data?.is_principal ||
+									userResource?.data?.is_system_manager ||
+									userResource?.data?.name === 'Administrator'
+							)
+						)
+					},
 				},
 			],
 		},

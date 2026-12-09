@@ -1,0 +1,190 @@
+/* ==========================================================================
+   Izensphere Design System — Dark Mode Semantic Tokens
+   ========================================================================== */
+
+[data-theme='dark'] {
+	color-scheme: dark;
+
+	/* Backgrounds & Surfaces — Deep Midnight Aurora Canvas */
+	--iz-bg-main: #0F1221;
+	--iz-bg-gradient:
+		radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.22) 0px, transparent 50%),
+		radial-gradient(at 85% 18%, rgba(168, 85, 247, 0.18) 0px, transparent 48%),
+		radial-gradient(at 78% 85%, rgba(56, 189, 248, 0.14) 0px, transparent 50%),
+		linear-gradient(135deg, #0E1120 0%, #13172B 50%, #111426 100%);
+	--iz-bg-size: auto;
+	--iz-surface-main: #1B2036;
+	--iz-surface-secondary: #161A2E;
+	--iz-surface-elevated: #232844;
+	--iz-surface-hover: #252B48;
+	--iz-surface-active: rgba(129, 140, 248, 0.16);
+	--iz-surface-disabled: #15182B;
+	--iz-header-bg: rgba(22, 26, 46, 0.86);
+
+	/* Brand & Actions */
+	--iz-primary: #818CF8;
+	--iz-primary-hover: #6366F1;
+	--iz-primary-active: #4F46E5;
+	--iz-primary-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+	--iz-primary-gradient-hover: linear-gradient(135deg, #818CF8 0%, #A78BFA 100%);
+	--iz-primary-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+	--iz-primary-text: #FFFFFF;
+	--iz-primary-soft: rgba(129, 140, 248, 0.16);
+	--iz-primary-soft-text: #C7D2FE;
+
+	--iz-secondary: #F9A8D4;
+	--iz-secondary-hover: #F472B6;
+	--iz-secondary-text: #171827;
+	--iz-secondary-soft: rgba(249, 168, 212, 0.14);
+	--iz-secondary-soft-text: #FBCFE8;
+
+	--iz-accent: #C4B5FD;
+	--iz-accent-hover: #A78BFA;
+	--iz-accent-soft: rgba(196, 181, 253, 0.14);
+	--iz-accent-soft-text: #DDD6FE;
+
+	/* Text */
+	--iz-text-primary: #F1F0FA;
+	--iz-text-secondary: #B7B8CB;
+	--iz-text-muted: #9899B0;
+	--iz-text-disabled: #686A82;
+	--iz-text-inverse: #171827;
+
+	/* Borders */
+	--iz-border: #2B3152;
+	--iz-border-subtle: #222742;
+	--iz-border-strong: #3E466E;
+	--iz-border-focus: #818CF8;
+
+	/* Semantic Status */
+	--iz-success: #6EE7B7;
+	--iz-success-soft: rgba(110, 231, 183, 0.12);
+	--iz-success-border: rgba(110, 231, 183, 0.28);
+	--iz-success-text: #A7F3D0;
+
+	--iz-warning: #FCD34D;
+	--iz-warning-soft: rgba(252, 211, 77, 0.12);
+	--iz-warning-border: rgba(252, 211, 77, 0.28);
+	--iz-warning-text: #FDE68A;
+
+	--iz-danger: #FCA5A5;
+	--iz-danger-soft: rgba(252, 165, 165, 0.12);
+	--iz-danger-border: rgba(252, 165, 165, 0.28);
+	--iz-danger-text: #FECACA;
+
+	--iz-info: #7DD3FC;
+	--iz-info-soft: rgba(125, 211, 252, 0.12);
+	--iz-info-border: rgba(125, 211, 252, 0.28);
+	--iz-info-text: #BAE6FD;
+
+	/* Navigation & Sidebar */
+	--iz-nav-bg: #161A2E;
+	--iz-nav-border: #2A2F4F;
+	--iz-nav-item-text: #B7B8CB;
+	--iz-nav-item-hover-bg: #222742;
+	--iz-nav-item-hover-text: #F1F0FA;
+	--iz-nav-item-active-bg: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+	--iz-nav-item-active-text: #FFFFFF;
+
+	/* Cards, Inputs, Tables */
+	--iz-card-bg: #1B2036;
+	--iz-card-border: #2B3152;
+	--iz-card-shadow: 0 4px 20px rgba(5, 7, 18, 0.45);
+	--iz-card-shadow-hover: 0 8px 26px rgba(99, 102, 241, 0.18), 0 4px 12px rgba(5, 7, 18, 0.5);
+
+	--iz-input-bg: #161A2E;
+	--iz-input-border: #2B3152;
+	--iz-input-placeholder: #7D7F98;
+
+	--iz-table-header-bg: #161A2E;
+	--iz-table-row-hover: #222742;
+
+	/* Pastel Stat Card Tints (Dark Mode) */
+	--iz-stat-indigo-bg: rgba(99, 102, 241, 0.14);
+	--iz-stat-indigo-border: rgba(129, 140, 248, 0.25);
+	--iz-stat-indigo-icon-bg: rgba(99, 102, 241, 0.24);
+	--iz-stat-indigo-icon-text: #A5B4FC;
+
+	--iz-stat-pink-bg: rgba(236, 72, 153, 0.13);
+	--iz-stat-pink-border: rgba(244, 114, 182, 0.24);
+	--iz-stat-pink-icon-bg: rgba(236, 72, 153, 0.22);
+	--iz-stat-pink-icon-text: #F9A8D4;
+
+	--iz-stat-mint-bg: rgba(16, 185, 129, 0.13);
+	--iz-stat-mint-border: rgba(52, 211, 153, 0.24);
+	--iz-stat-mint-icon-bg: rgba(16, 185, 129, 0.22);
+	--iz-stat-mint-icon-text: #6EE7B7;
+
+	--iz-stat-peach-bg: rgba(245, 158, 11, 0.13);
+	--iz-stat-peach-border: rgba(251, 191, 36, 0.24);
+	--iz-stat-peach-icon-bg: rgba(245, 158, 11, 0.22);
+	--iz-stat-peach-icon-text: #FCD34D;
+
+	/* Focus Ring */
+	--iz-focus-ring: 0 0 0 3px rgba(129, 140, 248, 0.32);
+
+	/* Map frappe-ui semantic tokens to Izensphere Dark Palette */
+	--surface-base: #0F1221;
+	--surface-white: #1B2036;
+	--surface-gray-1: #161A2E;
+	--surface-gray-2: #222742;
+	--surface-gray-3: #2B3152;
+	--surface-gray-4: #3E466E;
+	--surface-sidebar: #161A2E;
+	--surface-cards: #1B2036;
+	--surface-menu-bar: #161A2E;
+	--surface-modal: #1B2036;
+	--ink-gray-9: #F1F0FA;
+	--ink-gray-8: #E2E1F0;
+	--ink-gray-7: #C9CAE0;
+	--ink-gray-6: #B7B8CB;
+	--ink-gray-5: #9899B0;
+	--ink-gray-4: #7D7F98;
+	--outline-gray-1: #2B3152;
+	--outline-gray-2: #3E466E;
+	--outline-gray-3: #525B8C;
+	--outline-gray-modals: #2B3152;
+}
+
+/* Background Style Templates (Dark Mode) */
+[data-theme='dark'][data-bg-style='waves'] {
+	--iz-bg-main: #0C1426;
+	--iz-bg-gradient:
+		radial-gradient(ellipse at 20% 0%, rgba(14, 165, 233, 0.24) 0%, transparent 55%),
+		radial-gradient(ellipse at 85% 25%, rgba(99, 102, 241, 0.22) 0%, transparent 55%),
+		linear-gradient(160deg, #0B1222 0%, #111B33 50%, #0E1528 100%);
+}
+
+[data-theme='dark'][data-bg-style='gradient'] {
+	--iz-bg-main: #151026;
+	--iz-bg-gradient:
+		radial-gradient(at 15% 15%, rgba(236, 72, 153, 0.2) 0px, transparent 50%),
+		radial-gradient(at 85% 20%, rgba(139, 92, 246, 0.24) 0px, transparent 52%),
+		linear-gradient(135deg, #161026 0%, #1A1330 50%, #111428 100%);
+}
+
+[data-theme='dark'][data-bg-style='dots'] {
+	--iz-bg-main: #0F1221;
+	--iz-bg-gradient:
+		radial-gradient(rgba(129, 140, 248, 0.18) 1.25px, transparent 1.25px),
+		linear-gradient(180deg, #0E1120 0%, #13172B 100%);
+	--iz-bg-size: 22px 22px, 100% 100%;
+}
+
+[data-theme='dark'][data-bg-style='abstract'] {
+	--iz-bg-main: #121328;
+	--iz-bg-gradient:
+		linear-gradient(125deg, rgba(139, 92, 246, 0.2) 0%, transparent 48%),
+		linear-gradient(305deg, rgba(59, 130, 246, 0.18) 0%, transparent 48%),
+		linear-gradient(135deg, #101224 0%, #171936 100%);
+}
+
+[data-theme='dark'][data-bg-style='glass'] {
+	--iz-bg-main: #091326;
+	--iz-bg-gradient:
+		radial-gradient(at 25% 15%, rgba(14, 165, 233, 0.28) 0px, transparent 50%),
+		radial-gradient(at 80% 80%, rgba(99, 102, 241, 0.24) 0px, transparent 52%),
+		linear-gradient(135deg, #071020 0%, #0D1B36 55%, #091326 100%);
+	--iz-card-bg: rgba(23, 33, 58, 0.76);
+	--iz-header-bg: rgba(13, 23, 44, 0.78);
+}

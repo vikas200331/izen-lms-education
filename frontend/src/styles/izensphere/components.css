@@ -1,0 +1,318 @@
+/* ==========================================================================
+   Izensphere Design System — Component Styles
+   Scoped .iz-* classes; avoids affecting third-party editors (Monaco/EditorJS)
+   ========================================================================== */
+
+/* Cards */
+.iz-card {
+	background-color: var(--iz-card-bg);
+	border: 1px solid var(--iz-card-border);
+	border-radius: var(--iz-radius-lg);
+	box-shadow: var(--iz-card-shadow);
+	color: var(--iz-text-primary);
+	backdrop-filter: blur(10px);
+	transition: border-color var(--iz-transition-fast), box-shadow var(--iz-transition-fast), transform var(--iz-transition-fast);
+}
+
+.iz-card-interactive:hover,
+a.iz-card:hover {
+	border-color: var(--iz-border-strong);
+	box-shadow: var(--iz-card-shadow-hover);
+	transform: translateY(-1px);
+}
+
+.iz-surface-secondary {
+	background-color: var(--iz-surface-secondary);
+	border: 1px solid var(--iz-border);
+	border-radius: var(--iz-radius-md);
+}
+
+/* Buttons */
+.iz-btn-primary,
+.iz-btn-secondary,
+.iz-btn-outline,
+.iz-btn-ghost {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	font-weight: 500;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	padding: 0.5rem 1rem;
+	border-radius: var(--iz-radius-sm);
+	cursor: pointer;
+	transition: background-color var(--iz-transition-fast), border-color var(--iz-transition-fast), color var(--iz-transition-fast), box-shadow var(--iz-transition-fast);
+}
+
+.iz-btn-primary:focus-visible,
+.iz-btn-secondary:focus-visible,
+.iz-btn-outline:focus-visible,
+.iz-btn-ghost:focus-visible {
+	outline: none;
+	box-shadow: var(--iz-focus-ring);
+}
+
+.iz-btn-primary:disabled,
+.iz-btn-secondary:disabled,
+.iz-btn-outline:disabled,
+.iz-btn-ghost:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+.iz-btn-primary {
+	background: var(--iz-primary-gradient, var(--iz-primary));
+	color: var(--iz-primary-text);
+	border: 1px solid transparent;
+	border-radius: var(--iz-radius-md);
+	box-shadow: var(--iz-primary-shadow, none);
+}
+
+.iz-btn-primary:hover {
+	background: var(--iz-primary-gradient-hover, var(--iz-primary-hover));
+	transform: translateY(-1px);
+}
+
+.iz-btn-secondary {
+	background-color: var(--iz-primary-soft);
+	color: var(--iz-primary-soft-text);
+	border: 1px solid var(--iz-border);
+}
+
+.iz-btn-secondary:hover {
+	background-color: var(--iz-surface-hover);
+	border-color: var(--iz-border-strong);
+}
+
+.iz-btn-outline {
+	background-color: var(--iz-surface-main);
+	color: var(--iz-text-primary);
+	border: 1px solid var(--iz-border);
+}
+
+.iz-btn-outline:hover {
+	background-color: var(--iz-surface-hover);
+	border-color: var(--iz-border-strong);
+}
+
+.iz-btn-ghost {
+	background-color: transparent;
+	color: var(--iz-text-secondary);
+	border: 1px solid transparent;
+}
+
+.iz-btn-ghost:hover {
+	background-color: var(--iz-surface-hover);
+	color: var(--iz-text-primary);
+}
+
+/* Badges & Status Pills */
+.iz-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.125rem 0.625rem;
+	border-radius: var(--iz-radius-full);
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.25rem;
+	border: 1px solid transparent;
+}
+
+.iz-badge-primary {
+	background-color: var(--iz-primary-soft);
+	color: var(--iz-primary-soft-text);
+	border-color: var(--iz-border);
+}
+
+.iz-badge-success {
+	background-color: var(--iz-success-soft);
+	color: var(--iz-success-text);
+	border-color: var(--iz-success-border);
+}
+
+.iz-badge-warning {
+	background-color: var(--iz-warning-soft);
+	color: var(--iz-warning-text);
+	border-color: var(--iz-warning-border);
+}
+
+.iz-badge-danger {
+	background-color: var(--iz-danger-soft);
+	color: var(--iz-danger-text);
+	border-color: var(--iz-danger-border);
+}
+
+.iz-badge-info {
+	background-color: var(--iz-info-soft);
+	color: var(--iz-info-text);
+	border-color: var(--iz-info-border);
+}
+
+.iz-badge-neutral {
+	background-color: var(--iz-surface-secondary);
+	color: var(--iz-text-secondary);
+	border-color: var(--iz-border);
+}
+
+/* Inputs & Form Controls */
+.iz-input {
+	width: 100%;
+	background-color: var(--iz-input-bg);
+	color: var(--iz-text-primary);
+	border: 1px solid var(--iz-input-border);
+	border-radius: var(--iz-radius-sm);
+	padding: 0.5rem 0.75rem;
+	font-size: 0.875rem;
+	transition: border-color var(--iz-transition-fast), box-shadow var(--iz-transition-fast);
+}
+
+.iz-input::placeholder {
+	color: var(--iz-input-placeholder);
+}
+
+.iz-input:focus {
+	outline: none;
+	border-color: var(--iz-border-focus);
+	box-shadow: var(--iz-focus-ring);
+}
+
+/* Tables */
+.iz-table-wrapper {
+	background-color: var(--iz-card-bg);
+	border: 1px solid var(--iz-card-border);
+	border-radius: var(--iz-radius-lg);
+	overflow-x: auto;
+}
+
+.iz-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+}
+
+.iz-table thead th {
+	background-color: var(--iz-table-header-bg);
+	color: var(--iz-text-secondary);
+	font-weight: 600;
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 0.75rem 1rem;
+	text-align: left;
+	border-bottom: 1px solid var(--iz-border);
+}
+
+.iz-table tbody td {
+	padding: 0.75rem 1rem;
+	color: var(--iz-text-primary);
+	border-bottom: 1px solid var(--iz-border-subtle);
+}
+
+.iz-table tbody tr:hover {
+	background-color: var(--iz-table-row-hover);
+}
+
+.iz-table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+/* Alerts */
+.iz-alert {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.875rem 1rem;
+	border-radius: var(--iz-radius-md);
+	border: 1px solid var(--iz-border);
+	font-size: 0.875rem;
+}
+
+.iz-alert-info {
+	background-color: var(--iz-info-soft);
+	border-color: var(--iz-info-border);
+	color: var(--iz-info-text);
+}
+
+.iz-alert-success {
+	background-color: var(--iz-success-soft);
+	border-color: var(--iz-success-border);
+	color: var(--iz-success-text);
+}
+
+.iz-alert-warning {
+	background-color: var(--iz-warning-soft);
+	border-color: var(--iz-warning-border);
+	color: var(--iz-warning-text);
+}
+
+.iz-alert-danger {
+	background-color: var(--iz-danger-soft);
+	border-color: var(--iz-danger-border);
+	color: var(--iz-danger-text);
+}
+
+/* Pastel Stat Cards (matching Izensphere Dashboard UI) */
+.iz-stat-indigo {
+	background-color: var(--iz-stat-indigo-bg);
+	border-color: var(--iz-stat-indigo-border);
+}
+.iz-stat-indigo .iz-stat-icon {
+	background-color: var(--iz-stat-indigo-icon-bg);
+	color: var(--iz-stat-indigo-icon-text);
+}
+
+.iz-stat-pink {
+	background-color: var(--iz-stat-pink-bg);
+	border-color: var(--iz-stat-pink-border);
+}
+.iz-stat-pink .iz-stat-icon {
+	background-color: var(--iz-stat-pink-icon-bg);
+	color: var(--iz-stat-pink-icon-text);
+}
+
+.iz-stat-mint {
+	background-color: var(--iz-stat-mint-bg);
+	border-color: var(--iz-stat-mint-border);
+}
+.iz-stat-mint .iz-stat-icon {
+	background-color: var(--iz-stat-mint-icon-bg);
+	color: var(--iz-stat-mint-icon-text);
+}
+
+.iz-stat-peach {
+	background-color: var(--iz-stat-peach-bg);
+	border-color: var(--iz-stat-peach-border);
+}
+.iz-stat-peach .iz-stat-icon {
+	background-color: var(--iz-stat-peach-icon-bg);
+	color: var(--iz-stat-peach-icon-text);
+}
+
+/* Pastel Welcome Banner Accent */
+.iz-banner-pastel {
+	background: linear-gradient(120deg, #EEF2FF 0%, #FCE7F3 52%, #E0F2FE 100%);
+	border: 1px solid var(--iz-border);
+}
+[data-theme='dark'] .iz-banner-pastel {
+	background: linear-gradient(120deg, rgba(99, 102, 241, 0.22) 0%, rgba(168, 85, 247, 0.20) 52%, rgba(56, 189, 248, 0.16) 100%);
+	border: 1px solid var(--iz-border);
+}
+
+/* Progress Bar */
+.iz-progress-track {
+	width: 100%;
+	height: 0.5rem;
+	background-color: var(--iz-surface-secondary);
+	border-radius: var(--iz-radius-full);
+	overflow: hidden;
+}
+
+.iz-progress-fill {
+	height: 100%;
+	background: var(--iz-primary-gradient, var(--iz-primary));
+	border-radius: var(--iz-radius-full);
+	transition: width var(--iz-transition-base);
+}

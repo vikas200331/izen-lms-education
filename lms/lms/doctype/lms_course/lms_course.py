@@ -32,6 +32,11 @@ class LMSCourse(Document):
 		self.validate_amount_and_currency()
 		self.image = validate_image(self.image)
 		self.validate_card_gradient()
+		self.validate_elab_config()
+
+	def validate_elab_config(self):
+		if cint(getattr(self, "enable_ide_workspace", 0)) and not cint(getattr(self, "enable_elab", 0)):
+			frappe.throw(_("IDE Workspace cannot be enabled without enabling e-Lab first."))
 
 	def validate_published(self):
 		published_changed = False

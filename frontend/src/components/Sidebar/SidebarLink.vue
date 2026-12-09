@@ -2,11 +2,23 @@
 	<button
 		v-if="link && !link.onlyMobile"
 		:data-notifications-trigger="link.panel === 'notifications' ? '' : null"
-		class="flex w-full h-8 cursor-pointer items-center rounded-lg duration-200 ease-in-out focus:outline-none focus:transition-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500/40"
+		class="flex w-full h-9 cursor-pointer items-center rounded-xl duration-200 ease-in-out focus:outline-none focus:transition-none focus-visible:rounded-xl focus-visible:ring-2"
+		:style="
+			isActive
+				? {
+						background: 'var(--iz-nav-item-active-bg)',
+						color: 'var(--iz-nav-item-active-text)',
+						boxShadow: 'var(--iz-primary-shadow)',
+						fontWeight: 600,
+					}
+				: {
+						color: 'var(--iz-nav-item-text)',
+					}
+		"
 		:class="
 			isActive
-				? 'bg-[#EBF875] text-[#111111] font-semibold'
-				: 'text-[#4A4A4A] hover:bg-[#F8F9FA] hover:text-[#111111] dark:text-slate-300 dark:hover:bg-slate-800/70'
+				? 'font-semibold'
+				: 'hover:bg-[var(--iz-nav-item-hover-bg)] hover:text-[var(--iz-nav-item-hover-text)]'
 		"
 		@click="handleClick"
 	>
@@ -24,7 +36,11 @@
 						<component
 							:is="typeof link.icon === 'string' ? icons[link.icon] : link.icon"
 							class="h-4 w-4 stroke-1.5 transition-colors"
-							:class="isActive ? 'text-[#111111]' : 'text-[#6B7280] group-hover:text-[#111111] dark:text-slate-400'"
+							:style="{
+								color: isActive
+									? 'var(--iz-nav-item-active-text)'
+									: 'var(--iz-text-secondary)',
+							}"
 						/>
 					</span>
 				</slot>

@@ -53,6 +53,20 @@ router.beforeEach(async (to, from, next) => {
 		}
 	}
 
+	if (isLoggedIn && (to.meta?.requiresAIAdmin || to.meta?.requiresAIStaff)) {
+		const u = userResource.data || {}
+		const isAIAdmin = Boolean(u.is_system_manager || u.name === 'Administrator')
+		const isAIStaff = Boolean(
+			isAIAdmin || u.is_moderator || u.is_instructor || u.is_evaluator || u.is_principal
+		)
+		if (to.meta?.requiresAIAdmin && !isAIAdmin) {
+			return next({ name: 'AIStudentPractice' })
+		}
+		if (to.meta?.requiresAIStaff && !isAIStaff) {
+			return next({ name: 'AIStudentPractice' })
+		}
+	}
+
 	if (
 		isLoggedIn &&
 		!personaChecked &&

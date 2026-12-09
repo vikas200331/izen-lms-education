@@ -121,7 +121,10 @@ def api_validate_blueprint(blueprint: str | dict[str, Any]) -> dict[str, Any]:
 
 @frappe.whitelist()
 def api_generate_enterprise_paper(blueprint: str | dict[str, Any]) -> dict[str, Any]:
-	_check_teacher_or_admin_permission()
+	from lms.lms.ai.ai_assessment_api import _check_ai_paper_generation_permission
+
+	parsed = _parse_json(blueprint) or {}
+	_check_ai_paper_generation_permission(course=parsed.get("course"), batch=parsed.get("batch"))
 	return generate_enterprise_paper(blueprint)
 
 

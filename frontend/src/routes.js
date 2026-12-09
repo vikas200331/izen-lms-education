@@ -307,26 +307,31 @@ export const routes = [
 		path: '/ai-assessment/quiz-generator',
 		name: 'AIQuizGenerator',
 		component: () => import('@/pages/AI/AIQuizGeneratorPage.vue'),
+		meta: { requiresAIStaff: true },
 	},
 	{
 		path: '/ai-assessment/intelligence',
 		name: 'AIAssessmentIntelligence',
 		component: () => import('@/pages/AI/AIAssessmentIntelligence.vue'),
+		meta: { requiresAIStaff: true },
 	},
 	{
 		path: '/ai-assessment/question-paper',
 		name: 'AIQuestionPaperGenerator',
 		component: () => import('@/pages/AI/AIQuestionPaperGenerator.vue'),
+		meta: { requiresAIStaff: true },
 	},
 	{
 		path: '/ai-assessment/paper-audit',
 		name: 'QuestionPaperAuditDashboard',
 		component: () => import('@/pages/AI/QuestionPaperAuditDashboard.vue'),
+		meta: { requiresAIStaff: true },
 	},
 	{
 		path: '/ai-assessment/question-bank',
 		name: 'AIQuestionBank',
 		component: () => import('@/pages/AI/AIQuestionBank.vue'),
+		meta: { requiresAIStaff: true },
 	},
 	{
 		path: '/ai-learning/practice',
@@ -337,17 +342,20 @@ export const routes = [
 		path: '/ai-assessment/history',
 		name: 'AIGenerationHistory',
 		component: () => import('@/pages/AI/AIGenerationHistory.vue'),
+		meta: { requiresAIStaff: true },
 	},
 	{
 		path: '/ai-assessment/analytics/:quizID',
 		name: 'AIQuizAnalytics',
 		component: () => import('@/pages/AI/AIQuizAnalytics.vue'),
 		props: true,
+		meta: { requiresAIStaff: true },
 	},
 	{
 		path: '/ai-assessment/settings',
 		name: 'AIProviderSettings',
 		component: () => import('@/pages/AI/AIProviderSettings.vue'),
+		meta: { requiresAIAdmin: true },
 	},
 	{
 		path: '/support',
@@ -358,41 +366,15 @@ export const routes = [
 		path: '/ai-assessment/previous-year-papers',
 		name: 'PreviousYearPapers',
 		component: () => import('@/pages/AI/PreviousYearPapers.vue'),
+		meta: { requiresAIStaff: true },
 	},
 	{
 		path: '/programs',
-		name: 'Programs',
-		component: () => import('@/pages/Programs/Programs.vue'),
-		children: [
-			{
-				// `/edit` is mandatory, not stylistic. A bare `:programName` child
-				// would produce a path byte-identical to the sibling ProgramDetail
-				// route below with the same match score; vue-router keeps both and
-				// serves whichever was registered first — this one — which would
-				// silently break every student-facing program link.
-				path: ':programName/edit',
-				name: 'ProgramForm',
-				component: () => import('@/pages/Forms/ProgramForm.vue'),
-				props: true,
-			},
-			{
-				// Nested for the same reason `/edit` is, plus one of its own: the
-				// student list keeps its selected tab in a local ref, and staying a
-				// child is what keeps that list mounted so cancelling lands back on
-				// the tab the student opened this from.
-				path: ':programName/enroll',
-				name: 'ProgramEnrollment',
-				component: () =>
-					import('@/pages/Programs/ProgramEnrollment.vue'),
-				props: true,
-			},
-		],
+		redirect: '/',
 	},
 	{
-		path: '/programs/:programName',
-		name: 'ProgramDetail',
-		component: () => import('@/pages/Programs/ProgramDetail.vue'),
-		props: true,
+		path: '/programs/:pathMatch(.*)*',
+		redirect: '/',
 	},
 	{
 		path: '/assignments',
@@ -481,6 +463,11 @@ export const routes = [
 	// The You tab. Only the phone layout offers it — the desk sidebar already
 	// shows everything on it — but it is an ordinary route, so it answers a cold
 	// deep link with no bar mounted the same way it answers a tap.
+	{
+		path: '/live-classes',
+		name: 'LiveClassCalendar',
+		component: () => import('@/pages/LiveClasses/LiveClassCalendar.vue'),
+	},
 	{
 		path: '/you',
 		name: 'MobileYou',

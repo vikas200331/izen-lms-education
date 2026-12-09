@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" fill="none">
+  <g stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <!-- Connected Role Portals -->
+    <circle cx="400" cy="200" r="42" />
+    <circle cx="170" cy="110" r="26" />
+    <circle cx="630" cy="110" r="26" />
+    <circle cx="170" cy="290" r="26" />
+    <circle cx="630" cy="290" r="26" />
+    <path d="M194 122 L362 184 M606 122 L438 184 M194 278 L362 216 M606 278 L438 216" stroke-dasharray="6 6" />
+    <!-- Shield & Users -->
+    <path d="M400 176 L420 185 V203 C420 216 400 226 400 226 C400 226 380 216 380 203 V185 Z" />
+  </g>
+</svg>

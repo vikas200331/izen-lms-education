@@ -3,31 +3,32 @@
 		<Dropdown :options="userDropdownOptions">
 			<template v-slot="{ open, close }">
 				<button
-					class="flex h-12 items-center rounded-xl duration-300 ease-in-out text-white border transition-all shadow-sm"
+					class="flex h-12 items-center rounded-xl duration-300 ease-in-out border transition-all shadow-sm"
+					style="background-color: var(--iz-surface-secondary); color: var(--iz-text-primary); border-color: var(--iz-border)"
 					:class="
 						isCollapsed
-							? 'px-2 w-auto bg-[#0B1528] hover:bg-[#132347] border-blue-900/60'
+							? 'px-2 w-auto'
 							: open
-							? 'bg-[#132347] border-amber-400/60 shadow-md px-3 w-52'
-							: 'bg-[#0B1528] hover:bg-[#132347] border-blue-900/60 px-3 w-52'
+							? 'shadow-md px-3 w-full ring-1 ring-[var(--iz-primary)]'
+							: 'px-3 w-full hover:border-[var(--iz-border-strong)]'
 					"
 				>
 					<img
 						v-if="branding.data?.banner_image"
 						:src="safeUrl(branding.data?.banner_image.file_url)"
 						alt=""
-						class="w-8 h-8 rounded-lg flex-shrink-0 object-cover border border-white/20"
+						class="w-8 h-8 rounded-lg flex-shrink-0 object-cover border border-[var(--iz-border)]"
 					/>
 					<LMSLogo v-else class="w-8 h-8 rounded-lg flex-shrink-0" />
 					<div
-						class="flex flex-1 flex-col text-start duration-300 ease-in-out"
+						class="flex flex-1 min-w-0 flex-col text-start duration-300 ease-in-out"
 						:class="
 							isCollapsed
 								? 'opacity-0 ms-0 w-0 overflow-hidden'
 								: 'opacity-100 ms-2.5 w-auto'
 						"
 					>
-						<div class="text-sm font-bold text-white tracking-tight flex items-center gap-1.5">
+						<div class="text-sm font-bold tracking-tight flex items-center gap-1.5" style="color: var(--iz-text-primary)">
 							<span
 								v-if="
 									branding.data?.app_name && branding.data?.app_name != 'Frappe'
@@ -40,21 +41,22 @@
 						</div>
 						<div
 							v-if="userResource.data"
-							class="-mt-0.5 text-xs text-amber-300/90 font-medium truncate flex items-center gap-1.5"
+							class="-mt-0.5 text-xs font-medium truncate flex items-center gap-1.5"
+							style="color: var(--iz-text-secondary)"
 						>
-							<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
+							<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
 							<span class="truncate">{{ convertToTitleCase(userResource.data?.full_name) }}</span>
 						</div>
 					</div>
 					<div
-						class="duration-300 ease-in-out"
+						class="duration-300 ease-in-out shrink-0"
 						:class="
 							isCollapsed
 								? 'opacity-0 ms-0 w-0 overflow-hidden'
 								: 'opacity-100 ms-2 w-auto'
 						"
 					>
-						<span class="lucide-chevron-down h-4 w-4 text-slate-400" />
+						<span class="lucide-chevron-down h-4 w-4" style="color: var(--iz-text-secondary)" />
 					</div>
 				</button>
 			</template>
@@ -71,7 +73,7 @@ import { sessionStore } from '@/stores/session'
 import { call, createResource, Dropdown, toast } from 'frappe-ui'
 import { useRouter } from 'vue-router'
 import { convertToTitleCase } from '@/utils'
-import { toggleTheme, theme } from '@/utils/theme'
+import { setThemePreference, theme, themePreference } from '@/utils/theme'
 import { usersStore } from '@/stores/user'
 import { useSettings } from '@/stores/settings'
 import { h, watch, ref, computed } from 'vue'
@@ -79,7 +81,7 @@ import { createDialog } from '@/utils/dialogs'
 import FrappeCloudIcon from '@/components/Icons/FrappeCloudIcon.vue'
 import LMSLogo from '@/components/Icons/LMSLogo.vue'
 import SettingsModal from '@/components/Settings/Settings.vue'
-import { Moon, Sun } from 'lucide-vue-next'
+import { Check, Monitor, Moon, Sun } from 'lucide-vue-next'
 import { safeUrl } from '@/utils/safeUrl'
 import { openExternal } from '@/utils/openExternal'
 
@@ -169,11 +171,37 @@ const userDropdownOptions = computed(() => {
 					},
 				},
 				{
-					icon: theme.value === 'light' ? Moon : Sun,
-					label: 'Toggle Theme',
-					onClick: () => {
-						toggleTheme()
-					},
+					icon: theme.value === 'light' ? Sun : Moon,
+					label: __('Appearance'),
+					submenu: [
+						{
+							icon: Sun,
+							label: __('Light'),
+							onClick: () => setThemePreference('light'),
+							slots:
+								themePreference.value === 'light'
+									? { suffix: () => h(Check, { class: 'size-3.5 text-iz-primary' }) }
+									: undefined,
+						},
+						{
+							icon: Moon,
+							label: __('Dark'),
+							onClick: () => setThemePreference('dark'),
+							slots:
+								themePreference.value === 'dark'
+									? { suffix: () => h(Check, { class: 'size-3.5 text-iz-primary' }) }
+									: undefined,
+						},
+						{
+							icon: Monitor,
+							label: __('System'),
+							onClick: () => setThemePreference('system'),
+							slots:
+								themePreference.value === 'system'
+									? { suffix: () => h(Check, { class: 'size-3.5 text-iz-primary' }) }
+									: undefined,
+						},
+					],
 				},
 				{
 					icon: 'lucide-layout-grid',

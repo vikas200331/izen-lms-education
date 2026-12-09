@@ -2,3 +2,4 @@ LMS
 Job
 Attendance
 ELab
+IDE Integration

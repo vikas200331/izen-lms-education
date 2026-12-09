@@ -1,28 +1,28 @@
 <template>
 	<div
 		v-if="course.title"
-		class="flex flex-col h-full rounded-2xl overflow-hidden text-[#111111] dark:text-white bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 hover:-translate-y-[1px] transition-transform duration-150 group"
+		class="iz-card iz-card-interactive flex flex-col h-full overflow-hidden group"
 		style="min-height: 330px"
 	>
 		<div
-			class="w-full h-[164px] bg-cover bg-center bg-no-repeat relative overflow-hidden bg-[#141414]"
+			class="w-full h-[164px] bg-cover bg-center bg-no-repeat relative overflow-hidden"
 			:style="
 				course.image
 					? { backgroundImage: `url('${encodeURI(course.image)}')` }
-					: { backgroundColor: '#141414' }
+					: { backgroundColor: 'var(--iz-primary-soft)' }
 			"
 		>
 			<!-- Top floating badge -->
 			<div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
 				<span
 					v-if="course.membership"
-					class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EBF875] text-[#111111]"
+					class="iz-badge iz-badge-primary font-semibold shadow-sm"
 				>
 					{{ Math.ceil(course.membership.progress || 0) }}% {{ __('Done') }}
 				</span>
 				<span
 					v-else-if="course.featured"
-					class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EBF875] text-[#111111]"
+					class="iz-badge iz-badge-primary font-semibold shadow-sm"
 				>
 					★ {{ __('Featured') }}
 				</span>
@@ -30,7 +30,8 @@
 
 			<div
 				v-if="!course.image"
-				class="flex items-center justify-center text-white flex-1 font-extrabold my-auto px-5 text-center leading-6 h-full relative z-10 drop-shadow-md"
+				class="flex items-center justify-center flex-1 font-extrabold my-auto px-5 text-center leading-6 h-full relative z-10"
+				style="color: var(--iz-primary-soft-text)"
 				:class="
 					course.title.length > 32
 						? 'text-lg'

@@ -14,22 +14,41 @@
 			</span>
 		</div>
 
-		<div class="flex items-center justify-between">
+		<div class="flex items-center justify-between gap-2">
 			<div class="text-lg-semibold text-ink-gray-9">
 				{{ __('Live Class') }}
 			</div>
-			<Button
-				v-if="canCreateClass()"
-				data-testid="live-class-add"
-				@click="openLiveClassForm"
-			>
-				<template #prefix>
-					<span class="lucide-plus h-4 w-4" />
-				</template>
-				<span>
-					{{ __('Add') }}
-				</span>
-			</Button>
+			<div class="flex items-center gap-2">
+				<router-link
+					to="/live-classes"
+					class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium text-ink-gray-8 hover:bg-surface-gray-2"
+				>
+					<span class="lucide-calendar h-3.5 w-3.5" />
+					{{ __('Calendar') }}
+				</router-link>
+				<Button
+					v-if="canCreateClass()"
+					variant="outline"
+					@click="showRecurringModal = true"
+				>
+					<template #prefix>
+						<span class="lucide-repeat h-4 w-4" />
+					</template>
+					<span>{{ __('Recurring Schedule') }}</span>
+				</Button>
+				<Button
+					v-if="canCreateClass()"
+					data-testid="live-class-add"
+					@click="openLiveClassForm"
+				>
+					<template #prefix>
+						<span class="lucide-plus h-4 w-4" />
+					</template>
+					<span>
+						{{ __('Add') }}
+					</span>
+				</Button>
+			</div>
 		</div>
 		<div
 			v-if="liveClasses.data?.length"
@@ -116,6 +135,15 @@
 		v-model="showAttendance"
 		:live_class="attendanceFor"
 	/>
+
+	<RecurringScheduleModal
+		v-if="showRecurringModal && batch.data?.name"
+		v-model="showRecurringModal"
+		:batch="batch.data.name"
+		:default-instructor="batch.data?.instructors?.[0]?.instructor || user?.data?.name || ''"
+		:default-course="batch.data?.courses?.[0]?.course || ''"
+		@generated="liveClasses.reload()"
+	/>
 </template>
 <script setup>
 // TODO(a11y): the class card is click-activated — it opens the attendance
@@ -128,6 +156,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { formatTime } from '@/utils/'
 import { openBatchForm } from '@/composables/useBatchForms'
 import LiveClassAttendance from '@/components/Modals/LiveClassAttendance.vue'
+import RecurringScheduleModal from './RecurringScheduleModal.vue'
 import { safeUrl } from '@/utils/safeUrl'
 
 const user = inject('$user')
@@ -136,6 +165,7 @@ const router = useRouter()
 const dayjs = inject('$dayjs')
 const readOnlyMode = window.read_only_mode
 const showAttendance = ref(false)
+const showRecurringModal = ref(false)
 const attendanceFor = ref(null)
 
 const props = defineProps({

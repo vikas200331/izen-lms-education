@@ -41,6 +41,25 @@ class LMSBatch(Document):
 		self.validate_timetable()
 		self.validate_evaluation_end_date()
 		self.validate_conferencing_provider()
+		self.validate_elab_config()
+
+	def validate_elab_config(self):
+		mode = getattr(self, "lab_config_mode", None) or "Inherit Course Settings"
+		if mode == "Inherit Course Settings":
+			self.inherit_course_settings = 1
+		elif mode == "Disable for This Batch":
+			self.inherit_course_settings = 0
+			self.enable_elab = 0
+			self.enable_ide_workspace = 0
+		else:
+			self.inherit_course_settings = 0
+
+		if cint(getattr(self, "enable_ide_workspace", 0)) and not cint(getattr(self, "enable_elab", 0)):
+			frappe.throw(_("IDE Workspace cannot be enabled without enabling e-Lab."))
+
+		if getattr(self, "lab_access_start_date", None) and getattr(self, "lab_access_end_date", None):
+			if getdate(self.lab_access_end_date) < getdate(self.lab_access_start_date):
+				frappe.throw(_("Lab Access End Date cannot be before Lab Access Start Date."))
 
 	def validate_published(self):
 		published_changed = False

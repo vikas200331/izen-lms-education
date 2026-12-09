@@ -26,7 +26,7 @@ def get_lms_path():
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/lms/css/lms.css"
+app_include_css = "/assets/lms/css/izensphere_desk.css"
 # app_include_js = "/assets/lms/js/lms.js"
 
 # include js, css files in header of web template
@@ -97,6 +97,7 @@ after_migrate = [
 permission_query_conditions = {
 	"LMS Certificate": "lms.lms.doctype.lms_certificate.lms_certificate.get_permission_query_conditions",
 	"LMS Live Class": "lms.lms.doctype.lms_live_class.lms_live_class.get_permission_query_conditions",
+	"LMS Recurring Live Class Schedule": "lms.lms.doctype.lms_recurring_live_class_schedule.lms_recurring_live_class_schedule.get_permission_query_conditions",
 	"LMS Batch": "lms.lms.doctype.lms_batch.lms_batch.get_permission_query_conditions",
 	"LMS Program": "lms.lms.doctype.lms_program.lms_program.get_permission_query_conditions",
 	"Course Lesson": "lms.lms.doctype.course_lesson.course_lesson.get_permission_query_conditions",
@@ -144,6 +145,7 @@ permission_query_conditions = {
 
 has_permission = {
 	"LMS Live Class": "lms.lms.doctype.lms_live_class.lms_live_class.has_permission",
+	"LMS Recurring Live Class Schedule": "lms.lms.doctype.lms_recurring_live_class_schedule.lms_recurring_live_class_schedule.has_permission",
 	"LMS Batch": "lms.lms.doctype.lms_batch.lms_batch.has_permission",
 	"LMS Program": "lms.lms.doctype.lms_program.lms_program.has_permission",
 	"LMS Certificate": "lms.lms.doctype.lms_certificate.lms_certificate.has_permission",
@@ -234,6 +236,7 @@ scheduler_events = {
 		"lms.attendance.live_class_sync.sync_all_pending_live_classes",
 	],
 	"daily": [
+		"lms.lms.doctype.lms_recurring_live_class_schedule.lms_recurring_live_class_schedule.send_upcoming_live_class_reminders",
 		"lms.job.doctype.job_opportunity.job_opportunity.update_job_openings",
 		"lms.lms.doctype.lms_payment.lms_payment.send_payment_reminder",
 		"lms.lms.doctype.lms_batch.lms_batch.send_batch_start_reminder",

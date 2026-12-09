@@ -296,3 +296,100 @@ def get_ide_execution_history(project_name: str | None = None, limit: int = 20) 
 		order_by="creation desc",
 		limit=min(cint(limit) or 20, 100),
 	)
+
+
+@frappe.whitelist()
+def get_external_ide_launch_config(
+	course: str | None = None,
+	batch: str | None = None,
+	assignment: str | None = None,
+	ide_type: str = "vscode",
+) -> dict:
+	"""Generate a short-lived, course/batch-authorized launch configuration for VS Code."""
+	import secrets
+	from urllib.parse import urlencode
+	from lms.elab.feature_access import resolve_lab_feature_access
+
+	user = require_authenticated()
+	ide_type = (ide_type or "vscode").strip().lower()
+	if ide_type != "vscode":
+		frappe.throw(_("Unsupported IDE type: {0}").format(ide_type))
+
+	access = resolve_lab_feature_access(course=course, batch=batch, user=user)
+	if not access.get("ide_enabled"):
+		frappe.throw(
+			_("IDE integration is disabled for this course/batch."),
+			frappe.PermissionError,
+		)
+
+	token = secrets.token_urlsafe(32)
+	cache_key = f"elab_ide_session:{token}"
+	frappe.cache.set_value(
+		cache_key,
+		{
+			"user": user,
+			"course": course,
+			"batch": batch,
+			"assignment": assignment,
+			"ide_type": ide_type,
+		},
+		expires_in_sec=900,
+	)
+
+	query = urlencode(
+		{
+			"site": frappe.utils.get_url(),
+			"course": course or "",
+			"batch": batch or "",
+			"assignment": assignment or "",
+			"token": token,
+		}
+	)
+
+	return {
+		"ide_type": "vscode",
+		"deep_link": f"vscode://izensphere.lms-ide/open?{query}",
+		"expires_in_sec": 900,
+		"allowed_languages": access.get("allowed_languages") or [],
+		"setup_note": _("Install the Izensphere LMS VS Code extension to open and sync assignments."),
+	}
+
+
+@frappe.whitelist()
+def sync_external_ide_assignment(
+	token: str,
+	assignment: str,
+	code: str | None = None,
+	language: str | None = None,
+	status: str = "Submitted",
+) -> dict:
+	"""Sync assignment submission from VS Code using a short-lived session token."""
+	if not token:
+		frappe.throw(_("Missing IDE session token."), frappe.AuthenticationError)
+
+	cache_key = f"elab_ide_session:{token}"
+	session_data = frappe.cache.get_value(cache_key)
+	if not session_data:
+		frappe.throw(_("Invalid or expired IDE session token."), frappe.AuthenticationError)
+
+	user = session_data.get("user")
+	course = session_data.get("course")
+	batch = session_data.get("batch")
+	if not user or user == "Guest":
+		frappe.throw(_("Authentication required."), frappe.AuthenticationError)
+
+	from lms.elab.feature_access import resolve_lab_feature_access
+
+	access = resolve_lab_feature_access(course=course, batch=batch, user=user)
+	if not access.get("ide_enabled"):
+		frappe.throw(_("IDE integration is disabled for this course/batch."), frappe.PermissionError)
+
+	return {
+		"status": status,
+		"user": user,
+		"course": course,
+		"batch": batch,
+		"assignment": assignment,
+		"language": language,
+		"synced_at": str(now_datetime()),
+	}

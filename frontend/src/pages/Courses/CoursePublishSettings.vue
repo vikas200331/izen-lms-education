@@ -22,11 +22,76 @@
 					:label="__('Self enrollment')"
 					:description="__('Let users enroll themselves.')"
 				/>
+			</div>
+		</CollapsibleSection>
+
+		<CollapsibleSection :label="__('Practical Learning & IDE Configuration')">
+			<div class="flex flex-col gap-y-4">
 				<BooleanSwitch
 					size="sm"
 					v-model="doc.enable_elab"
 					:label="__('Enable e-Lab')"
 					:description="__('Enable the online programming laboratory for this course.')"
+					@update:modelValue="(v) => { if (!v) doc.enable_ide_workspace = 0; markDirty() }"
+				/>
+				<BooleanSwitch
+					v-if="doc.enable_elab"
+					size="sm"
+					v-model="doc.enable_ide_workspace"
+					:label="__('Enable IDE Workspace')"
+					:description="__('Allow students to use the browser & external IDE Workspace (VS Code) in this course.')"
+					@update:modelValue="markDirty()"
+				/>
+				<FormControl
+					v-if="doc.enable_elab && doc.enable_ide_workspace"
+					v-model="doc.allowed_ide_environments"
+					type="text"
+					:label="__('Allowed IDE Environments')"
+					placeholder="vscode, vscode_web"
+					:description="__('Comma-separated: vscode, vscode_web')"
+					variant="outline"
+					@update:modelValue="markDirty()"
+				/>
+				<BooleanSwitch
+					v-if="doc.enable_elab && doc.enable_ide_workspace"
+					size="sm"
+					v-model="doc.enable_code_execution"
+					:label="__('Enable Code Execution')"
+					:description="__('Allow sandboxed code execution for this course.')"
+					@update:modelValue="markDirty()"
+				/>
+				<BooleanSwitch
+					v-if="doc.enable_elab && doc.enable_ide_workspace"
+					size="sm"
+					v-model="doc.enable_git_integration"
+					:label="__('Enable Git Integration')"
+					:description="__('Allow Git repository sync for student workspaces.')"
+					@update:modelValue="markDirty()"
+				/>
+				<BooleanSwitch
+					v-if="doc.enable_elab && doc.enable_ide_workspace"
+					size="sm"
+					v-model="doc.enable_assignment_submission"
+					:label="__('Enable Assignment Submission')"
+					:description="__('Allow students to submit practical assignments from IDE.')"
+					@update:modelValue="markDirty()"
+				/>
+				<FormControl
+					v-if="doc.enable_elab"
+					v-model="doc.supported_programming_languages"
+					type="text"
+					:label="__('Supported Programming Languages')"
+					placeholder="Python, Java, C, C++, SQL"
+					:description="__('Comma-separated: Python, Java, C, C++, SQL')"
+					variant="outline"
+					@update:modelValue="markDirty()"
+				/>
+				<BooleanSwitch
+					v-if="doc.enable_elab"
+					size="sm"
+					v-model="doc.allow_batch_level_customization"
+					:label="__('Allow Batch-Level Customization')"
+					:description="__('Allow batches to customize or restrict lab settings within course limits.')"
 					@update:modelValue="markDirty()"
 				/>
 			</div>

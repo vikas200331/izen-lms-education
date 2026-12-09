@@ -2,7 +2,7 @@
 	<div>
 		<div class="mt-8 space-y-8">
 			<div v-if="evals?.data?.length">
-				<div class="text-xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
+				<div class="text-xl font-bold tracking-tight mb-3" style="color: var(--iz-text-primary)">
 					{{ __('Upcoming Evaluations') }}
 				</div>
 				<div class="grid grid-cols-1 md:grid-cols-4 gap-5">
@@ -11,7 +11,7 @@
 						v-for="evaluation in evals?.data"
 						:key="evaluation.name"
 						:to="profileRoute(user.data?.username, 'ProfileEvaluationSchedule')"
-						class="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm flex flex-col h-full hover:border-blue-400 hover:shadow-lg transition-all"
+						class="iz-card iz-card-interactive p-4 flex flex-col h-full"
 						:class="
 							user.data?.username
 								? 'cursor-pointer'
@@ -51,14 +51,14 @@
 				</div>
 			</div>
 			<div v-if="liveClasses?.data?.length">
-				<div class="text-xl font-bold text-slate-900 dark:text-white tracking-tight mb-3">
+				<div class="text-xl font-bold tracking-tight mb-3" style="color: var(--iz-text-primary)">
 					{{ __('Upcoming Live Classes') }}
 				</div>
 				<div class="grid grid-cols-1 md:grid-cols-4 gap-5">
 					<div
 						v-for="cls in liveClasses?.data"
 						:key="cls.name"
-						class="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm flex flex-col h-full hover:border-blue-400 hover:shadow-lg transition-all"
+						class="iz-card iz-card-interactive p-4 flex flex-col h-full"
 					>
 						<div class="text-ink-gray-9 text-lg-semibold leading-5 mb-1">
 							{{ cls.title }}

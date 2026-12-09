@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" fill="none">
+  <g stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <!-- Graduation Cap -->
+    <path d="M120 110 L210 70 L300 110 L210 150 Z" />
+    <path d="M155 128 V175 C155 192 265 192 265 175 V128" />
+    <path d="M300 110 V165" />
+    <circle cx="300" cy="172" r="6" />
+    <!-- Open Book -->
+    <path d="M520 230 C560 215 605 220 630 240 C655 220 700 215 740 230 V330 C700 315 655 320 630 340 C605 320 560 315 520 330 Z" />
+    <path d="M630 240 V340" />
+    <path d="M545 258 H605 M545 280 H600 M655 258 H715 M660 280 H715" />
+    <!-- Certificate & Star -->
+    <rect x="90" y="250" width="140" height="95" rx="12" />
+    <circle cx="195" cy="295" r="18" />
+    <path d="M115 278 H160 M115 300 H155 M115 322 H145" />
+    <!-- Sparkles -->
+    <path d="M410 75 L418 95 L438 103 L418 111 L410 131 L402 111 L382 103 L402 95 Z" />
+    <circle cx="670" cy="95" r="24" stroke-dasharray="6 6" />
+  </g>
+</svg>

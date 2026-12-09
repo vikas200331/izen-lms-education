@@ -1,7 +1,7 @@
 <template>
 	<PageHeader :breadcrumbs="breadcrumbs" />
 
-	<div class="min-h-full bg-slate-50/80 dark:bg-slate-950">
+	<div class="min-h-full">
 		<div class="p-4 md:p-6 space-y-5 max-w-7xl mx-auto w-full">
 			<!-- Header Banner -->
 			<div class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 border border-slate-800 p-5 sm:p-6 shadow-md text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -43,16 +43,6 @@
 				:placeholder="__('Category')"
 				@update:modelValue="updateParticipants()"
 			/>
-			<ToggleFilter
-				:modelValue="openToWork"
-				:label="__('Open to Work')"
-				@update:modelValue="setOpenToWork"
-			/>
-			<ToggleFilter
-				:modelValue="hiring"
-				:label="__('Hiring')"
-				@update:modelValue="setHiring"
-			/>
 		</template>
 
 		<template #card="{ row }">

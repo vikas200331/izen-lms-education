@@ -156,6 +156,21 @@
 			/>
 
 			<div
+				v-if="!sidebarStore.isSidebarCollapsed"
+				class="iz-banner-pastel rounded-xl p-3 mt-2 flex items-center justify-between gap-2"
+			>
+				<div class="min-w-0">
+					<div class="text-xs font-bold truncate" style="color: var(--iz-text-primary)">
+						{{ __('Keep Learning!') }}
+					</div>
+					<div class="text-[11px] truncate" style="color: var(--iz-text-secondary)">
+						{{ __("You're doing great!") }}
+					</div>
+				</div>
+				<span class="text-lg shrink-0" aria-hidden="true">🏆</span>
+			</div>
+
+			<div
 				class="flex items-center mt-4"
 				:class="
 					sidebarStore.isSidebarCollapsed ? 'flex-col space-y-3' : 'flex-row'

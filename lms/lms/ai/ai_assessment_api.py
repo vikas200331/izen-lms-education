@@ -64,14 +64,49 @@ from lms.lms.ai.mcq_quality_generator import (
 
 
 def _check_teacher_or_admin_permission():
-	"""Ensures the caller has Teacher, Course Creator, Instructor, Moderator, or System Manager role."""
+	"""Ensures the caller has Teacher, Course Creator, Instructor, Moderator, Principal, or System Manager role."""
 	user = frappe.session.user
 	if not user or user == "Guest":
 		frappe.throw(_("Authentication required."), frappe.AuthenticationError)
-	roles = frappe.get_roles(user)
-	allowed = ["System Manager", "Administrator", "Course Creator", "Instructor", "Batch Evaluator", "Moderator", "Principal"]
-	if not any(r in roles for r in allowed):
-		frappe.throw(_("Access denied: You need Teacher or Course Creator permissions."), frappe.PermissionError)
+	roles = set(frappe.get_roles(user))
+	allowed = {"System Manager", "Administrator", "Course Creator", "Instructor", "Batch Evaluator", "Moderator", "Principal"}
+	if user != "Administrator" and not (roles & allowed):
+		frappe.throw(_("Access denied: You need Instructor, Course Creator, or Admin permissions."), frappe.PermissionError)
+
+
+def _check_ai_quiz_generation_permission(course: str | None = None):
+	"""Enforces AI Quiz Generation / Regeneration / Save permissions with course scope."""
+	from lms.rbac import get_user_courses_managed, is_admin, is_principal
+
+	_check_teacher_or_admin_permission()
+	user = frappe.session.user
+	if is_admin(user) or is_principal(user):
+		return
+	if course and course not in get_user_courses_managed(user):
+		frappe.throw(
+			_("Access denied: You are not assigned to course {0}.").format(course),
+			frappe.PermissionError,
+		)
+
+
+def _check_ai_paper_generation_permission(course: str | None = None, batch: str | None = None):
+	"""Enforces AI Question Paper Generation permissions (denies LMS Student & Course Creator by default)."""
+	from lms.rbac import get_user_batches_managed, get_user_courses_managed, is_admin, is_instructor, is_principal
+
+	user = frappe.session.user
+	if not user or user == "Guest":
+		frappe.throw(_("Authentication required."), frappe.AuthenticationError)
+	if is_admin(user) or is_principal(user):
+		return
+	if not is_instructor(user):
+		frappe.throw(
+			_("Access denied: Question Paper generation requires Instructor, Principal, or System Manager permissions."),
+			frappe.PermissionError,
+		)
+	if course and course not in get_user_courses_managed(user):
+		frappe.throw(_("Access denied: You are not assigned to course {0}.").format(course), frappe.PermissionError)
+	if batch and batch not in get_user_batches_managed(user):
+		frappe.throw(_("Access denied: You are not assigned to batch {0}.").format(batch), frappe.PermissionError)
 
 
 def _check_principal_permission():
@@ -406,7 +441,7 @@ def api_generate_quiz(
 	mode: str = "Chapter-Based",
 ):
 	"""Generates quiz questions from chapter/lesson content."""
-	_check_teacher_or_admin_permission()
+	_check_ai_quiz_generation_permission(course=course)
 
 	q_types = None
 	if question_types:
@@ -440,6 +475,7 @@ def api_generate_quiz(
 @frappe.whitelist()
 def api_check_ollama_status(url: str | None = None, model: str | None = None):
 	"""Checks Ollama server connectivity and model availability."""
+	_check_system_manager_permission()
 	is_online, message = check_ollama_availability(url=url, model=model)
 	return {"is_online": is_online, "message": message}
 
@@ -453,7 +489,7 @@ def api_generate_mcqs_with_quality_validation(
 	pattern: str = "MCQ",
 ):
 	"""Generates lesson-grounded MCQs using Ollama 3.2 with automatic quality validation and regeneration (max 2 retries)."""
-	_check_teacher_or_admin_permission()
+	_check_ai_quiz_generation_permission(course=course)
 	return generate_mcqs_with_validation_and_retry(
 		course=course,
 		lesson=lesson,
@@ -472,7 +508,7 @@ def api_save_validated_mcqs_to_bank(
 	chapter: str | None = None,
 ):
 	"""Saves quality-validated MCQs into the existing Question Bank."""
-	_check_teacher_or_admin_permission()
+	_check_ai_quiz_generation_permission(course=course)
 	if isinstance(questions, str):
 		questions = json.loads(questions)
 	return save_validated_mcqs_to_question_bank(
@@ -557,7 +593,7 @@ def api_generate_question_paper(
 	mode: str = "Chapter-Based",
 ):
 	"""Generates full examination question paper structure with sections and solutions."""
-	_check_teacher_or_admin_permission()
+	_check_ai_paper_generation_permission(course=course, batch=batch)
 
 	chapters = None
 	if selected_chapters:

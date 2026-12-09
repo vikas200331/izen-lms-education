@@ -23,7 +23,7 @@ def verify_teacher_or_admin():
 	if not user or user == "Guest":
 		frappe.throw(_("Authentication required."), frappe.AuthenticationError)
 
-	roles = frappe.get_roles(user)
+	roles = set(frappe.get_roles(user))
 	allowed = {
 		"System Manager",
 		"Course Creator",
@@ -33,7 +33,7 @@ def verify_teacher_or_admin():
 		"Batch Evaluator",
 		"Administrator",
 	}
-	if "LMS Student" in roles and not (set(roles) & allowed):
+	if user != "Administrator" and not (roles & allowed):
 		frappe.throw(
 			_("Access Denied: Students do not have permission to access previous year examination analysis."),
 			frappe.PermissionError,

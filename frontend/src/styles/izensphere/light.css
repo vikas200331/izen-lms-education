@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Izensphere Design System — Light Mode Semantic Tokens
+   ========================================================================== */
+
+:root,
+[data-theme='light'] {
+	color-scheme: light;
+
+	/* Backgrounds & Surfaces — Soft Aurora (Recommended) Canvas */
+	--iz-bg-main: #F1F4FE;
+	--iz-bg-gradient:
+		radial-gradient(at 10% 15%, rgba(165, 180, 252, 0.42) 0px, transparent 52%),
+		radial-gradient(at 88% 12%, rgba(251, 207, 232, 0.42) 0px, transparent 48%),
+		radial-gradient(at 80% 85%, rgba(186, 230, 253, 0.42) 0px, transparent 52%),
+		radial-gradient(at 15% 82%, rgba(196, 181, 253, 0.34) 0px, transparent 50%),
+		linear-gradient(135deg, #EEF2FF 0%, #F4F5FF 50%, #F8F3FF 100%);
+	--iz-bg-size: auto;
+	--iz-surface-main: #FFFFFF;
+	--iz-surface-secondary: #F4F6FD;
+	--iz-surface-elevated: #FFFFFF;
+	--iz-surface-hover: #EEF2FF;
+	--iz-surface-active: #E0E7FF;
+	--iz-surface-disabled: #F8FAFC;
+	--iz-header-bg: rgba(255, 255, 255, 0.86);
+
+	/* Brand & Actions */
+	--iz-primary: #6366F1;
+	--iz-primary-hover: #4F46E5;
+	--iz-primary-active: #4338CA;
+	--iz-primary-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+	--iz-primary-gradient-hover: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+	--iz-primary-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+	--iz-primary-text: #FFFFFF;
+	--iz-primary-soft: #EEF2FF;
+	--iz-primary-soft-text: #4338CA;
+
+	--iz-secondary: #DB70A7;
+	--iz-secondary-hover: #C85A94;
+	--iz-secondary-text: #FFFFFF;
+	--iz-secondary-soft: #FDF2F8;
+	--iz-secondary-soft-text: #9D174D;
+
+	--iz-accent: #8B5CF6;
+	--iz-accent-hover: #7C3AED;
+	--iz-accent-soft: #F5F3FF;
+	--iz-accent-soft-text: #5B21B6;
+
+	/* Text */
+	--iz-text-primary: #27334B;
+	--iz-text-secondary: #64748B;
+	--iz-text-muted: #64748B;
+	--iz-text-disabled: #94A3B8;
+	--iz-text-inverse: #FFFFFF;
+
+	/* Borders */
+	--iz-border: #E6E9F8;
+	--iz-border-subtle: #F1F4FE;
+	--iz-border-strong: #CBD5E1;
+	--iz-border-focus: #6366F1;
+
+	/* Semantic Status */
+	--iz-success: #059669;
+	--iz-success-soft: #ECFDF5;
+	--iz-success-border: #A7F3D0;
+	--iz-success-text: #065F46;
+
+	--iz-warning: #D97706;
+	--iz-warning-soft: #FFFBEB;
+	--iz-warning-border: #FED7AA;
+	--iz-warning-text: #92400E;
+
+	--iz-danger: #DC2626;
+	--iz-danger-soft: #FEF2F2;
+	--iz-danger-border: #FECACA;
+	--iz-danger-text: #991B1B;
+
+	--iz-info: #0284C7;
+	--iz-info-soft: #F0F9FF;
+	--iz-info-border: #BAE6FD;
+	--iz-info-text: #075985;
+
+	/* Navigation & Sidebar */
+	--iz-nav-bg: #FFFFFF;
+	--iz-nav-border: #E6E9F8;
+	--iz-nav-item-text: #475569;
+	--iz-nav-item-hover-bg: #F3F5FD;
+	--iz-nav-item-hover-text: #27334B;
+	--iz-nav-item-active-bg: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+	--iz-nav-item-active-text: #FFFFFF;
+
+	/* Cards, Inputs, Tables */
+	--iz-card-bg: #FFFFFF;
+	--iz-card-border: #E6E9F8;
+	--iz-card-shadow: 0 4px 20px rgba(99, 102, 241, 0.05), 0 1px 3px rgba(39, 51, 75, 0.04);
+	--iz-card-shadow-hover: 0 8px 24px rgba(99, 102, 241, 0.11), 0 2px 6px rgba(39, 51, 75, 0.05);
+
+	--iz-input-bg: #FFFFFF;
+	--iz-input-border: #E2E8F0;
+	--iz-input-placeholder: #94A3B8;
+
+	--iz-table-header-bg: #F5F7FE;
+	--iz-table-row-hover: #F5F7FE;
+
+	/* Pastel Stat Card Tints */
+	--iz-stat-indigo-bg: #EEF2FF;
+	--iz-stat-indigo-border: #DCE4FF;
+	--iz-stat-indigo-icon-bg: #E0E7FF;
+	--iz-stat-indigo-icon-text: #4F46E5;
+
+	--iz-stat-pink-bg: #FDF2F8;
+	--iz-stat-pink-border: #FCE7F3;
+	--iz-stat-pink-icon-bg: #FCE7F3;
+	--iz-stat-pink-icon-text: #DB2777;
+
+	--iz-stat-mint-bg: #ECFDF5;
+	--iz-stat-mint-border: #D1FAE5;
+	--iz-stat-mint-icon-bg: #D1FAE5;
+	--iz-stat-mint-icon-text: #059669;
+
+	--iz-stat-peach-bg: #FFF7ED;
+	--iz-stat-peach-border: #FFEDD5;
+	--iz-stat-peach-icon-bg: #FFEDD5;
+	--iz-stat-peach-icon-text: #D97706;
+
+	/* Focus Ring */
+	--iz-focus-ring: 0 0 0 3px rgba(99, 102, 241, 0.22);
+
+	/* Map frappe-ui semantic tokens to Izensphere Light Palette */
+	--surface-base: #F1F4FE;
+	--surface-white: #FFFFFF;
+	--surface-gray-1: #F4F6FD;
+	--surface-gray-2: #EEF2FF;
+	--surface-gray-3: #E6E9F8;
+	--surface-gray-4: #CBD5E1;
+	--surface-sidebar: #FFFFFF;
+	--surface-cards: #FFFFFF;
+	--surface-menu-bar: #FFFFFF;
+	--surface-modal: #FFFFFF;
+	--ink-gray-9: #27334B;
+	--ink-gray-8: #334155;
+	--ink-gray-7: #475569;
+	--ink-gray-6: #64748B;
+	--ink-gray-5: #64748B;
+	--ink-gray-4: #94A3B8;
+	--outline-gray-1: #E6E9F8;
+	--outline-gray-2: #CBD5E1;
+	--outline-gray-3: #94A3B8;
+	--outline-gray-modals: #E6E9F8;
+}
+
+/* Background Style Templates (Light Mode) */
+:root[data-bg-style='waves'],
+[data-theme='light'][data-bg-style='waves'] {
+	--iz-bg-main: #EDF6FF;
+	--iz-bg-gradient:
+		radial-gradient(ellipse at 20% 0%, rgba(125, 211, 252, 0.45) 0%, transparent 55%),
+		radial-gradient(ellipse at 85% 20%, rgba(165, 180, 252, 0.38) 0%, transparent 55%),
+		linear-gradient(160deg, #E8F4FF 0%, #EEF6FF 45%, #F2F0FF 100%);
+}
+
+:root[data-bg-style='gradient'],
+[data-theme='light'][data-bg-style='gradient'] {
+	--iz-bg-main: #F7EEFF;
+	--iz-bg-gradient:
+		radial-gradient(at 15% 15%, rgba(244, 114, 182, 0.28) 0px, transparent 50%),
+		radial-gradient(at 85% 20%, rgba(139, 92, 246, 0.28) 0px, transparent 52%),
+		linear-gradient(135deg, #FDF2F8 0%, #F3E8FF 50%, #EEF2FF 100%);
+}
+
+:root[data-bg-style='dots'],
+[data-theme='light'][data-bg-style='dots'] {
+	--iz-bg-main: #F4F6FC;
+	--iz-bg-gradient:
+		radial-gradient(rgba(99, 102, 241, 0.16) 1.25px, transparent 1.25px),
+		linear-gradient(180deg, #F5F7FE 0%, #EFF2FC 100%);
+	--iz-bg-size: 22px 22px, 100% 100%;
+}
+
+:root[data-bg-style='abstract'],
+[data-theme='light'][data-bg-style='abstract'] {
+	--iz-bg-main: #EFEFFF;
+	--iz-bg-gradient:
+		linear-gradient(125deg, rgba(196, 181, 253, 0.38) 0%, transparent 45%),
+		linear-gradient(305deg, rgba(147, 197, 253, 0.36) 0%, transparent 45%),
+		linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
+}
+
+:root[data-bg-style='glass'],
+[data-theme='light'][data-bg-style='glass'] {
+	--iz-bg-main: #EAF0FF;
+	--iz-bg-gradient:
+		radial-gradient(at 25% 15%, rgba(56, 189, 248, 0.32) 0px, transparent 50%),
+		radial-gradient(at 80% 80%, rgba(99, 102, 241, 0.28) 0px, transparent 52%),
+		linear-gradient(135deg, #E8F1FF 0%, #EEF2FF 55%, #F0F9FF 100%);
+	--iz-card-bg: rgba(255, 255, 255, 0.78);
+	--iz-header-bg: rgba(255, 255, 255, 0.72);
+}

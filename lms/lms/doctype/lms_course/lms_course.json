@@ -25,7 +25,18 @@
         "upcoming",
         "featured",
         "disable_self_learning",
+        "section_break_elab_config",
         "enable_elab",
+        "enable_ide_workspace",
+        "supported_programming_languages",
+        "allowed_ide_environments",
+        "enable_code_execution",
+        "enable_ai_coding_assistant",
+        "enable_git_integration",
+        "enable_assignment_submission",
+        "workspace_access_start_date",
+        "workspace_access_end_date",
+        "allow_batch_level_customization",
         "section_break_18",
         "short_introduction",
         "column_break_viqw",
@@ -328,6 +339,77 @@
             "fieldtype": "Check",
             "label": "Notification Sent",
             "read_only": 1
+        },
+        {
+            "fieldname": "section_break_elab_config",
+            "fieldtype": "Section Break",
+            "label": "Practical Learning & IDE Configuration"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_ide_workspace",
+            "fieldtype": "Check",
+            "label": "Enable IDE Workspace",
+            "depends_on": "enable_elab"
+        },
+        {
+            "fieldname": "supported_programming_languages",
+            "fieldtype": "Small Text",
+            "label": "Supported Programming Languages",
+            "depends_on": "enable_elab"
+        },
+        {
+            "default": "1",
+            "fieldname": "allow_batch_level_customization",
+            "fieldtype": "Check",
+            "label": "Allow Batch-Level Customization",
+            "depends_on": "enable_elab"
+        },
+        {
+            "fieldname": "allowed_ide_environments",
+            "fieldtype": "Small Text",
+            "label": "Allowed IDE Environments",
+            "depends_on": "enable_ide_workspace"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_code_execution",
+            "fieldtype": "Check",
+            "label": "Enable Code Execution",
+            "depends_on": "enable_ide_workspace"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_ai_coding_assistant",
+            "fieldtype": "Check",
+            "label": "Enable AI Coding Assistant",
+            "depends_on": "enable_ide_workspace"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_git_integration",
+            "fieldtype": "Check",
+            "label": "Enable Git Integration",
+            "depends_on": "enable_ide_workspace"
+        },
+        {
+            "default": "0",
+            "fieldname": "enable_assignment_submission",
+            "fieldtype": "Check",
+            "label": "Enable Assignment Submission",
+            "depends_on": "enable_ide_workspace"
+        },
+        {
+            "fieldname": "workspace_access_start_date",
+            "fieldtype": "Date",
+            "label": "Workspace Access Start Date",
+            "depends_on": "enable_ide_workspace"
+        },
+        {
+            "fieldname": "workspace_access_end_date",
+            "fieldtype": "Date",
+            "label": "Workspace Access End Date",
+            "depends_on": "enable_ide_workspace"
         }
     ],
     "is_published_field": "published",

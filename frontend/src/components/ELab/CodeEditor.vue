@@ -1,20 +1,24 @@
 <template>
 	<div
 		ref="wrapperRef"
-		class="relative flex flex-col border rounded-lg overflow-hidden bg-white dark:bg-slate-900"
+		class="relative flex flex-col border rounded-lg overflow-hidden"
+		style="background-color: var(--iz-card-bg); border-color: var(--iz-border)"
 		:class="isFullscreen ? 'fixed inset-0 z-50 rounded-none' : 'h-full min-h-[340px]'"
 	>
-		<div class="flex items-center justify-between px-3 py-1.5 border-b bg-slate-50 dark:bg-slate-800 text-xs">
-			<div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-				<span class="font-mono font-medium">{{ filename || 'main' }}</span>
-				<span v-if="savedIndicator" class="text-emerald-600 dark:text-emerald-400">
+		<div
+			class="flex items-center justify-between px-3 py-1.5 border-b text-xs"
+			style="background-color: var(--iz-surface-secondary); border-color: var(--iz-border)"
+		>
+			<div class="flex items-center gap-2" style="color: var(--iz-text-secondary)">
+				<span class="font-mono font-medium" style="color: var(--iz-text-primary)">{{ filename || 'main' }}</span>
+				<span v-if="savedIndicator" style="color: var(--iz-success)">
 					• {{ savedIndicator }}
 				</span>
 			</div>
 			<div class="flex items-center gap-1.5">
 				<button
 					type="button"
-					class="px-2 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
+					class="iz-btn-ghost !px-2 !py-1 !text-xs"
 					:title="__('Format Code')"
 					@click="formatCode"
 				>
@@ -22,7 +26,7 @@
 				</button>
 				<button
 					type="button"
-					class="px-2 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
+					class="iz-btn-ghost !px-2 !py-1 !text-xs"
 					:title="__('Toggle Theme')"
 					@click="toggleTheme"
 				>
@@ -30,7 +34,7 @@
 				</button>
 				<button
 					type="button"
-					class="px-2 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
+					class="iz-btn-ghost !px-2 !py-1 !text-xs"
 					:title="__('Toggle Fullscreen')"
 					@click="isFullscreen = !isFullscreen"
 				>
@@ -45,6 +49,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as monaco from 'monaco-editor'
+import { theme as appTheme } from '@/utils/theme'
 
 const props = withDefaults(
 	defineProps<{
@@ -69,7 +74,7 @@ const emit = defineEmits<{
 }>()
 
 const editorContainer = ref<HTMLElement | null>(null)
-const theme = ref<'vs' | 'vs-dark'>('vs-dark')
+const theme = ref<'vs' | 'vs-dark'>(appTheme.value === 'dark' ? 'vs-dark' : 'vs')
 const isFullscreen = ref(false)
 let editor: monaco.editor.IStandaloneCodeEditor | null = null
 let suppressChange = false
@@ -125,6 +130,12 @@ watch(
 		}
 	}
 )
+
+watch(appTheme, (next) => {
+	const mapped = next === 'dark' ? 'vs-dark' : 'vs'
+	theme.value = mapped
+	monaco.editor.setTheme(mapped)
+})
 
 const toggleTheme = () => {
 	theme.value = theme.value === 'vs-dark' ? 'vs' : 'vs-dark'

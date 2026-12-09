@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Izensphere Design System — Core Design Tokens
+   Typography, Radii, Spacing, Shadows, Transitions & Accessibility
+   ========================================================================== */
+
+:root {
+	/* Typography */
+	--iz-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--iz-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+	/* Radii */
+	--iz-radius-xs: 0.375rem;   /* 6px */
+	--iz-radius-sm: 0.5rem;     /* 8px */
+	--iz-radius-md: 0.75rem;    /* 12px */
+	--iz-radius-lg: 1rem;       /* 16px */
+	--iz-radius-xl: 1.25rem;    /* 20px */
+	--iz-radius-full: 9999px;
+
+	/* Spacing & Layout */
+	--iz-header-h: 3rem;        /* 48px */
+	--iz-sidebar-w: 14rem;      /* 224px */
+	--iz-sidebar-collapsed-w: 3.5rem; /* 56px */
+	--iz-content-max-w: 80rem;  /* 1280px */
+
+	/* Transitions */
+	--iz-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+	--iz-transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+
+	/* Pastel Decorative Accents (shared reference values) */
+	--iz-pastel-blue: #A5B4FC;
+	--iz-pastel-pink: #FBCFE8;
+	--iz-pastel-lavender: #C4B5FD;
+	--iz-pastel-mint: #A7F3D0;
+	--iz-pastel-peach: #FED7AA;
+	--iz-pastel-sky: #BAE6FD;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--iz-transition-fast: 0ms;
+		--iz-transition-base: 0ms;
+	}
+}

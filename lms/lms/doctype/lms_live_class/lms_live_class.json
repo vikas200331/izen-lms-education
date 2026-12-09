@@ -14,6 +14,11 @@
   "zoom_account",
   "google_meet_account",
   "batch_name",
+  "course",
+  "recurrence_group",
+  "occurrence_index",
+  "status",
+  "cancellation_reason",
   "column_break_astv",
   "date",
   "time",
@@ -125,6 +130,36 @@
    "fieldtype": "Link",
    "label": "Batch",
    "options": "LMS Batch"
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "LMS Course"
+  },
+  {
+   "fieldname": "recurrence_group",
+   "fieldtype": "Link",
+   "label": "Recurrence Schedule",
+   "options": "LMS Recurring Live Class Schedule"
+  },
+  {
+   "fieldname": "occurrence_index",
+   "fieldtype": "Int",
+   "label": "Occurrence Index"
+  },
+  {
+   "default": "Scheduled",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Scheduled\nCompleted\nCancelled\nRescheduled"
+  },
+  {
+   "fieldname": "cancellation_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancellation Reason"
   },
   {
    "default": "No Recording",

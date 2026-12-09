@@ -2,6 +2,19 @@ import { ref } from 'vue'
 
 export type Theme = 'light' | 'dark'
 export type ThemePreference = Theme | 'system'
+export type BgStyle = 'aurora' | 'waves' | 'gradient' | 'dots' | 'abstract' | 'glass'
+
+export const BG_STYLES: Array<{ id: BgStyle; label: string; recommended?: boolean }> = [
+	{ id: 'aurora', label: 'Soft Aurora', recommended: true },
+	{ id: 'waves', label: 'Elegant Waves' },
+	{ id: 'gradient', label: 'Modern Gradient' },
+	{ id: 'dots', label: 'Minimal Dots' },
+	{ id: 'abstract', label: 'Abstract Learning' },
+	{ id: 'glass', label: 'Premium Glass' },
+]
+
+const BG_STYLE_KEY = 'izBgStyle'
+const VALID_BG_STYLES = new Set<string>(BG_STYLES.map((s) => s.id))
 
 // Two keys, deliberately.
 //
@@ -18,15 +31,33 @@ const prefersDark = (): boolean =>
 	typeof window.matchMedia === 'function' &&
 	window.matchMedia('(prefers-color-scheme: dark)').matches
 
+const safeGet = (key: string): string | null => {
+	try {
+		return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null
+	} catch {
+		return null
+	}
+}
+
+const safeSet = (key: string, value: string): void => {
+	try {
+		if (typeof localStorage !== 'undefined') {
+			localStorage.setItem(key, value)
+		}
+	} catch {
+		// Private-mode or restricted storage
+	}
+}
+
 const storedPreference = (): ThemePreference => {
-	const stored = localStorage.getItem(PREFERENCE_KEY)
+	const stored = safeGet(PREFERENCE_KEY)
 	if (stored === 'light' || stored === 'dark' || stored === 'system') {
 		return stored
 	}
 	// No preference key yet: inherit whatever the old single-key setup resolved
 	// to, so an existing user's choice survives the upgrade rather than snapping
 	// to system on first load after deploy.
-	const legacy = localStorage.getItem(RESOLVED_KEY)
+	const legacy = safeGet(RESOLVED_KEY)
 	return legacy === 'dark' || legacy === 'light' ? legacy : 'system'
 }
 
@@ -37,14 +68,16 @@ const themePreference = ref<ThemePreference>(storedPreference())
 const theme = ref<Theme>(resolve(themePreference.value))
 
 const paint = (resolved: Theme): void => {
-	document.documentElement.setAttribute('data-theme', resolved)
-	localStorage.setItem(RESOLVED_KEY, resolved)
+	if (typeof document !== 'undefined') {
+		document.documentElement.setAttribute('data-theme', resolved)
+	}
+	safeSet(RESOLVED_KEY, resolved)
 	theme.value = resolved
 }
 
 const setThemePreference = (preference: ThemePreference): void => {
 	themePreference.value = preference
-	localStorage.setItem(PREFERENCE_KEY, preference)
+	safeSet(PREFERENCE_KEY, preference)
 	paint(resolve(preference))
 }
 
@@ -69,7 +102,7 @@ if (typeof document !== 'undefined') {
 	// as a concrete choice, pinning a 'system' user to whatever their OS happened
 	// to be at first paint. The fallback only has to serve the upgrade from the
 	// old single-key setup, and it already ran above.
-	localStorage.setItem(PREFERENCE_KEY, themePreference.value)
+	safeSet(PREFERENCE_KEY, themePreference.value)
 }
 
 // While the preference is 'system', follow the OS live rather than only at
@@ -82,4 +115,28 @@ if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
 		})
 }
 
-export { setThemePreference, theme, themePreference, toggleTheme }
+const storedBgStyle = (): BgStyle => {
+	const stored = safeGet(BG_STYLE_KEY)
+	return stored && VALID_BG_STYLES.has(stored) ? (stored as BgStyle) : 'aurora'
+}
+
+const bgStyle = ref<BgStyle>(storedBgStyle())
+
+const paintBgStyle = (style: BgStyle): void => {
+	if (typeof document !== 'undefined') {
+		document.documentElement.setAttribute('data-bg-style', style)
+	}
+	safeSet(BG_STYLE_KEY, style)
+	bgStyle.value = style
+}
+
+const setBgStyle = (style: BgStyle): void => {
+	if (!VALID_BG_STYLES.has(style)) return
+	paintBgStyle(style)
+}
+
+if (typeof document !== 'undefined') {
+	paintBgStyle(bgStyle.value)
+}
+
+export { bgStyle, setBgStyle, setThemePreference, theme, themePreference, toggleTheme }

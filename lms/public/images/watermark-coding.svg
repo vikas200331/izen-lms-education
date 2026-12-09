@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" fill="none">
+  <g stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <!-- Terminal / IDE Window -->
+    <rect x="80" y="65" width="230" height="150" rx="14" />
+    <path d="M80 102 H310" />
+    <circle cx="104" cy="84" r="4" />
+    <circle cx="120" cy="84" r="4" />
+    <circle cx="136" cy="84" r="4" />
+    <path d="M110 135 L135 155 L110 175 M150 175 H195" />
+    <!-- Code Brackets </> -->
+    <path d="M515 110 L465 160 L515 210" />
+    <path d="M625 110 L675 160 L625 210" />
+    <path d="M585 95 L555 225" />
+    <!-- Curly Braces & Nodes -->
+    <path d="M380 250 C362 250 362 275 362 290 C362 302 350 308 350 308 C350 308 362 314 362 326 C362 341 362 366 380 366" />
+    <path d="M430 250 C448 250 448 275 448 290 C448 302 460 308 460 308 C460 308 448 314 448 326 C448 341 448 366 430 366" />
+    <circle cx="640" cy="300" r="28" stroke-dasharray="5 5" />
+    <path d="M640 272 V245 M640 328 V355 M612 300 H585 M668 300 H695" />
+  </g>
+</svg>

@@ -1071,6 +1071,45 @@
 						</div>
 					</div>
 				</div>
+
+				<!-- Question Paper Audit Trail (BOTTOM) -->
+				<div v-if="savedPaperName" class="rounded-xl border bg-surface-white p-5 shadow-sm mt-6">
+					<div class="flex items-center justify-between mb-3">
+						<h3 class="text-sm font-bold text-ink-gray-9 flex items-center gap-2">
+							<span class="lucide-shield-check size-4 text-violet-600"></span>
+							{{ __('Question Paper Audit Trail') }}
+						</h3>
+						<Button size="sm" variant="outline" :loading="loadingPaperAudit" @click="loadPaperAuditLogs(savedPaperName)">
+							{{ __('Refresh Audit') }}
+						</Button>
+					</div>
+					<div v-if="loadingPaperAudit" class="text-xs text-ink-gray-5 py-4 text-center">
+						{{ __('Loading audit trail...') }}
+					</div>
+					<div v-else-if="paperAuditLogs.length === 0" class="text-xs text-ink-gray-5 py-4 text-center">
+						{{ __('No audit records found for this question paper.') }}
+					</div>
+					<div v-else class="overflow-x-auto">
+						<table class="w-full text-left text-xs border-collapse">
+							<thead>
+								<tr class="border-b bg-surface-gray-1 text-ink-gray-7">
+									<th class="px-3 py-2 font-semibold">{{ __('Timestamp') }}</th>
+									<th class="px-3 py-2 font-semibold">{{ __('Action') }}</th>
+									<th class="px-3 py-2 font-semibold">{{ __('User') }}</th>
+									<th class="px-3 py-2 font-semibold">{{ __('Details') }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="log in paperAuditLogs" :key="log.name" class="border-b last:border-0 hover:bg-surface-gray-1/50">
+									<td class="px-3 py-2 text-ink-gray-6 whitespace-nowrap">{{ log.action_timestamp || log.creation }}</td>
+									<td class="px-3 py-2 font-medium text-ink-gray-9">{{ log.action }}</td>
+									<td class="px-3 py-2 text-ink-gray-7">{{ log.user }}</td>
+									<td class="px-3 py-2 text-ink-gray-6">{{ log.remarks || log.status || '-' }}</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
 			</div>
 
 			<!-- VIEW 3: SAVED PAPERS LIST -->
@@ -1154,6 +1193,45 @@
 								</Button>
 							</div>
 						</div>
+					</div>
+				</div>
+
+				<!-- Question Paper Audit Trail (BOTTOM) -->
+				<div v-if="savedPaperName" class="rounded-xl border bg-surface-white p-5 shadow-sm mt-6">
+					<div class="flex items-center justify-between mb-3">
+						<h3 class="text-sm font-bold text-ink-gray-9 flex items-center gap-2">
+							<span class="lucide-shield-check size-4 text-violet-600"></span>
+							{{ __('Question Paper Audit Trail') }}
+						</h3>
+						<Button size="sm" variant="outline" :loading="loadingPaperAudit" @click="loadPaperAuditLogs(savedPaperName)">
+							{{ __('Refresh Audit') }}
+						</Button>
+					</div>
+					<div v-if="loadingPaperAudit" class="text-xs text-ink-gray-5 py-4 text-center">
+						{{ __('Loading audit trail...') }}
+					</div>
+					<div v-else-if="paperAuditLogs.length === 0" class="text-xs text-ink-gray-5 py-4 text-center">
+						{{ __('No audit records found for this question paper.') }}
+					</div>
+					<div v-else class="overflow-x-auto">
+						<table class="w-full text-left text-xs border-collapse">
+							<thead>
+								<tr class="border-b bg-surface-gray-1 text-ink-gray-7">
+									<th class="px-3 py-2 font-semibold">{{ __('Timestamp') }}</th>
+									<th class="px-3 py-2 font-semibold">{{ __('Action') }}</th>
+									<th class="px-3 py-2 font-semibold">{{ __('User') }}</th>
+									<th class="px-3 py-2 font-semibold">{{ __('Details') }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="log in paperAuditLogs" :key="log.name" class="border-b last:border-0 hover:bg-surface-gray-1/50">
+									<td class="px-3 py-2 text-ink-gray-6 whitespace-nowrap">{{ log.action_timestamp || log.creation }}</td>
+									<td class="px-3 py-2 font-medium text-ink-gray-9">{{ log.action }}</td>
+									<td class="px-3 py-2 text-ink-gray-7">{{ log.user }}</td>
+									<td class="px-3 py-2 text-ink-gray-6">{{ log.remarks || log.status || '-' }}</td>
+								</tr>
+							</tbody>
+						</table>
 					</div>
 				</div>
 			</div>
@@ -1468,6 +1546,27 @@ async function loadSavedPapers() {
 		console.error(e)
 	} finally {
 		loadingSaved.value = false
+	}
+}
+
+const paperAuditLogs = ref([])
+const loadingPaperAudit = ref(false)
+
+async function loadPaperAuditLogs(paperName) {
+	if (!paperName) {
+		paperAuditLogs.value = []
+		return
+	}
+	loadingPaperAudit.value = true
+	try {
+		const res = await call('lms.lms.ai.ai_assessment_api.api_get_paper_audit_dashboard', {
+			question_paper: paperName,
+		})
+		paperAuditLogs.value = (res && res.logs) || []
+	} catch (e) {
+		paperAuditLogs.value = []
+	} finally {
+		loadingPaperAudit.value = false
 	}
 }
 

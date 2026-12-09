@@ -3,6 +3,22 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<script>
+		try {
+			var p = localStorage.getItem('themePreference');
+			if (p !== 'light' && p !== 'dark' && p !== 'system') {
+				var l = localStorage.getItem('theme');
+				p = (l === 'dark' || l === 'light') ? l : 'system';
+			}
+			var r = p === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
+			document.documentElement.setAttribute('data-theme', r);
+			var s = localStorage.getItem('izBgStyle');
+			if (s !== 'aurora' && s !== 'waves' && s !== 'gradient' && s !== 'dots' && s !== 'abstract' && s !== 'glass') {
+				s = 'aurora';
+			}
+			document.documentElement.setAttribute('data-bg-style', s);
+		} catch (e) {}
+	</script>
 	<title>Izensphere LMS — Learn. Practice. Innovate. Build Your Future.</title>
 	<meta name="description" content="An integrated digital learning platform combining structured academic courses, interactive coding labs, AI-powered assessments, and real-time analytics." />
 
@@ -45,25 +61,113 @@
 	</script>
 
 	<style>
-		:root {
-			--bg-canvas: #F8F9FA;
+		:root, [data-theme="light"] {
+			color-scheme: light;
+			--bg-canvas: #F1F4FE;
+			--bg-gradient:
+				radial-gradient(at 10% 15%, rgba(165, 180, 252, 0.42) 0px, transparent 52%),
+				radial-gradient(at 88% 12%, rgba(251, 207, 232, 0.42) 0px, transparent 48%),
+				radial-gradient(at 80% 85%, rgba(186, 230, 253, 0.42) 0px, transparent 52%),
+				linear-gradient(135deg, #EEF2FF 0%, #F4F5FF 50%, #F8F3FF 100%);
+			--bg-size: auto;
 			--bg-surface: #FFFFFF;
-			--accent-primary: #EBF875;
-			--accent-primary-hover: #DFF056;
-			--accent-dark: #141414;
-			--accent-dark-hover: #2A2A2A;
-			--shape-coral: #F95759;
-			--shape-sky: #9AD9F5;
-			--trust-green: #00B67A;
-			--text-primary: #111111;
-			--text-secondary: #4A4A4A;
-			--text-muted: #6B7280;
+			--bg-secondary: #F4F6FD;
+			--accent-primary: #6366F1;
+			--accent-primary-hover: #4F46E5;
+			--accent-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+			--accent-dark: #27334B;
+			--accent-dark-hover: #334155;
+			--shape-coral: rgba(251, 207, 232, 0.55);
+			--shape-sky: rgba(186, 230, 253, 0.55);
+			--trust-green: #059669;
+			--text-primary: #27334B;
+			--text-secondary: #64748B;
+			--text-muted: #64748B;
 			--text-inverse: #FFFFFF;
+			--border-color: #E6E9F8;
+		}
+
+		[data-theme="dark"] {
+			color-scheme: dark;
+			--bg-canvas: #0F1221;
+			--bg-gradient:
+				radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.22) 0px, transparent 50%),
+				radial-gradient(at 85% 18%, rgba(168, 85, 247, 0.18) 0px, transparent 48%),
+				radial-gradient(at 78% 85%, rgba(56, 189, 248, 0.14) 0px, transparent 50%),
+				linear-gradient(135deg, #0E1120 0%, #13172B 50%, #111426 100%);
+			--bg-size: auto;
+			--bg-surface: #1B2036;
+			--bg-secondary: #161A2E;
+			--accent-primary: #818CF8;
+			--accent-primary-hover: #6366F1;
+			--accent-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+			--accent-dark: #A5B4FC;
+			--accent-dark-hover: #818CF8;
+			--shape-coral: rgba(244, 114, 182, 0.14);
+			--shape-sky: rgba(99, 102, 241, 0.16);
+			--trust-green: #6EE7B7;
+			--text-primary: #F1F0FA;
+			--text-secondary: #B7B8CB;
+			--text-muted: #9899B0;
+			--text-inverse: #FFFFFF;
+			--border-color: #2B3152;
+		}
+
+		:root[data-bg-style="waves"], [data-theme="light"][data-bg-style="waves"] {
+			--bg-gradient: radial-gradient(ellipse at 20% 0%, rgba(125, 211, 252, 0.45) 0%, transparent 55%), linear-gradient(160deg, #E8F4FF 0%, #EEF6FF 45%, #F2F0FF 100%);
+		}
+		[data-theme="dark"][data-bg-style="waves"] {
+			--bg-gradient: radial-gradient(ellipse at 20% 0%, rgba(14, 165, 233, 0.24) 0%, transparent 55%), linear-gradient(160deg, #0B1222 0%, #111B33 50%, #0E1528 100%);
+		}
+		:root[data-bg-style="gradient"], [data-theme="light"][data-bg-style="gradient"] {
+			--bg-gradient: radial-gradient(at 15% 15%, rgba(244, 114, 182, 0.28) 0px, transparent 50%), linear-gradient(135deg, #FDF2F8 0%, #F3E8FF 50%, #EEF2FF 100%);
+		}
+		[data-theme="dark"][data-bg-style="gradient"] {
+			--bg-gradient: radial-gradient(at 15% 15%, rgba(236, 72, 153, 0.2) 0px, transparent 50%), linear-gradient(135deg, #161026 0%, #1A1330 50%, #111428 100%);
+		}
+		:root[data-bg-style="dots"], [data-theme="light"][data-bg-style="dots"] {
+			--bg-gradient: radial-gradient(rgba(99, 102, 241, 0.16) 1.25px, transparent 1.25px), linear-gradient(180deg, #F5F7FE 0%, #EFF2FC 100%);
+			--bg-size: 22px 22px, 100% 100%;
+		}
+		[data-theme="dark"][data-bg-style="dots"] {
+			--bg-gradient: radial-gradient(rgba(129, 140, 248, 0.18) 1.25px, transparent 1.25px), linear-gradient(180deg, #0E1120 0%, #13172B 100%);
+			--bg-size: 22px 22px, 100% 100%;
+		}
+		:root[data-bg-style="glass"], [data-theme="light"][data-bg-style="glass"] {
+			--bg-surface: rgba(255, 255, 255, 0.78);
+			--bg-gradient: radial-gradient(at 25% 15%, rgba(56, 189, 248, 0.32) 0px, transparent 50%), linear-gradient(135deg, #E8F1FF 0%, #EEF2FF 55%, #F0F9FF 100%);
+		}
+		[data-theme="dark"][data-bg-style="glass"] {
+			--bg-surface: rgba(23, 33, 58, 0.76);
+			--bg-gradient: radial-gradient(at 25% 15%, rgba(14, 165, 233, 0.28) 0px, transparent 50%), linear-gradient(135deg, #071020 0%, #0D1B36 55%, #091326 100%);
+		}
+
+		[data-theme="dark"] .bg-white {
+			background-color: var(--bg-surface) !important;
+		}
+		[data-theme="dark"] .bg-slate-50,
+		[data-theme="dark"] .bg-slate-100 {
+			background-color: var(--bg-secondary) !important;
+		}
+		[data-theme="dark"] .border-slate-200,
+		[data-theme="dark"] .border-slate-100 {
+			border-color: var(--border-color) !important;
+		}
+		[data-theme="dark"] .text-slate-900,
+		[data-theme="dark"] .text-slate-800 {
+			color: var(--text-primary) !important;
+		}
+		[data-theme="dark"] .text-slate-600,
+		[data-theme="dark"] .text-slate-500 {
+			color: var(--text-secondary) !important;
 		}
 
 		html, body {
 			font-family: 'Plus Jakarta Sans', sans-serif;
 			background-color: var(--bg-canvas);
+			background-image: var(--bg-gradient);
+			background-size: var(--bg-size);
+			background-attachment: fixed;
 			color: var(--text-primary);
 			overflow-x: hidden;
 		}
@@ -111,16 +215,17 @@
 
 		/* Tactile Flat Button Transitions */
 		.btn-lime {
-			background-color: var(--accent-primary);
-			color: var(--text-primary);
+			background: var(--accent-gradient);
+			color: var(--text-inverse);
 			border-radius: 9999px;
 			padding: 10px 20px;
 			font-size: 14px;
-			font-weight: 500;
-			transition: background-color 150ms ease, transform 150ms ease;
+			font-weight: 600;
+			box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+			transition: opacity 150ms ease, transform 150ms ease;
 		}
 		.btn-lime:hover {
-			background-color: var(--accent-primary-hover);
+			opacity: 0.94;
 			transform: translateY(-1px);
 		}
 
@@ -143,6 +248,7 @@
 			max-width: 1020px;
 			margin: 24px auto 0;
 			background: var(--bg-surface);
+			border: 1px solid var(--border-color);
 			border-radius: 16px;
 			padding: 12px 20px;
 			box-shadow: 0 12px 32px -4px rgba(17, 17, 17, 0.05);
@@ -177,68 +283,109 @@
 				margin: 16px 16px 0;
 			}
 		}
+
+		/* Watermark Background Layers */
+		.iz-section-watermark {
+			position: relative;
+			overflow: hidden;
+		}
+		.iz-watermark-img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			pointer-events: none;
+			user-select: none;
+			z-index: 0;
+			-webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.45) 95%);
+			mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.45) 95%);
+		}
+		.iz-watermark-svg {
+			position: absolute;
+			pointer-events: none;
+			user-select: none;
+			z-index: 0;
+			opacity: 0.48;
+		}
+		[data-theme="dark"] .iz-watermark-svg {
+			opacity: 0.34;
+		}
+		.iz-glass-card {
+			background-color: rgba(255, 255, 255, 0.84);
+			border: 1px solid var(--border-color);
+			backdrop-filter: blur(12px);
+			box-shadow: 0 4px 20px rgba(99, 102, 241, 0.06);
+		}
+		[data-theme="dark"] .iz-glass-card {
+			background-color: rgba(27, 32, 54, 0.82);
+			box-shadow: 0 4px 20px rgba(5, 7, 18, 0.45);
+		}
 	</style>
 </head>
-<body class="bg-[#F8F9FA] text-[#111111] antialiased selection:bg-[#EBF875] selection:text-[#111111]">
+<body class="antialiased" style="background-color: var(--bg-canvas); color: var(--text-primary);">
 
-	<!-- FULL-BLEED VIEWPORT WRAPPER (prevents horizontal scrollbars from edge-bleeding shapes) -->
-	<div class="relative w-full overflow-x-hidden bg-[#F8F9FA]">
+	<!-- FULL-BLEED VIEWPORT WRAPPER -->
+	<div class="relative w-full overflow-x-hidden iz-section-watermark">
+		<!-- Subtle Hero Photo + Dual Learning Watermarks -->
+		<img src="/assets/lms/images/hero-learning-bg.jpg" alt="" aria-hidden="true" class="iz-watermark-img opacity-[0.22] dark:opacity-[0.18]" />
+		<img src="/assets/lms/images/watermark-learning.svg" alt="" aria-hidden="true" class="iz-watermark-svg right-[-4%] top-8 w-[680px] max-w-none" />
+		<img src="/assets/lms/images/watermark-ai.svg" alt="" aria-hidden="true" class="iz-watermark-svg left-[-6%] bottom-6 w-[540px] max-w-none" />
 		<!-- Geometric Background Shapes -->
 		<div class="hero-shape-coral" aria-hidden="true"></div>
 		<div class="hero-shape-sky" aria-hidden="true"></div>
 
 		<!-- FLOATING PILL-BOX NAVIGATION -->
 		<header class="relative z-30 px-4 sm:px-6">
-			<div class="floating-nav flex items-center justify-between gap-4">
+			<div class="floating-nav flex items-center justify-between gap-4 backdrop-blur-md">
 				<!-- 1. Brand Left: Izensphere Logo + Wordmark -->
 				<a href="/" class="flex items-center gap-2.5 shrink-0">
 					<img src="/assets/lms/images/izensphere-logo.png" alt="Izensphere Logo" class="w-8 h-8 rounded-lg object-cover" />
-					<span class="text-[17px] font-bold tracking-[-0.02em] text-[#111111]">Izensphere LMS</span>
+					<span class="text-[17px] font-bold tracking-[-0.02em]" style="color: var(--text-primary);">Izensphere LMS</span>
 				</a>
 
-				<!-- 2. Links Center: Course, Solutions, Resources, About, Pricing (gap: 28px) -->
-				<nav class="hidden lg:flex items-center gap-[28px] text-[14px] font-medium text-[#4A4A4A]">
+				<!-- 2. Links Center -->
+				<nav class="hidden lg:flex items-center gap-[28px] text-[14px] font-medium" style="color: var(--text-secondary);">
 					<div class="relative group">
-						<a href="#explore-courses" class="inline-flex items-center gap-1 hover:text-[#111111] transition-colors duration-150">
-							<span>Course</span>
-							<svg class="w-3.5 h-3.5 text-[#6B7280]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						<a href="#explore-courses" class="inline-flex items-center gap-1 hover:opacity-80 transition-opacity duration-150" style="color: var(--text-primary);">
+							<span>Courses</span>
+							<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 						</a>
 						<div class="hidden group-hover:block absolute left-0 top-full pt-2 w-48 z-40">
-							<div class="bg-white rounded-xl border border-[#E5E7EB] p-2 shadow-lg space-y-1 text-[13px]">
-								<a href="#explore-courses" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">All Courses</a>
-								<a href="/lms/programs" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">Learning Programs</a>
+							<div class="iz-glass-card rounded-xl p-2 shadow-lg space-y-1 text-[13px]">
+								<a href="#explore-courses" class="block px-3 py-2 rounded-lg hover:opacity-80" style="color: var(--text-primary);">All Courses</a>
+								<a href="/lms/programs" class="block px-3 py-2 rounded-lg hover:opacity-80" style="color: var(--text-primary);">Learning Programs</a>
 							</div>
 						</div>
 					</div>
 
 					<div class="relative group">
-						<a href="#practical-learning" class="inline-flex items-center gap-1 hover:text-[#111111] transition-colors duration-150">
+						<a href="#practical-learning" class="inline-flex items-center gap-1 hover:opacity-80 transition-opacity duration-150" style="color: var(--text-primary);">
 							<span>Solutions</span>
-							<svg class="w-3.5 h-3.5 text-[#6B7280]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+							<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 						</a>
 						<div class="hidden group-hover:block absolute left-0 top-full pt-2 w-48 z-40">
-							<div class="bg-white rounded-xl border border-[#E5E7EB] p-2 shadow-lg space-y-1 text-[13px]">
-								<a href="#practical-learning" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">IDE Workspace &amp; e-Lab</a>
-								<a href="#ai-learning" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">AI Assessments</a>
+							<div class="iz-glass-card rounded-xl p-2 shadow-lg space-y-1 text-[13px]">
+								<a href="#practical-learning" class="block px-3 py-2 rounded-lg hover:opacity-80" style="color: var(--text-primary);">IDE Workspace &amp; e-Lab</a>
+								<a href="#ai-learning" class="block px-3 py-2 rounded-lg hover:opacity-80" style="color: var(--text-primary);">AI Assessments</a>
 							</div>
 						</div>
 					</div>
 
 					<div class="relative group">
-						<a href="#portals" class="inline-flex items-center gap-1 hover:text-[#111111] transition-colors duration-150">
-							<span>Resources</span>
-							<svg class="w-3.5 h-3.5 text-[#6B7280]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						<a href="#portals" class="inline-flex items-center gap-1 hover:opacity-80 transition-opacity duration-150" style="color: var(--text-primary);">
+							<span>Portals</span>
+							<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 						</a>
 						<div class="hidden group-hover:block absolute left-0 top-full pt-2 w-48 z-40">
-							<div class="bg-white rounded-xl border border-[#E5E7EB] p-2 shadow-lg space-y-1 text-[13px]">
-								<a href="#portals" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">Role Portals</a>
-								<a href="/lms/support-tickets" class="block px-3 py-2 rounded-lg hover:bg-[#F8F9FA] text-[#111111]">Support Tickets</a>
+							<div class="iz-glass-card rounded-xl p-2 shadow-lg space-y-1 text-[13px]">
+								<a href="#portals" class="block px-3 py-2 rounded-lg hover:opacity-80" style="color: var(--text-primary);">Role Portals</a>
+								<a href="/lms/support-tickets" class="block px-3 py-2 rounded-lg hover:opacity-80" style="color: var(--text-primary);">Support Tickets</a>
 							</div>
 						</div>
 					</div>
 
-					<a href="#about-us" class="hover:text-[#111111] transition-colors duration-150">About</a>
-					<a href="#portals" class="hover:text-[#111111] transition-colors duration-150">Pricing</a>
+					<a href="#about-us" class="hover:opacity-80 transition-opacity duration-150" style="color: var(--text-primary);">About</a>
 				</nav>
 
 				<!-- 3. Actions Right -->
@@ -259,21 +406,21 @@
 					</a>
 					{% endif %}
 
-					<button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg border border-[#E5E7EB] text-[#111111] hover:bg-[#F8F9FA] transition-colors duration-150">
+					<button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg border transition-colors duration-150" style="border-color: var(--border-color); color: var(--text-primary);">
 						<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
 					</button>
 				</div>
 			</div>
 
 			<!-- Mobile Nav Drawer -->
-			<div id="mobile-menu" class="hidden lg:hidden max-w-[1020px] mx-auto mt-2 bg-white rounded-2xl border border-[#E5E7EB] p-4 space-y-2 text-[14px] font-medium text-[#4A4A4A] shadow-lg">
-				<a href="#explore-courses" class="block py-2 hover:text-[#111111]">Course</a>
-				<a href="#practical-learning" class="block py-2 hover:text-[#111111]">Solutions</a>
-				<a href="#portals" class="block py-2 hover:text-[#111111]">Resources</a>
-				<a href="#about-us" class="block py-2 hover:text-[#111111]">About</a>
-				<a href="#portals" class="block py-2 hover:text-[#111111]">Pricing</a>
+			<div id="mobile-menu" class="hidden lg:hidden max-w-[1020px] mx-auto mt-2 iz-glass-card rounded-2xl p-4 space-y-2 text-[14px] font-medium shadow-lg" style="color: var(--text-primary);">
+				<a href="#explore-courses" class="block py-2">Courses</a>
+				<a href="#practical-learning" class="block py-2">Solutions</a>
+				<a href="#ai-learning" class="block py-2">AI Learning</a>
+				<a href="#portals" class="block py-2">Portals</a>
+				<a href="#about-us" class="block py-2">About</a>
 				{% if not is_logged_in %}
-				<div class="pt-2 border-t border-[#E5E7EB] flex gap-2">
+				<div class="pt-2 border-t flex gap-2" style="border-color: var(--border-color);">
 					<a href="/lms/courses" class="btn-lime flex-1 text-center">Start Learning</a>
 					<a href="/portal" class="btn-dark flex-1 text-center">Log in</a>
 				</div>
@@ -282,18 +429,20 @@
 		</header>
 
 		<!-- HERO SECTION -->
-		<section id="home" class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6 pt-16 pb-20 lg:pt-24 lg:pb-28 text-center flex flex-col items-center">
-			<!-- Hero H1 -->
+		<section id="home" class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6 pt-14 pb-20 lg:pt-20 lg:pb-24 text-center flex flex-col items-center">
+			<span class="iz-glass-card inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold mb-6" style="color: var(--accent-primary);">
+				<span class="w-2 h-2 rounded-full" style="background: var(--accent-gradient);"></span>
+				Izensphere Digital Learning Ecosystem
+			</span>
+
 			<h1 class="hero-h1 mx-auto">
 				Learn. Practice. Innovate. Build Your Future.
 			</h1>
 
-			<!-- Hero Subheadline -->
 			<p class="hero-sub mx-auto mt-6">
-				An integrated digital learning platform combining structured academic courses, interactive coding labs, AI-powered assessments, and real-time analytics.
+				An integrated academic and technical learning platform combining structured courses, live interactive classes, sandboxed coding labs, AI-powered assessments, and real-time analytics.
 			</p>
 
-			<!-- Hero Actions -->
 			<div class="mt-8 flex flex-wrap items-center justify-center gap-3">
 				<a href="/lms/courses" class="btn-lime inline-flex items-center justify-center px-6 py-3">
 					Start Learning
@@ -302,17 +451,44 @@
 					Explore Courses
 				</a>
 			</div>
+
+			<!-- Platform Highlights Strip -->
+			<div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3.5 w-full text-left">
+				<div class="iz-glass-card rounded-2xl p-4">
+					<div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">01 • Curriculum</div>
+					<div class="text-sm font-bold mt-1" style="color: var(--text-primary);">Structured Courses</div>
+					<div class="text-xs mt-0.5" style="color: var(--text-secondary);">Self-paced lessons, quizzes &amp; verified certificates.</div>
+				</div>
+				<div class="iz-glass-card rounded-2xl p-4">
+					<div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">02 • Cohorts</div>
+					<div class="text-sm font-bold mt-1" style="color: var(--text-primary);">Live Classes &amp; Attendance</div>
+					<div class="text-xs mt-0.5" style="color: var(--text-secondary);">Recurring schedules, Google Meet &amp; QR attendance.</div>
+				</div>
+				<div class="iz-glass-card rounded-2xl p-4">
+					<div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">03 • Hands-On</div>
+					<div class="text-sm font-bold mt-1" style="color: var(--text-primary);">e-Lab &amp; IDE Workspace</div>
+					<div class="text-xs mt-0.5" style="color: var(--text-secondary);">Browser Monaco editor, multi-language runs &amp; VS Code.</div>
+				</div>
+				<div class="iz-glass-card rounded-2xl p-4">
+					<div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">04 • Intelligence</div>
+					<div class="text-sm font-bold mt-1" style="color: var(--text-primary);">AI Assessments</div>
+					<div class="text-xs mt-0.5" style="color: var(--text-secondary);">Curriculum-grounded quizzes &amp; Principal review.</div>
+				</div>
+			</div>
 		</section>
 	</div>
 
 	<!-- EXPLORE COURSES -->
-	<section id="explore-courses" class="py-16 lg:py-20 bg-white border-t border-[#E5E7EB]">
-		<div class="max-w-[1120px] mx-auto px-4 sm:px-6">
+	<section id="explore-courses" class="iz-section-watermark py-16 lg:py-20 border-t" style="border-color: var(--border-color);">
+		<img src="/assets/lms/images/learning-programs.jpg" alt="" aria-hidden="true" class="iz-watermark-img opacity-[0.18] dark:opacity-[0.16]" />
+		<img src="/assets/lms/images/watermark-learning.svg" alt="" aria-hidden="true" class="iz-watermark-svg left-[-6%] bottom-0 w-[620px] max-w-none" />
+		<img src="/assets/lms/images/watermark-portals.svg" alt="" aria-hidden="true" class="iz-watermark-svg right-[-6%] top-6 w-[500px] max-w-none" />
+		<div class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6">
 			<div class="flex flex-wrap items-end justify-between gap-4 mb-10">
 				<div>
-					<p class="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">Curriculum</p>
-					<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#111111] mt-1">Structured Academic Courses</h2>
-					<p class="text-[15px] text-[#4A4A4A] mt-2 max-w-xl">Self-paced and cohort-led courses designed with clear learning outcomes and verified certificates.</p>
+					<p class="text-[12px] font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">Curriculum</p>
+					<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] mt-1" style="color: var(--text-primary);">Structured Academic Courses</h2>
+					<p class="text-[15px] mt-2 max-w-xl" style="color: var(--text-secondary);">Self-paced and cohort-led courses designed with clear learning outcomes, hands-on labs, and verified certificates.</p>
 				</div>
 				<a href="/lms/courses" class="btn-dark inline-flex items-center justify-center">
 					View All Courses
@@ -322,56 +498,59 @@
 			{% if courses %}
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 				{% for c in courses %}
-				<a href="/lms/courses/{{ c.name }}" class="group bg-[#F8F9FA] border border-[#E5E7EB] rounded-2xl overflow-hidden hover:-translate-y-[1px] transition-transform duration-150 flex flex-col">
-					<div class="h-44 bg-[#141414] relative overflow-hidden">
+				<a href="/lms/courses/{{ c.name }}" class="group iz-glass-card rounded-2xl overflow-hidden hover:-translate-y-0.5 transition-transform duration-150 flex flex-col">
+					<div class="h-44 relative overflow-hidden" style="background: var(--accent-gradient);">
 						{% if c.image %}
 						<img src="{{ c.image }}" alt="{{ c.title }}" class="w-full h-full object-cover" />
 						{% else %}
-						<div class="w-full h-full flex items-center justify-center px-6 text-center bg-[#141414]">
+						<div class="w-full h-full flex items-center justify-center px-6 text-center">
 							<span class="text-white font-semibold text-lg leading-snug">{{ c.title }}</span>
 						</div>
 						{% endif %}
 					</div>
-					<div class="p-5 flex-1 flex flex-col bg-white">
-						<div class="flex items-center justify-between text-[12px] text-[#6B7280] mb-2">
-							<span class="font-medium text-[#111111]">{{ c.lesson_count }} Lessons</span>
+					<div class="p-5 flex-1 flex flex-col">
+						<div class="flex items-center justify-between text-[12px] mb-2" style="color: var(--text-secondary);">
+							<span class="font-semibold" style="color: var(--accent-primary);">{{ c.lesson_count }} Lessons</span>
 							<span class="truncate max-w-[160px]">{{ c.instructor }}</span>
 						</div>
-						<h3 class="text-[17px] font-semibold text-[#111111] line-clamp-2">{{ c.title }}</h3>
-						<p class="text-[14px] text-[#4A4A4A] mt-2 line-clamp-2 flex-1">{{ c.short_introduction or 'Structured curriculum with interactive lessons, assessments, and progress tracking.' }}</p>
+						<h3 class="text-[17px] font-semibold line-clamp-2" style="color: var(--text-primary);">{{ c.title }}</h3>
+						<p class="text-[14px] mt-2 line-clamp-2 flex-1" style="color: var(--text-secondary);">{{ c.short_introduction or 'Structured curriculum with interactive lessons, assessments, and progress tracking.' }}</p>
 					</div>
 				</a>
 				{% endfor %}
 			</div>
 			{% else %}
-			<div class="bg-[#F8F9FA] border border-[#E5E7EB] rounded-2xl p-10 text-center">
-				<h3 class="text-base font-semibold text-[#111111]">Courses Catalog Updating</h3>
-				<p class="text-sm text-[#4A4A4A] mt-1">Sign in to the LMS to view assigned courses and cohorts.</p>
+			<div class="iz-glass-card rounded-2xl p-10 text-center">
+				<h3 class="text-base font-semibold" style="color: var(--text-primary);">Courses Catalog Updating</h3>
+				<p class="text-sm mt-1" style="color: var(--text-secondary);">Sign in to the LMS to view assigned courses and cohorts.</p>
 			</div>
 			{% endif %}
 		</div>
 	</section>
 
-	<!-- PRACTICAL LEARNING & AI LEARNING -->
-	<section id="practical-learning" class="py-16 lg:py-20 bg-[#F8F9FA] border-t border-[#E5E7EB]">
-		<div class="max-w-[1120px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+	<!-- PRACTICAL LEARNING -->
+	<section id="practical-learning" class="iz-section-watermark py-16 lg:py-20 border-t" style="border-color: var(--border-color);">
+		<img src="/assets/lms/images/course-home.png" alt="" aria-hidden="true" class="iz-watermark-img opacity-[0.16] dark:opacity-[0.15]" />
+		<img src="/assets/lms/images/watermark-coding.svg" alt="" aria-hidden="true" class="iz-watermark-svg right-[-4%] top-4 w-[640px] max-w-none" />
+		<img src="/assets/lms/images/watermark-coding.svg" alt="" aria-hidden="true" class="iz-watermark-svg left-[-8%] bottom-2 w-[480px] max-w-none opacity-20" />
+		<div class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
 			<div class="space-y-4">
-				<p class="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">Practical Learning</p>
-				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#111111]">IDE Workspace &amp; Sandboxed e-Lab</h2>
-				<p class="text-[15px] text-[#4A4A4A] leading-relaxed">
-					Write, compile, and execute code directly in the browser across Python, C, C++, Java, JavaScript, and SQL with isolated execution history.
+				<p class="text-[12px] font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">Practical Learning</p>
+				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em]" style="color: var(--text-primary);">IDE Workspace &amp; Sandboxed e-Lab</h2>
+				<p class="text-[15px] leading-relaxed" style="color: var(--text-secondary);">
+					Write, compile, and execute code directly in the browser across Python, C, C++, Java, JavaScript, and SQL with isolated student workspaces, execution history, and VS Code integration.
 				</p>
 				<div class="pt-2 flex flex-wrap gap-3">
 					<a href="/lms/ide" class="btn-lime inline-flex items-center justify-center">Open IDE Workspace</a>
 					<a href="/lms/elab" class="btn-dark inline-flex items-center justify-center">Explore e-Lab</a>
 				</div>
 			</div>
-			<div class="bg-[#141414] text-white rounded-2xl p-6 font-mono text-xs border border-[#2A2A2A]">
-				<div class="flex items-center justify-between border-b border-[#2A2A2A] pb-3 mb-4 text-[#9CA3AF]">
+			<div class="bg-[#111528] text-white rounded-2xl p-6 font-mono text-xs border border-[#2B3152] shadow-xl">
+				<div class="flex items-center justify-between border-b border-[#2B3152] pb-3 mb-4 text-[#B7B8CB]">
 					<span>main.py — IDE Workspace</span>
-					<span class="px-2 py-0.5 rounded bg-[#EBF875] text-[#111111] font-sans font-semibold">Python 3</span>
+					<span class="px-2.5 py-0.5 rounded-full text-white font-sans font-semibold" style="background: var(--accent-gradient);">Python 3</span>
 				</div>
-				<pre class="leading-relaxed overflow-x-auto"><code>def solve(nums):
+				<pre class="leading-relaxed overflow-x-auto text-[#E2E8F0]"><code>def solve(nums):
     return sum(x for x in nums if x % 2 == 0)
 
 print(solve([2, 5, 8, 11, 14]))  # 24</code></pre>
@@ -379,16 +558,20 @@ print(solve([2, 5, 8, 11, 14]))  # 24</code></pre>
 		</div>
 	</section>
 
-	<section id="ai-learning" class="py-16 lg:py-20 bg-white border-t border-[#E5E7EB]">
-		<div class="max-w-[1120px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-			<div class="rounded-2xl overflow-hidden border border-[#E5E7EB]">
-				<img src="/assets/lms/images/ai-learning.jpg" alt="AI-Powered Assessments" class="w-full h-64 object-cover" />
+	<!-- AI LEARNING -->
+	<section id="ai-learning" class="iz-section-watermark py-16 lg:py-20 border-t" style="border-color: var(--border-color);">
+		<img src="/assets/lms/images/ai-learning.jpg" alt="" aria-hidden="true" class="iz-watermark-img opacity-[0.18] dark:opacity-[0.16]" />
+		<img src="/assets/lms/images/watermark-ai.svg" alt="" aria-hidden="true" class="iz-watermark-svg left-[-4%] top-6 w-[640px] max-w-none" />
+		<img src="/assets/lms/images/watermark-learning.svg" alt="" aria-hidden="true" class="iz-watermark-svg right-[-6%] bottom-4 w-[480px] max-w-none" />
+		<div class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+			<div class="iz-glass-card rounded-2xl overflow-hidden p-2">
+				<img src="/assets/lms/images/ai-learning.jpg" alt="AI-Powered Assessments" class="w-full h-64 object-cover rounded-xl" />
 			</div>
 			<div class="space-y-4">
-				<p class="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">AI Learning</p>
-				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#111111]">Grounded AI Assessments &amp; Question Banks</h2>
-				<p class="text-[15px] text-[#4A4A4A] leading-relaxed">
-					Generate curriculum-grounded quizzes, multi-section question papers, and quality-validated question banks with Principal approval workflows.
+				<p class="text-[12px] font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">AI Learning</p>
+				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em]" style="color: var(--text-primary);">Grounded AI Assessments &amp; Question Banks</h2>
+				<p class="text-[15px] leading-relaxed" style="color: var(--text-secondary);">
+					Generate curriculum-grounded quizzes, multi-section question papers, previous-year paper sets, and quality-validated question banks with Supervisor/Principal approval workflows.
 				</p>
 				<div class="pt-2">
 					<a href="/lms/ai-assessment" class="btn-dark inline-flex items-center justify-center">Explore AI Learning</a>
@@ -397,23 +580,26 @@ print(solve([2, 5, 8, 11, 14]))  # 24</code></pre>
 		</div>
 	</section>
 
-	<!-- ROLE PORTALS & ABOUT -->
-	<section id="portals" class="py-16 lg:py-20 bg-[#F8F9FA] border-t border-[#E5E7EB]">
-		<div class="max-w-[1120px] mx-auto px-4 sm:px-6">
+	<!-- ROLE PORTALS -->
+	<section id="portals" class="iz-section-watermark py-16 lg:py-20 border-t" style="border-color: var(--border-color);">
+		<img src="/assets/lms/images/hero-learning-bg.jpg" alt="" aria-hidden="true" class="iz-watermark-img opacity-[0.18] dark:opacity-[0.16]" />
+		<img src="/assets/lms/images/watermark-portals.svg" alt="" aria-hidden="true" class="iz-watermark-svg right-[-4%] bottom-0 w-[640px] max-w-none" />
+		<img src="/assets/lms/images/watermark-learning.svg" alt="" aria-hidden="true" class="iz-watermark-svg left-[-6%] top-4 w-[500px] max-w-none" />
+		<div class="relative z-10 max-w-[1120px] mx-auto px-4 sm:px-6">
 			<div class="mb-10">
-				<p class="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">Role-Based Access</p>
-				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#111111] mt-1">Dedicated Portals for Every Role</h2>
+				<p class="text-[12px] font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">Role-Based Access</p>
+				<h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] mt-1" style="color: var(--text-primary);">Dedicated Portals for Every Role</h2>
 			</div>
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 				{% for p in portals %}
-				<div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex flex-col justify-between">
+				<div class="iz-glass-card rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5 transition-transform duration-150">
 					<div>
-						<span class="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">{{ p.badge }}</span>
-						<h3 class="text-[16px] font-semibold text-[#111111] mt-1">{{ p.title }}</h3>
-						<p class="text-[13px] text-[#4A4A4A] mt-2 leading-relaxed">{{ p.description }}</p>
+						<span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">{{ p.badge }}</span>
+						<h3 class="text-[16px] font-semibold mt-1" style="color: var(--text-primary);">{{ p.title }}</h3>
+						<p class="text-[13px] mt-2 leading-relaxed" style="color: var(--text-secondary);">{{ p.description }}</p>
 					</div>
-					<div class="mt-5 pt-4 border-t border-[#E5E7EB]">
-						<a href="{{ p.target_url }}" class="text-[13px] font-semibold text-[#111111] hover:underline">
+					<div class="mt-5 pt-4 border-t" style="border-color: var(--border-color);">
+						<a href="{{ p.target_url }}" class="text-[13px] font-semibold hover:underline" style="color: var(--accent-primary);">
 							Sign in &rarr;
 						</a>
 					</div>
@@ -424,16 +610,20 @@ print(solve([2, 5, 8, 11, 14]))  # 24</code></pre>
 	</section>
 
 	<!-- FOOTER -->
-	<footer id="about-us" class="bg-[#141414] text-white py-10">
+	<footer id="about-us" class="border-t py-10 backdrop-blur-md" style="background-color: var(--bg-surface); border-color: var(--border-color);">
 		<div class="max-w-[1120px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px]">
-			<div class="font-semibold">Izensphere LMS</div>
-			<div class="flex flex-wrap items-center gap-6 text-[#9CA3AF]">
-				<a href="#explore-courses" class="hover:text-white transition-colors duration-150">Course</a>
-				<a href="#practical-learning" class="hover:text-white transition-colors duration-150">Solutions</a>
-				<a href="#portals" class="hover:text-white transition-colors duration-150">Resources</a>
-				<a href="/portal" class="hover:text-white transition-colors duration-150">Log in</a>
+			<div class="flex items-center gap-2 font-semibold" style="color: var(--text-primary);">
+				<img src="/assets/lms/images/izensphere-logo.png" alt="Izensphere Logo" class="w-6 h-6 rounded-md object-cover" />
+				<span>Izensphere LMS</span>
 			</div>
-			<div class="text-[#9CA3AF]">&copy; 2026 iZenSphere Consulting.</div>
+			<div class="flex flex-wrap items-center gap-6" style="color: var(--text-secondary);">
+				<a href="#explore-courses" class="hover:opacity-80 transition-opacity duration-150">Courses</a>
+				<a href="#practical-learning" class="hover:opacity-80 transition-opacity duration-150">Solutions</a>
+				<a href="#ai-learning" class="hover:opacity-80 transition-opacity duration-150">AI Learning</a>
+				<a href="#portals" class="hover:opacity-80 transition-opacity duration-150">Portals</a>
+				<a href="/portal" class="hover:opacity-80 transition-opacity duration-150">Log in</a>
+			</div>
+			<div style="color: var(--text-secondary);">&copy; 2026 iZenSphere Consulting.</div>
 		</div>
 	</footer>
 

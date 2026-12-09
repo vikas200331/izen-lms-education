@@ -1,5 +1,5 @@
 <template>
-	<div class="min-h-screen bg-surface-gray-2 pb-16">
+	<div class="min-h-screen pb-16">
 		<PageHeader :title="__('AI Provider Settings')">
 			<template #actions>
 				<Button

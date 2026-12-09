@@ -1,0 +1,42 @@
+/* ==========================================================================
+   Izensphere Pastel Design System — Frappe Desk Theme Hook
+   Loaded via app_include_css in lms/hooks.py.
+   Preserves standard Frappe form, DocType, report, and ERPNext behavior.
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+	--primary: #6366F1;
+	--primary-color: #6366F1;
+	--iz-desk-bg: #F1F4FE;
+	--iz-desk-surface: #FFFFFF;
+	--iz-desk-border: #E6E9F8;
+}
+
+[data-theme="dark"] {
+	--primary: #818CF8;
+	--primary-color: #818CF8;
+	--iz-desk-bg: #0F1221;
+	--iz-desk-surface: #1B2036;
+	--iz-desk-border: #2B3152;
+}
+
+/* Subtle pastel accent on Desk primary buttons & focus rings */
+.btn-primary {
+	background-color: var(--primary);
+	border-color: var(--primary);
+}
+
+[data-theme="dark"] .btn-primary {
+	color: #171827;
+	font-weight: 600;
+}
+
+.form-control:focus {
+	border-color: var(--primary);
+	box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.18);
+}
+
+[data-theme="dark"] .form-control:focus {
+	box-shadow: 0 0 0 2px rgba(165, 180, 252, 0.25);
+}

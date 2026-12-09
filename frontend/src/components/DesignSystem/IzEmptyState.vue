@@ -1,14 +1,21 @@
 <template>
 	<div class="iz-card p-8 text-center flex flex-col items-center justify-center">
-		<div class="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center mb-3">
+		<div
+			class="w-11 h-11 rounded-full flex items-center justify-center mb-3"
+			style="background-color: var(--iz-primary-soft); color: var(--iz-primary)"
+		>
 			<slot name="icon">
 				<Inbox class="w-5 h-5" />
 			</slot>
 		</div>
-		<h3 class="text-sm font-semibold text-navy-900 dark:text-white">
+		<h3 class="text-sm font-semibold" style="color: var(--iz-text-primary)">
 			{{ title }}
 		</h3>
-		<p v-if="description" class="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm">
+		<p
+			v-if="description"
+			class="mt-1 text-xs max-w-sm"
+			style="color: var(--iz-text-secondary)"
+		>
 			{{ description }}
 		</p>
 		<div v-if="$slots.action" class="mt-4">

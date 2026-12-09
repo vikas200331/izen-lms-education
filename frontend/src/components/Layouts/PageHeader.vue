@@ -29,6 +29,8 @@
 				<span class="h-1.5 w-1.5 rounded-full" :class="roleDotClass"></span>
 				{{ roleLabel }}
 			</span>
+			<BackgroundStyleSwitcher class="hidden sm:inline-block" />
+			<ThemeSwitcher compact icon-only class="hidden sm:inline-flex" />
 			<slot name="actions" />
 		</div>
 	</header>
@@ -39,6 +41,8 @@ import { computed, inject } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { Badge, Breadcrumbs } from 'frappe-ui'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
+import BackgroundStyleSwitcher from '@/components/BackgroundStyleSwitcher.vue'
+import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import { useScreenSize } from '@/utils/composables'
 import type { Breadcrumb } from '@/types'
 

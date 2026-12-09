@@ -132,12 +132,54 @@
 								:label="__('Evaluation')"
 								:description="__('Enable evaluations for batch participants.')"
 							/>
-							<BooleanSwitch
-								size="sm"
-								v-model="batchDetail.doc.enable_elab"
-								:label="__('Enable e-Lab')"
-								:description="__('Enable the online programming laboratory for this batch.')"
+							<FormControl
+								v-model="batchDetail.doc.lab_config_mode"
+								type="select"
+								:label="__('Batch Practical Learning & IDE Configuration')"
+								:options="[
+									{ label: __('Inherit Course Settings'), value: 'Inherit Course Settings' },
+									{ label: __('Customize Batch Settings'), value: 'Customize Batch Settings' },
+									{ label: __('Disable for This Batch'), value: 'Disable for This Batch' },
+								]"
+								variant="outline"
 							/>
+							<template v-if="batchDetail.doc.lab_config_mode === 'Customize Batch Settings'">
+								<BooleanSwitch
+									size="sm"
+									v-model="batchDetail.doc.enable_elab"
+									:label="__('Enable e-Lab')"
+									:description="__('Enable e-Lab for this batch (subject to course settings).')"
+								/>
+								<BooleanSwitch
+									v-if="batchDetail.doc.enable_elab"
+									size="sm"
+									v-model="batchDetail.doc.enable_ide_workspace"
+									:label="__('Enable IDE Workspace')"
+									:description="__('Enable IDE Workspace for this batch (subject to course settings).')"
+								/>
+								<FormControl
+									v-if="batchDetail.doc.enable_elab"
+									v-model="batchDetail.doc.allowed_programming_languages"
+									type="text"
+									:label="__('Allowed Programming Languages')"
+									placeholder="Python, Java, C, C++, SQL"
+									variant="outline"
+								/>
+							</template>
+							<div v-if="batchDetail.doc.lab_config_mode !== 'Disable for This Batch'" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+								<FormControl
+									v-model="batchDetail.doc.lab_access_start_date"
+									type="date"
+									:label="__('Lab Access Start Date')"
+									variant="outline"
+								/>
+								<FormControl
+									v-model="batchDetail.doc.lab_access_end_date"
+									type="date"
+									:label="__('Lab Access End Date')"
+									variant="outline"
+								/>
+							</div>
 							<FormControl
 								v-if="batchDetail.doc.evaluation"
 								v-model="batchDetail.doc.evaluation_end_date"

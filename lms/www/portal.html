@@ -3,6 +3,22 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<script>
+		try {
+			var p = localStorage.getItem('themePreference');
+			if (p !== 'light' && p !== 'dark' && p !== 'system') {
+				var l = localStorage.getItem('theme');
+				p = (l === 'dark' || l === 'light') ? l : 'system';
+			}
+			var r = p === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
+			document.documentElement.setAttribute('data-theme', r);
+			var s = localStorage.getItem('izBgStyle');
+			if (s !== 'aurora' && s !== 'waves' && s !== 'gradient' && s !== 'dots' && s !== 'abstract' && s !== 'glass') {
+				s = 'aurora';
+			}
+			document.documentElement.setAttribute('data-bg-style', s);
+		} catch (e) {}
+	</script>
 	<title>Multi-Role Login Portal — iZenSphere iLMS</title>
 	
 	<!-- Favicon & Fonts -->
@@ -36,18 +52,86 @@
 	<script src="https://unpkg.com/lucide@latest"></script>
 
 	<style>
+		:root, [data-theme="light"] {
+			color-scheme: light;
+			--iz-bg-main: #F1F4FE;
+			--iz-bg-gradient:
+				radial-gradient(at 10% 15%, rgba(165, 180, 252, 0.42) 0px, transparent 52%),
+				radial-gradient(at 88% 12%, rgba(251, 207, 232, 0.42) 0px, transparent 48%),
+				radial-gradient(at 80% 85%, rgba(186, 230, 253, 0.42) 0px, transparent 52%),
+				linear-gradient(135deg, #EEF2FF 0%, #F4F5FF 50%, #F8F3FF 100%);
+			--iz-surface-main: #FFFFFF;
+			--iz-surface-secondary: #F4F6FD;
+			--iz-primary: #6366F1;
+			--iz-text-primary: #27334B;
+			--iz-text-secondary: #64748B;
+			--iz-border: #E6E9F8;
+		}
+		[data-theme="dark"] {
+			color-scheme: dark;
+			--iz-bg-main: #0F1221;
+			--iz-bg-gradient:
+				radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.22) 0px, transparent 50%),
+				radial-gradient(at 85% 18%, rgba(168, 85, 247, 0.18) 0px, transparent 48%),
+				radial-gradient(at 78% 85%, rgba(56, 189, 248, 0.14) 0px, transparent 50%),
+				linear-gradient(135deg, #0E1120 0%, #13172B 50%, #111426 100%);
+			--iz-surface-main: #1B2036;
+			--iz-surface-secondary: #161A2E;
+			--iz-primary: #818CF8;
+			--iz-text-primary: #F1F0FA;
+			--iz-text-secondary: #B7B8CB;
+			--iz-border: #2B3152;
+		}
 		body {
 			font-family: 'Plus Jakarta Sans', sans-serif;
+			background-color: var(--iz-bg-main);
+			background-image: var(--iz-bg-gradient);
+			background-attachment: fixed;
+			color: var(--iz-text-primary);
 		}
 		.portal-mesh {
-			background-color: #F8F9FA;
+			background-color: var(--iz-bg-main);
+			background-image: var(--iz-bg-gradient);
+			background-attachment: fixed;
+		}
+		[data-theme="dark"] .bg-white,
+		[data-theme="dark"] .bg-white\/95 {
+			background-color: var(--iz-surface-main) !important;
+		}
+		[data-theme="dark"] .bg-slate-50,
+		[data-theme="dark"] .bg-slate-100 {
+			background-color: var(--iz-surface-secondary) !important;
+		}
+		[data-theme="dark"] .border-slate-200,
+		[data-theme="dark"] .border-slate-300 {
+			border-color: var(--iz-border) !important;
+		}
+		[data-theme="dark"] .text-slate-900,
+		[data-theme="dark"] .text-slate-800,
+		[data-theme="dark"] .text-slate-700 {
+			color: var(--iz-text-primary) !important;
+		}
+		[data-theme="dark"] .text-slate-600,
+		[data-theme="dark"] .text-slate-500 {
+			color: var(--iz-text-secondary) !important;
+		}
+		[data-theme="dark"] input {
+			background-color: var(--iz-surface-secondary) !important;
+			color: var(--iz-text-primary) !important;
+			border-color: var(--iz-border) !important;
 		}
 	</style>
 </head>
-<body class="portal-mesh min-h-screen text-slate-800 flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+<body class="portal-mesh min-h-screen text-slate-800 flex flex-col justify-between selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+	<!-- Full-Page Watermark Background Images -->
+	<div class="fixed inset-0 pointer-events-none select-none z-0 overflow-hidden" aria-hidden="true">
+		<img src="/assets/lms/images/hero-learning-bg.jpg" alt="" class="w-full h-full object-cover opacity-[0.18] dark:opacity-[0.16]" />
+		<img src="/assets/lms/images/watermark-learning.svg" alt="" class="absolute right-[-4%] top-12 w-[620px] max-w-none opacity-40 dark:opacity-30" />
+		<img src="/assets/lms/images/watermark-portals.svg" alt="" class="absolute left-[-5%] bottom-8 w-[580px] max-w-none opacity-40 dark:opacity-30" />
+	</div>
 
 	<!-- TOP HEADER -->
-	<header class="w-full border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 sm:px-8 py-4">
+	<header class="relative z-10 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 sm:px-8 py-4">
 		<div class="max-w-7xl mx-auto flex items-center justify-between">
 			<!-- Logo -->
 			<a href="/" class="flex items-center gap-3 group">

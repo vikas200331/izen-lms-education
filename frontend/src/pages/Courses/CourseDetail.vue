@@ -393,6 +393,7 @@ import TabbedDetailPage from '@/components/Layouts/TabbedDetailPage.vue'
 import type { DetailTab } from '@/components/Layouts/TabbedDetailPage.vue'
 import CourseOverview from '@/pages/Courses/CourseOverview.vue'
 import CourseELabTab from '@/components/ELab/CourseELabTab.vue'
+import IDEWorkspace from '@/pages/IDE/IDEWorkspace.vue'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import CourseDashboard from '@/pages/Courses/CourseDashboard.vue'
 import CourseEditor from '@/pages/Courses/CourseEditor.vue'
@@ -603,6 +604,12 @@ const isExpired = computed(() => {
 	return dayjs().isAfter(dayjs(course.data.expiry_date))
 })
 
+const labAccess = createResource({
+	url: 'lms.elab.feature_access.get_course_lab_access',
+	makeParams: () => ({ course: props.courseName }),
+	auto: true,
+})
+
 const tabs = computed<DetailTab[]>(() => [
 	{
 		key: 'overview',
@@ -637,12 +644,17 @@ const tabs = computed<DetailTab[]>(() => [
 	},
 	{
 		key: 'elab',
-		label: __('e-Lab'),
+		label: __('Practical Lab'),
 		component: markRaw(CourseELabTab),
 		icon: 'lucide-code-2',
-		when:
-			(isAdmin.value || Boolean(course.data?.membership)) &&
-			Boolean(course.data?.has_elab || course.data?.enable_elab),
+		when: Boolean(labAccess.data?.enable_elab),
+	},
+	{
+		key: 'ide',
+		label: __('IDE Workspace'),
+		component: markRaw(IDEWorkspace),
+		icon: 'lucide-terminal',
+		when: Boolean(labAccess.data?.enable_elab && labAccess.data?.enable_ide),
 	},
 ])
 
@@ -650,6 +662,7 @@ watch(
 	() => props.courseName,
 	() => {
 		course.reload()
+		labAccess.reload()
 	}
 )
 

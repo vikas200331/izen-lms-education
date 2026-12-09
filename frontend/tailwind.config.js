@@ -4,6 +4,7 @@ import { safeAreaPlugin } from './tailwind/safeArea.js'
 
 export default {
 	presets: [frappeUIPreset],
+	darkMode: ['selector', '[data-theme="dark"]'],
 	content: [
 		'./index.html',
 		'./src/**/*.{vue,js,ts,jsx,tsx}',
@@ -18,18 +19,31 @@ export default {
 				sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
 			},
 			colors: {
-				canvas: '#F8F9FA',
-				lime: {
-					primary: '#EBF875',
-					hover: '#DFF056',
+				iz: {
+					bg: 'var(--iz-bg-main)',
+					surface: 'var(--iz-surface-main)',
+					secondarySurface: 'var(--iz-surface-secondary)',
+					primary: 'var(--iz-primary)',
+					secondary: 'var(--iz-secondary)',
+					accent: 'var(--iz-accent)',
+					text: 'var(--iz-text-primary)',
+					muted: 'var(--iz-text-secondary)',
+					border: 'var(--iz-border)',
+					success: 'var(--iz-success)',
+					warning: 'var(--iz-warning)',
+					danger: 'var(--iz-danger)',
+					pastelBlue: '#A5B4FC',
+					pastelPink: '#FBCFE8',
+					lavender: '#C4B5FD',
+					mint: '#A7F3D0',
+					peach: '#FED7AA',
+					sky: '#BAE6FD',
 				},
-				charcoal: {
-					dark: '#141414',
-					hover: '#2A2A2A',
+				navy: {
+					700: '#334155',
+					800: '#25263A',
+					900: '#27334B',
 				},
-				coral: '#F95759',
-				skyblock: '#9AD9F5',
-				trust: '#00B67A',
 				slate: colors.slate,
 				emerald: colors.emerald,
 				indigo: colors.indigo,

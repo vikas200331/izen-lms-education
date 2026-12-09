@@ -1,0 +1,57 @@
+/* ==========================================================================
+   Izensphere Design System — Layout & Shell Styles
+   ========================================================================== */
+
+html,
+body {
+	font-family: var(--iz-font-sans);
+	background-color: var(--iz-bg-main);
+	background-image: var(--iz-bg-gradient);
+	background-size: var(--iz-bg-size, auto);
+	background-attachment: fixed;
+	color: var(--iz-text-primary);
+}
+
+.iz-app-shell {
+	background-color: var(--iz-bg-main);
+	background-image: var(--iz-bg-gradient);
+	background-size: var(--iz-bg-size, auto);
+	background-attachment: fixed;
+	color: var(--iz-text-primary);
+}
+
+.iz-sidebar-shell {
+	background-color: var(--iz-nav-bg);
+	border-color: var(--iz-nav-border);
+}
+
+.iz-page-container {
+	width: 100%;
+	max-width: var(--iz-content-max-w);
+	margin-inline: auto;
+	padding: 1.25rem;
+}
+
+@media (min-width: 640px) {
+	.iz-page-container {
+		padding: 1.5rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	.iz-page-container {
+		padding: 2rem;
+	}
+}
+
+.iz-section-title {
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: var(--iz-text-primary);
+	letter-spacing: -0.01em;
+}
+
+.iz-section-subtitle {
+	font-size: 0.875rem;
+	color: var(--iz-text-secondary);
+}

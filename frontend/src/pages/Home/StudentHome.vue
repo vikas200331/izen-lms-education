@@ -5,39 +5,39 @@
 			<!-- Active Course Spotlight (2 cols) -->
 			<div
 				v-if="activeCourse"
-				class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative"
+				class="lg:col-span-2 iz-card p-6 sm:p-8 flex flex-col justify-between relative"
 			>
 				<div class="space-y-4">
 					<!-- Pill / Status -->
 					<div class="flex items-center justify-between">
-						<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 uppercase tracking-wider">
-							<span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
+						<span class="iz-badge iz-badge-primary uppercase tracking-wider">
+							<span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background-color: var(--iz-primary)"></span>
 							{{ activeCourse.membership ? __('Active Track • Resume Learning') : __('Recommended Track') }}
 						</span>
-						<span v-if="activeCourse.membership" class="text-xs font-bold text-slate-500 dark:text-slate-400">
+						<span v-if="activeCourse.membership" class="text-xs font-bold" style="color: var(--iz-text-secondary)">
 							{{ Math.ceil(activeCourse.membership.progress || 0) }}% {{ __('Completed') }}
 						</span>
 					</div>
 
 					<!-- Course Title & Description -->
 					<div>
-						<h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+						<h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--iz-text-primary)">
 							{{ activeCourse.title }}
 						</h3>
-						<p class="text-slate-600 dark:text-slate-400 text-sm mt-1 line-clamp-2">
+						<p class="text-sm mt-1 line-clamp-2" style="color: var(--iz-text-secondary)">
 							{{ activeCourse.short_introduction || __('Master core competencies, practical exercises, and earn your verified industry certificate.') }}
 						</p>
 					</div>
 
 					<!-- Progress bar -->
 					<div v-if="activeCourse.membership" class="space-y-1.5 pt-1">
-						<div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+						<div class="iz-progress-track h-2.5">
 							<div
-								class="bg-gradient-to-r from-blue-600 to-indigo-600 h-full rounded-full transition-all duration-500"
+								class="iz-progress-fill"
 								:style="{ width: `${Math.ceil(activeCourse.membership.progress || 0)}%` }"
 							></div>
 						</div>
-						<div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+						<div class="flex items-center justify-between text-xs font-medium" style="color: var(--iz-text-secondary)">
 							<span>{{ __('Current Module') }}</span>
 							<span>{{ activeCourse.lessons ? `${activeCourse.lessons} ${__('Lessons Total')}` : '' }}</span>
 						</div>
@@ -48,16 +48,16 @@
 				<div class="pt-6 relative z-10 flex flex-wrap items-center gap-3">
 					<router-link
 						:to="{ name: 'CourseDetail', params: { courseName: activeCourse.name } }"
-						class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm bg-slate-900 hover:bg-slate-800 text-white dark:bg-blue-600 dark:hover:bg-blue-500 shadow-md shadow-slate-900/10 hover:shadow-lg transition-all hover:scale-[1.02]"
+						class="iz-btn-primary !px-6 !py-3 !rounded-xl font-bold"
 					>
 						<span>{{ activeCourse.membership ? __('Continue Course') : __('Start Learning') }}</span>
 						<span class="lucide-arrow-right size-4" />
 					</router-link>
 					<router-link
 						to="/ai-learning/practice"
-						class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all"
+						class="iz-btn-outline !px-4 !py-3 !rounded-xl font-semibold"
 					>
-						<span class="lucide-sparkles size-4 text-amber-500" />
+						<span class="lucide-sparkles size-4" style="color: var(--iz-warning)" />
 						<span>{{ __('Practice AI Quiz') }}</span>
 					</router-link>
 				</div>
@@ -65,45 +65,42 @@
 
 			<!-- Live Classroom / AI Practice Hub Card (1 col) -->
 			<div
-				class="rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-800 bg-[#0B1528] text-white flex flex-col justify-between relative transition-all"
+				class="iz-card p-6 sm:p-7 flex flex-col justify-between relative"
+				style="background-color: var(--iz-surface-secondary)"
 			>
 				<div class="space-y-4 relative z-10">
 					<div class="flex items-center justify-between">
 						<span
-							class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"
-							:class="
-								nextLiveClass
-									? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-									: 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-							"
+							class="iz-badge uppercase tracking-wider"
+							:class="nextLiveClass ? 'iz-badge-success' : 'iz-badge-warning'"
 						>
 							<span
 								class="w-2 h-2 rounded-full"
-								:class="nextLiveClass ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'"
+								:style="{ backgroundColor: nextLiveClass ? 'var(--iz-success)' : 'var(--iz-warning)' }"
 							></span>
 							{{ nextLiveClass ? __('Live Classroom') : __('AI Knowledge Arena') }}
 						</span>
-						<span v-if="nextLiveClass" class="text-xs text-slate-400 flex items-center gap-1">
-							<span class="lucide-video size-3.5 text-emerald-400" />
+						<span v-if="nextLiveClass" class="text-xs flex items-center gap-1" style="color: var(--iz-text-secondary)">
+							<span class="lucide-video size-3.5" style="color: var(--iz-success)" />
 							Google Meet
 						</span>
 					</div>
 
 					<!-- If upcoming live class -->
 					<div v-if="nextLiveClass" class="space-y-2">
-						<h4 class="text-xl font-bold leading-snug">
+						<h4 class="text-xl font-bold leading-snug" style="color: var(--iz-text-primary)">
 							{{ nextLiveClass.title }}
 						</h4>
-						<p class="text-xs text-slate-300 line-clamp-2">
+						<p class="text-xs line-clamp-2" style="color: var(--iz-text-secondary)">
 							{{ nextLiveClass.description || __('Interactive live class session with your instructor and cohort.') }}
 						</p>
-						<div class="pt-2 space-y-1.5 text-xs text-slate-300">
+						<div class="pt-2 space-y-1.5 text-xs" style="color: var(--iz-text-secondary)">
 							<div class="flex items-center gap-2">
-								<span class="lucide-calendar size-3.5 text-emerald-400" />
+								<span class="lucide-calendar size-3.5" style="color: var(--iz-success)" />
 								<span>{{ dayjs(nextLiveClass.date).format('DD MMMM YYYY') }}</span>
 							</div>
 							<div class="flex items-center gap-2">
-								<span class="lucide-clock size-3.5 text-emerald-400" />
+								<span class="lucide-clock size-3.5" style="color: var(--iz-success)" />
 								<span>{{ formatTime(nextLiveClass.time) }}</span>
 							</div>
 						</div>
@@ -111,19 +108,19 @@
 
 					<!-- Else AI Practice Arena -->
 					<div v-else class="space-y-2">
-						<h4 class="text-xl font-bold leading-snug">
+						<h4 class="text-xl font-bold leading-snug" style="color: var(--iz-text-primary)">
 							{{ __('AI Assessment & Mock Practice') }}
 						</h4>
-						<p class="text-xs text-slate-300 leading-relaxed">
+						<p class="text-xs leading-relaxed" style="color: var(--iz-text-secondary)">
 							{{ __('Generate instant interactive quizzes, question papers, and coding challenges powered by Google Gemini.') }}
 						</p>
-						<div class="pt-2 space-y-1.5 text-xs text-slate-300">
+						<div class="pt-2 space-y-1.5 text-xs" style="color: var(--iz-text-secondary)">
 							<div class="flex items-center gap-2">
-								<span class="lucide-check-circle-2 size-3.5 text-amber-400" />
+								<span class="lucide-check-circle-2 size-3.5" style="color: var(--iz-warning)" />
 								<span>{{ __('Instant Evaluation & Explanations') }}</span>
 							</div>
 							<div class="flex items-center gap-2">
-								<span class="lucide-sparkles size-3.5 text-amber-400" />
+								<span class="lucide-sparkles size-3.5" style="color: var(--iz-warning)" />
 								<span>{{ __('Customized to your enrolled subjects') }}</span>
 							</div>
 						</div>
@@ -136,7 +133,7 @@
 						v-if="nextLiveClass && canAccessClass(nextLiveClass)"
 						:href="safeUrl(nextLiveClass.join_url)"
 						v-external
-						class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02]"
+						class="iz-btn-primary w-full !py-3 !rounded-xl font-bold"
 					>
 						<span class="lucide-video size-4" />
 						<span>{{ __('Join Live Class Now') }}</span>
@@ -144,10 +141,10 @@
 					<router-link
 						v-else-if="!nextLiveClass"
 						to="/ai-learning/practice"
-						class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg shadow-amber-400/20 transition-all hover:scale-[1.02]"
+						class="iz-btn-primary w-full !py-3 !rounded-xl font-bold"
 					>
 						<span class="lucide-sparkles size-4" />
-						<span>{{ __('Launch AI Quiz Generator') }}</span>
+						<span>{{ __('Practice AI Quiz') }}</span>
 					</router-link>
 					<div v-else class="text-xs text-slate-400 text-center py-2">
 						{{ __('Class starts on schedule') }}
@@ -156,59 +153,59 @@
 			</div>
 		</div>
 
-		<!-- 2. Reforge-Style Bento Metrics Bar -->
+		<!-- 2. Pastel Bento Metrics Bar -->
 		<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-			<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-400 transition-all flex items-center gap-3.5">
-				<div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0">
+			<div class="iz-card iz-stat-indigo p-4 flex items-center gap-3.5">
+				<div class="iz-stat-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
 					<span class="lucide-book-open size-5" />
 				</div>
 				<div>
-					<div class="text-2xl font-black text-slate-900 dark:text-white leading-tight">
+					<div class="text-2xl font-black leading-tight" style="color: var(--iz-text-primary)">
 						{{ myCourses.data?.filter((c: any) => c.membership)?.length || myCourses.data?.length || 0 }}
 					</div>
-					<div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+					<div class="text-xs font-medium" style="color: var(--iz-text-secondary)">
 						{{ __('Enrolled Courses') }}
 					</div>
 				</div>
 			</div>
 
-			<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-emerald-400 transition-all flex items-center gap-3.5">
-				<div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+			<div class="iz-card iz-stat-mint p-4 flex items-center gap-3.5">
+				<div class="iz-stat-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
 					<span class="lucide-video size-5" />
 				</div>
 				<div>
-					<div class="text-2xl font-black text-slate-900 dark:text-white leading-tight">
+					<div class="text-2xl font-black leading-tight" style="color: var(--iz-text-primary)">
 						{{ myLiveClasses.data?.length || 0 }}
 					</div>
-					<div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+					<div class="text-xs font-medium" style="color: var(--iz-text-secondary)">
 						{{ __('Live Classes') }}
 					</div>
 				</div>
 			</div>
 
-			<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-amber-400 transition-all flex items-center gap-3.5">
-				<div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0">
+			<div class="iz-card iz-stat-peach p-4 flex items-center gap-3.5">
+				<div class="iz-stat-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
 					<span class="lucide-flame size-5" />
 				</div>
 				<div>
-					<div class="text-2xl font-black text-slate-900 dark:text-white leading-tight">
+					<div class="text-2xl font-black leading-tight" style="color: var(--iz-text-primary)">
 						{{ userStreak }}
 					</div>
-					<div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+					<div class="text-xs font-medium" style="color: var(--iz-text-secondary)">
 						{{ __('Day Streak 🔥') }}
 					</div>
 				</div>
 			</div>
 
-			<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-purple-400 transition-all flex items-center gap-3.5">
-				<div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0">
+			<div class="iz-card iz-stat-pink p-4 flex items-center gap-3.5">
+				<div class="iz-stat-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
 					<span class="lucide-award size-5" />
 				</div>
 				<div>
-					<div class="text-2xl font-black text-slate-900 dark:text-white leading-tight">
+					<div class="text-2xl font-black leading-tight" style="color: var(--iz-text-primary)">
 						{{ myBatches.data?.length || 0 }}
 					</div>
-					<div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+					<div class="text-xs font-medium" style="color: var(--iz-text-secondary)">
 						{{ __('Active Batches') }}
 					</div>
 				</div>
@@ -233,7 +230,7 @@
 				<div
 					v-for="cls in myLiveClasses.data"
 					:key="cls.name"
-					class="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm hover:border-blue-400 hover:shadow-lg transition-all flex flex-col h-full"
+					class="iz-card iz-card-interactive p-4 flex flex-col h-full"
 				>
 					<div class="font-bold text-slate-900 dark:text-white leading-snug mb-1">
 						{{ cls.title }}

@@ -58,30 +58,6 @@
 						>
 							{{ profile.data.full_name.charAt(0).toUpperCase() }}
 						</div>
-						<Tooltip
-							v-if="profile.data.open_to"
-							:text="
-								profile.data.open_to === 'Work'
-									? __('Open to Work')
-									: __('Hiring')
-							"
-							placement="right"
-						>
-							<div
-								class="absolute bottom-3 end-1 p-0.5 bg-surface-base rounded-full"
-							>
-								<div
-									class="rounded-full w-fit"
-									:class="
-										profile.data.open_to === 'Work'
-											? 'bg-surface-green-7 text-ink-green-1'
-											: 'bg-surface-violet-7 text-ink-violet-1'
-									"
-								>
-									<span class="lucide-badge-check size-5" />
-								</div>
-							</div>
-						</Tooltip>
 					</div>
 				</div>
 				<div class="ms-6 mt-5">

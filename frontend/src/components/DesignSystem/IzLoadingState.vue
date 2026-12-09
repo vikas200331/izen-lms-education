@@ -1,6 +1,11 @@
 <template>
 	<div class="space-y-3 animate-pulse" role="status" :aria-label="label">
-		<div v-for="n in rows" :key="n" class="h-12 rounded-lg bg-slate-200/70 dark:bg-slate-800/70"></div>
+		<div
+			v-for="n in rows"
+			:key="n"
+			class="h-12 rounded-lg"
+			style="background-color: var(--iz-surface-secondary)"
+		></div>
 		<span class="sr-only">{{ label }}</span>
 	</div>
 </template>

@@ -12,7 +12,7 @@
 		@load-more="courses.next()"
 	>
 		<template #banner>
-			<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+			<div class="iz-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
 				<div class="flex items-start sm:items-center gap-4">
 					<div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center shrink-0 text-blue-600 dark:text-blue-400">
 						<span class="lucide-book-open size-5" />
@@ -36,7 +36,7 @@
 					</router-link>
 					<router-link
 						to="/batches"
-						class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0B1528] hover:bg-[#142544] text-white transition-colors shadow-2xs"
+						class="iz-btn-primary !px-3.5 !py-2 !rounded-xl !text-xs font-semibold"
 					>
 						<span class="lucide-users size-3.5" />
 						{{ __('View Batches') }}

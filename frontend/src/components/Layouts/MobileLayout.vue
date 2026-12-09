@@ -19,7 +19,8 @@
 			<nav
 				v-if="!isSignedIn || sidebarSettings.data"
 				:aria-label="__('Primary')"
-				class="pb-safe-0 z-10 flex w-full items-stretch border-t border-outline-gray-2 bg-white"
+				class="pb-safe-0 z-10 flex w-full items-stretch border-t"
+				style="background-color: var(--iz-nav-bg); border-color: var(--iz-nav-border)"
 			>
 				<button
 					v-for="tab in primaryTabs"

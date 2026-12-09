@@ -1,0 +1,65 @@
+{
+  "name": "izensphere-ide-connector",
+  "displayName": "Izensphere LMS Connector",
+  "description": "Connect Visual Studio Code to Izensphere Frappe LMS",
+  "version": "1.0.0",
+  "publisher": "izensphere",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Education",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "izensphere-lms",
+          "title": "Izensphere LMS",
+          "icon": "$(mortar-board)"
+        }
+      ]
+    },
+    "views": {
+      "izensphere-lms": [
+        {
+          "id": "izensphereCourses",
+          "name": "My Courses & Batches"
+        },
+        {
+          "id": "izensphereTasks",
+          "name": "Practical Tasks & Sync"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "izensphere.redeemTicket",
+        "title": "Izensphere: Connect with Launch Ticket"
+      },
+      {
+        "command": "izensphere.syncWorkspace",
+        "title": "Izensphere: Sync Workspace"
+      },
+      {
+        "command": "izensphere.submitAssignment",
+        "title": "Izensphere: Submit Assignment"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}
