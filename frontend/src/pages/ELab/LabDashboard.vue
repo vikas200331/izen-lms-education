@@ -58,7 +58,19 @@
 									• {{ lab.experiment_count }} {{ __('Experiments') }}
 								</div>
 							</div>
-							<div class="flex justify-end">
+							<div class="flex flex-wrap items-center justify-end gap-2">
+								<Button v-if="lab.can_manage" variant="outline" size="sm" @click="editLabFromCard(lab)">
+									{{ __('Edit') }}
+								</Button>
+								<Button
+									v-if="lab.can_manage"
+									variant="outline"
+									size="sm"
+									theme="red"
+									@click="deleteLabFromCard(lab)"
+								>
+									{{ __('Delete') }}
+								</Button>
 								<Button variant="solid" size="sm" @click="openLab(lab.name)">
 									{{ __('Open Lab') }}
 								</Button>
@@ -102,6 +114,8 @@
 				:labs="labs"
 				:default-course="course"
 				:default-batch="batch"
+				:initial-edit-lab="editingLab"
+				@clear-edit="editingLab = null"
 				@refresh="loadLabs"
 			/>
 
@@ -142,6 +156,7 @@ const canCreateLab = ref(false)
 const isSupervisor = ref(false)
 const isAdmin = ref(false)
 const activeTab = ref('labs')
+const editingLab = ref<Record<string, any> | null>(null)
 
 const breadcrumbs = [{ label: __('e-Lab'), route: { name: 'ELabDashboard' } }]
 
@@ -189,6 +204,22 @@ const enrollLab = async (labName: string) => {
 	await call('lms.elab.api.enroll_in_lab', { lab: labName })
 	toast.success(__('Enrolled in lab'))
 	await loadLabs()
+}
+
+const editLabFromCard = (lab: Record<string, any>) => {
+	editingLab.value = lab
+	activeTab.value = 'manage'
+}
+
+const deleteLabFromCard = async (lab: Record<string, any>) => {
+	if (!window.confirm(__('Delete Programming Lab "{0}"?').format(lab.title || lab.name))) return
+	try {
+		await call('lms.elab.api.delete_lab', { lab: lab.name })
+		toast.success(__('Programming Lab deleted'))
+		await loadLabs()
+	} catch (err: any) {
+		toast.error(err?.message || __('Failed to delete lab'))
+	}
 }
 
 onMounted(loadLabs)

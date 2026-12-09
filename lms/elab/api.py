@@ -678,6 +678,96 @@ def create_lab(
 
 
 @frappe.whitelist()
+def update_lab(
+	lab: str,
+	title: str | None = None,
+	course: str | None = None,
+	batch: str | None = None,
+	is_standalone: bool | int | None = None,
+	published: bool | int | None = None,
+	description: str | None = None,
+	academic_period: str | None = None,
+	allowed_languages: list[str] | str | None = None,
+	default_time_limit: float | None = None,
+	default_memory_limit_mb: int | None = None,
+) -> dict[str, Any]:
+	user = require_authenticated()
+	if not frappe.db.exists("Programming Lab", lab):
+		frappe.throw(_("Programming Lab not found."), frappe.DoesNotExistError)
+	if not can_manage_lab(lab, user):
+		frappe.throw(
+			_("You do not have permission to edit this Programming Lab."),
+			frappe.PermissionError,
+		)
+
+	doc = frappe.get_doc("Programming Lab", lab)
+	if title is not None:
+		if not str(title).strip():
+			frappe.throw(_("Lab title cannot be empty."))
+		doc.title = str(title).strip()
+	if course is not None:
+		doc.course = course or None
+	if batch is not None:
+		doc.batch = batch or None
+	if is_standalone is not None:
+		doc.is_standalone = 1 if int(is_standalone) else 0
+	if published is not None:
+		doc.published = 1 if int(published) else 0
+	if description is not None:
+		doc.description = description
+	if academic_period is not None:
+		doc.academic_period = academic_period
+	if default_time_limit is not None:
+		doc.default_time_limit = float(default_time_limit or 5.0)
+	if default_memory_limit_mb is not None:
+		doc.default_memory_limit_mb = int(default_memory_limit_mb or 256)
+	if allowed_languages is not None:
+		langs = _parse_json_arg(allowed_languages) or []
+		doc.set("allowed_languages", [])
+		for lang in langs:
+			if is_supported_language(lang):
+				doc.append("allowed_languages", {"language": lang})
+
+	doc.save(ignore_permissions=True)
+	return {"name": doc.name, "title": doc.title}
+
+
+@frappe.whitelist()
+def delete_lab(lab: str) -> dict[str, Any]:
+	user = require_authenticated()
+	if not frappe.db.exists("Programming Lab", lab):
+		frappe.throw(_("Programming Lab not found."), frappe.DoesNotExistError)
+	if not can_manage_lab(lab, user):
+		frappe.throw(
+			_("You do not have permission to delete this Programming Lab."),
+			frappe.PermissionError,
+		)
+
+	if frappe.db.exists("Lab Submission", {"programming_lab": lab}):
+		frappe.throw(
+			_("Cannot delete this Programming Lab because student submissions exist. Unpublish it instead."),
+			frappe.ValidationError,
+		)
+
+	for exp_name in frappe.get_all("Lab Experiment", filters={"programming_lab": lab}, pluck="name"):
+		for draft_name in frappe.get_all("Lab Draft", filters={"experiment": exp_name}, pluck="name"):
+			frappe.delete_doc("Lab Draft", draft_name, ignore_permissions=True, force=True)
+		for exec_name in frappe.get_all("Lab Execution", filters={"experiment": exp_name}, pluck="name"):
+			frappe.delete_doc("Lab Execution", exec_name, ignore_permissions=True, force=True)
+		for assign_name in frappe.get_all("Lab Assignment", filters={"experiment": exp_name}, pluck="name"):
+			frappe.delete_doc("Lab Assignment", assign_name, ignore_permissions=True, force=True)
+		frappe.delete_doc("Lab Experiment", exp_name, ignore_permissions=True, force=True)
+
+	for assign_name in frappe.get_all("Lab Assignment", filters={"programming_lab": lab}, pluck="name"):
+		frappe.delete_doc("Lab Assignment", assign_name, ignore_permissions=True, force=True)
+	for enroll_name in frappe.get_all("Lab Enrollment", filters={"programming_lab": lab}, pluck="name"):
+		frappe.delete_doc("Lab Enrollment", enroll_name, ignore_permissions=True, force=True)
+
+	frappe.delete_doc("Programming Lab", lab, ignore_permissions=True, force=True)
+	return {"deleted": True, "name": lab}
+
+
+@frappe.whitelist()
 def create_experiment(
 	programming_lab: str,
 	title: str,

@@ -9,23 +9,36 @@
 				<Button variant="outline" size="sm" @click="exportCsv('submission_history')">
 					{{ __('Export CSV') }}
 				</Button>
-				<Button variant="solid" size="sm" @click="showCreateLab = !showCreateLab">
+				<Button variant="solid" size="sm" @click="toggleCreateForm">
 					{{ showCreateLab ? __('Close Form') : __('New Programming Lab') }}
 				</Button>
 			</div>
 		</div>
 
-		<!-- Create Lab Form -->
-		<div v-if="showCreateLab" class="bg-white border rounded-xl p-4 space-y-3">
-			<h3 class="font-medium text-sm text-slate-900">{{ __('Create Programming Lab') }}</h3>
-			<div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-				<input v-model="newLab.title" type="text" :placeholder="__('Lab Title')" class="border rounded-md px-3 py-2 text-sm" />
-				<input v-model="newLab.course" type="text" :placeholder="__('LMS Course ID (optional)')" class="border rounded-md px-3 py-2 text-sm" />
-				<input v-model="newLab.batch" type="text" :placeholder="__('LMS Batch ID (optional)')" class="border rounded-md px-3 py-2 text-sm" />
-				<input v-model="newLab.academic_period" type="text" :placeholder="__('Academic Period (e.g. 2026-Sem1)')" class="border rounded-md px-3 py-2 text-sm" />
+		<!-- Create / Edit Lab Form -->
+		<div v-if="showCreateLab" class="iz-card p-4 space-y-3">
+			<div class="flex items-center justify-between">
+				<h3 class="font-medium text-sm" style="color: var(--iz-text-primary)">
+					{{ editingLabName ? __('Edit Programming Lab') : __('Create Programming Lab') }}
+				</h3>
+				<button
+					v-if="editingLabName"
+					type="button"
+					class="text-xs font-medium hover:underline"
+					style="color: var(--iz-text-secondary)"
+					@click="cancelEditLab"
+				>
+					{{ __('Cancel Edit') }}
+				</button>
 			</div>
-			<textarea v-model="newLab.description" rows="2" :placeholder="__('Description')" class="w-full border rounded-md px-3 py-2 text-sm" />
-			<div class="flex items-center gap-4 text-xs">
+			<div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+				<input v-model="newLab.title" type="text" :placeholder="__('Lab Title')" class="iz-input" />
+				<input v-model="newLab.course" type="text" :placeholder="__('LMS Course ID (optional)')" class="iz-input" />
+				<input v-model="newLab.batch" type="text" :placeholder="__('LMS Batch ID (optional)')" class="iz-input" />
+				<input v-model="newLab.academic_period" type="text" :placeholder="__('Academic Period (e.g. 2026-Sem1)')" class="iz-input" />
+			</div>
+			<textarea v-model="newLab.description" rows="2" :placeholder="__('Description')" class="iz-input w-full" />
+			<div class="flex flex-wrap items-center gap-4 text-xs">
 				<label class="flex items-center gap-1.5">
 					<input v-model="newLab.is_standalone" type="checkbox" />
 					<span>{{ __('Standalone Lab') }}</span>
@@ -34,9 +47,55 @@
 					<input v-model="newLab.published" type="checkbox" />
 					<span>{{ __('Published') }}</span>
 				</label>
-				<Button variant="solid" size="sm" :loading="savingLab" @click="createLab">
-					{{ __('Create Lab') }}
+				<Button variant="solid" size="sm" :loading="savingLab" @click="saveLab">
+					{{ editingLabName ? __('Save Changes') : __('Create Lab') }}
 				</Button>
+			</div>
+		</div>
+
+		<!-- Managed Programming Labs List (Edit / Delete for Authorized Roles) -->
+		<div v-if="managedLabs.length" class="iz-card p-4 space-y-3">
+			<h3 class="font-medium text-sm" style="color: var(--iz-text-primary)">
+				{{ __('Manage Programming Labs') }}
+			</h3>
+			<div class="divide-y" style="border-color: var(--iz-border-subtle)">
+				<div
+					v-for="lab in managedLabs"
+					:key="lab.name"
+					class="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+				>
+					<div class="min-w-0">
+						<div class="flex items-center gap-2">
+							<span class="font-semibold text-sm truncate" style="color: var(--iz-text-primary)">
+								{{ lab.title }}
+							</span>
+							<span class="iz-badge" :class="lab.published ? 'iz-badge-success' : 'iz-badge-warning'">
+								{{ lab.published ? __('Published') : __('Draft') }}
+							</span>
+						</div>
+						<div class="text-xs mt-0.5" style="color: var(--iz-text-secondary)">
+							<span v-if="lab.course_title">{{ lab.course_title }}</span>
+							<span v-else-if="lab.course">{{ lab.course }}</span>
+							<span v-else-if="lab.is_standalone">{{ __('Standalone Lab') }}</span>
+							<span v-if="lab.academic_period"> • {{ lab.academic_period }}</span>
+							• {{ lab.experiment_count || 0 }} {{ __('Experiments') }}
+						</div>
+					</div>
+					<div class="flex items-center gap-2 shrink-0">
+						<Button variant="outline" size="sm" @click="startEditLab(lab)">
+							{{ __('Edit') }}
+						</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							theme="red"
+							:loading="deletingLab === lab.name"
+							@click="confirmDeleteLab(lab)"
+						>
+							{{ __('Delete') }}
+						</Button>
+					</div>
+				</div>
 			</div>
 		</div>
 
@@ -98,17 +157,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Button, call, toast } from 'frappe-ui'
 
 const props = defineProps<{
 	labs: Record<string, any>[]
 	defaultCourse?: string
 	defaultBatch?: string
+	initialEditLab?: Record<string, any> | null
 }>()
 
 const emit = defineEmits<{
 	(e: 'refresh'): void
+	(e: 'clear-edit'): void
 }>()
 
 const managedLabs = computed(() => props.labs.filter((l) => l.can_manage))
@@ -116,8 +177,10 @@ const showCreateLab = ref(false)
 const showCreateExp = ref(false)
 const savingLab = ref(false)
 const savingExp = ref(false)
+const deletingLab = ref<string | null>(null)
+const editingLabName = ref<string | null>(null)
 
-const newLab = ref({
+const blankLabForm = () => ({
 	title: '',
 	course: props.defaultCourse || '',
 	batch: props.defaultBatch || '',
@@ -126,6 +189,47 @@ const newLab = ref({
 	is_standalone: false,
 	published: true,
 })
+
+const newLab = ref(blankLabForm())
+
+function startEditLab(lab: Record<string, any>) {
+	editingLabName.value = lab.name
+	newLab.value = {
+		title: lab.title || '',
+		course: lab.course || '',
+		batch: lab.batch || '',
+		academic_period: lab.academic_period || '',
+		description: lab.description || '',
+		is_standalone: Boolean(lab.is_standalone),
+		published: Boolean(lab.published),
+	}
+	showCreateLab.value = true
+}
+
+function cancelEditLab() {
+	editingLabName.value = null
+	newLab.value = blankLabForm()
+	showCreateLab.value = false
+	emit('clear-edit')
+}
+
+function toggleCreateForm() {
+	if (showCreateLab.value) {
+		cancelEditLab()
+	} else {
+		editingLabName.value = null
+		newLab.value = blankLabForm()
+		showCreateLab.value = true
+	}
+}
+
+watch(
+	() => props.initialEditLab,
+	(lab) => {
+		if (lab) startEditLab(lab)
+	},
+	{ immediate: true }
+)
 
 const newExp = ref({
 	programming_lab: '',
@@ -142,19 +246,43 @@ const newExp = ref({
 	sql_setup_script: '',
 })
 
-const createLab = async () => {
+const saveLab = async () => {
 	if (!newLab.value.title) return toast.error(__('Lab title is required'))
 	savingLab.value = true
 	try {
-		await call('lms.elab.api.create_lab', { ...newLab.value })
-		toast.success(__('Programming Lab created'))
-		showCreateLab.value = false
-		newLab.value.title = ''
+		if (editingLabName.value) {
+			await call('lms.elab.api.update_lab', {
+				lab: editingLabName.value,
+				...newLab.value,
+			})
+			toast.success(__('Programming Lab updated'))
+		} else {
+			await call('lms.elab.api.create_lab', { ...newLab.value })
+			toast.success(__('Programming Lab created'))
+		}
+		cancelEditLab()
 		emit('refresh')
 	} catch (err: any) {
-		toast.error(err?.message || __('Failed to create lab'))
+		toast.error(err?.message || __('Failed to save lab'))
 	} finally {
 		savingLab.value = false
+	}
+}
+
+const confirmDeleteLab = async (lab: Record<string, any>) => {
+	if (!window.confirm(__('Delete Programming Lab "{0}"?').format(lab.title || lab.name))) return
+	deletingLab.value = lab.name
+	try {
+		await call('lms.elab.api.delete_lab', { lab: lab.name })
+		toast.success(__('Programming Lab deleted'))
+		if (editingLabName.value === lab.name) {
+			cancelEditLab()
+		}
+		emit('refresh')
+	} catch (err: any) {
+		toast.error(err?.message || __('Failed to delete lab'))
+	} finally {
+		deletingLab.value = null
 	}
 }
 

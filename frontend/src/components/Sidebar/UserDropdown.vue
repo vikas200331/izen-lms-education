@@ -13,13 +13,7 @@
 							: 'px-3 w-full hover:border-[var(--iz-border-strong)]'
 					"
 				>
-					<img
-						v-if="branding.data?.banner_image"
-						:src="safeUrl(branding.data?.banner_image.file_url)"
-						alt=""
-						class="w-8 h-8 rounded-lg flex-shrink-0 object-cover border border-[var(--iz-border)]"
-					/>
-					<LMSLogo v-else class="w-8 h-8 rounded-lg flex-shrink-0" />
+					<LMSLogo class="w-8 h-8 rounded-lg flex-shrink-0" />
 					<div
 						class="flex flex-1 min-w-0 flex-col text-start duration-300 ease-in-out"
 						:class="
